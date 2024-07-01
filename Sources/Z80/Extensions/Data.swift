@@ -18,6 +18,8 @@ extension Data {
 /// let value: UInt32 = data.read(15)
 /// ```
 ///
+/// - Warning: This assumes the host platform is little endian.
+///
 /// - Parameters:
 ///   - offset: The offset in the `Data` object representing the start of
 ///   the value to read.
@@ -33,7 +35,7 @@ extension Data {
 		//
 		var value = T.zero
 		var shift = size * 8
-		for byteIndex in 0..<size {
+		for byteIndex in (0..<size).reversed() {
 			let byte = UInt8(self[offset + byteIndex])
 			for bitIndex in (0..<8).reversed() {
 				shift -= 1
