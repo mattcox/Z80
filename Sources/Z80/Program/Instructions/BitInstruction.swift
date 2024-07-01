@@ -6,266 +6,2067 @@
 //  Copyright © 2024 Matt Cox. All rights reserved.
 //
 
+import EmulatorKit
 import Foundation
 import Pack
 
 public enum BitInstruction {
+/// Rotate B left.
+///
+/// **Mnemonic**: `RLC B`
+///
+/// **Cycles**: ?
+///
 	case RLC_B
+
+/// Rotate C left.
+///
+/// **Mnemonic**: `RLC C`
+///
+/// **Cycles**: ?
+///
 	case RLC_C
+
+/// Rotate D left.
+///
+/// **Mnemonic**: `RLC D`
+///
+/// **Cycles**: ?
+///
 	case RLC_D
+
+/// Rotate E left.
+///
+/// **Mnemonic**: `RLC E`
+///
+/// **Cycles**: ?
+///
 	case RLC_E
+
+/// Rotate H left.
+///
+/// **Mnemonic**: `RLC H`
+///
+/// **Cycles**: ?
+///
 	case RLC_H
+
+/// Rotate L left.
+///
+/// **Mnemonic**: `RLC L`
+///
+/// **Cycles**: ?
+///
 	case RLC_L
+
+/// Rotate value at memory HL left.
+///
+/// **Mnemonic**: `RLC (HL)`
+///
+/// **Cycles**: ?
+///
 	case RLC_$HL
+
+/// Rotate A left.
+///
+/// **Mnemonic**: `RLC A`
+///
+/// **Cycles**: ?
+///
 	case RLC_A
+
+/// Rotate B right.
+///
+/// **Mnemonic**: `RRC B`
+///
+/// **Cycles**: ?
+///
 	case RRC_B
+
+/// Rotate C right.
+///
+/// **Mnemonic**: `RRC C`
+///
+/// **Cycles**: ?
+///
 	case RRC_C
+
+/// Rotate D right.
+///
+/// **Mnemonic**: `RRC D`
+///
+/// **Cycles**: ?
+///
 	case RRC_D
+
+/// Rotate E right.
+///
+/// **Mnemonic**: `RRC E`
+///
+/// **Cycles**: ?
+///
 	case RRC_E
+
+/// Rotate H right.
+///
+/// **Mnemonic**: `RRC H`
+///
+/// **Cycles**: ?
+///
 	case RRC_H
+
+/// Rotate L right.
+///
+/// **Mnemonic**: `RRC L`
+///
+/// **Cycles**: ?
+///
 	case RRC_L
+
+/// Rotate value at memory HL right.
+///
+/// **Mnemonic**: `RRC (HL)`
+///
+/// **Cycles**: ?
+///
 	case RRC_$HL
+
+/// Rotate A right.
+///
+/// **Mnemonic**: `RRC A`
+///
+/// **Cycles**: ?
+///
 	case RRC_A
+
+/// Rotate B left through carry.
+///
+/// **Mnemonic**: `RL B`
+///
+/// **Cycles**: ?
+///
 	case RL_B
+
+/// Rotate C left through carry.
+///
+/// **Mnemonic**: `RL C`
+///
+/// **Cycles**: ?
+///
 	case RL_C
+
+/// Rotate D left through carry.
+///
+/// **Mnemonic**: `RL D`
+///
+/// **Cycles**: ?
+///
 	case RL_D
+
+/// Rotate E left through carry.
+///
+/// **Mnemonic**: `RL E`
+///
+/// **Cycles**: ?
+///
 	case RL_E
+
+/// Rotate H left through carry.
+///
+/// **Mnemonic**: `RL H`
+///
+/// **Cycles**: ?
+///
 	case RL_H
+
+/// Rotate L left through carry.
+///
+/// **Mnemonic**: `RL L`
+///
+/// **Cycles**: ?
+///
 	case RL_L
+
+/// Rotate value at memory HL left through carry.
+///
+/// **Mnemonic**: `RL (HL)`
+///
+/// **Cycles**: ?
+///
 	case RL_$HL
+
+/// Rotate A left through carry.
+///
+/// **Mnemonic**: `RL A`
+///
+/// **Cycles**: ?
+///
 	case RL_A
+
+/// Rotate B right through carry.
+///
+/// **Mnemonic**: `RR B`
+///
+/// **Cycles**: ?
+///
 	case RR_B
+
+/// Rotate C right through carry.
+///
+/// **Mnemonic**: `RR C`
+///
+/// **Cycles**: ?
+///
 	case RR_C
+
+/// Rotate D right through carry.
+///
+/// **Mnemonic**: `RR D`
+///
+/// **Cycles**: ?
+///
 	case RR_D
+
+/// Rotate E right through carry.
+///
+/// **Mnemonic**: `RR E`
+///
+/// **Cycles**: ?
+///
 	case RR_E
+
+/// Rotate H right through carry.
+///
+/// **Mnemonic**: `RR H`
+///
+/// **Cycles**: ?
+///
 	case RR_H
+
+/// Rotate L right through carry.
+///
+/// **Mnemonic**: `RR L`
+///
+/// **Cycles**: ?
+///
 	case RR_L
+
+/// Rotate value at memory HL right through carry.
+///
+/// **Mnemonic**: `RR (HL)`
+///
+/// **Cycles**: ?
+///
 	case RR_$HL
+
+/// Rotate A right through carry.
+///
+/// **Mnemonic**: `RR A`
+///
+/// **Cycles**: ?
+///
 	case RR_A
+
+/// Shift B left arithmetic.
+///
+/// **Mnemonic**: `SLA B`
+///
+/// **Cycles**: ?
+///
 	case SLA_B
+
+/// Shift C left arithmetic.
+///
+/// **Mnemonic**: `SLA C`
+///
+/// **Cycles**: ?
+///
 	case SLA_C
+
+/// Shift D left arithmetic.
+///
+/// **Mnemonic**: `SLA D`
+///
+/// **Cycles**: ?
+///
 	case SLA_D
+
+/// Shift E left arithmetic.
+///
+/// **Mnemonic**: `SLA E`
+///
+/// **Cycles**: ?
+///
 	case SLA_E
+
+/// Shift H left arithmetic.
+///
+/// **Mnemonic**: `SLA H`
+///
+/// **Cycles**: ?
+///
 	case SLA_H
+
+/// Shift L left arithmetic.
+///
+/// **Mnemonic**: `SLA L`
+///
+/// **Cycles**: ?
+///
 	case SLA_L
+
+/// Shift value at memory HL left arithmetic.
+///
+/// **Mnemonic**: `SLA (HL)`
+///
+/// **Cycles**: ?
+///
 	case SLA_$HL
+
+/// Shift A left arithmetic.
+///
+/// **Mnemonic**: `SLA A`
+///
+/// **Cycles**: ?
+///
 	case SLA_A
+
+/// Shift B right arithmetic.
+///
+/// **Mnemonic**: `SRA B`
+///
+/// **Cycles**: ?
+///
 	case SRA_B
+
+/// Shift C right arithmetic.
+///
+/// **Mnemonic**: `SRA C`
+///
+/// **Cycles**: ?
+///
 	case SRA_C
+
+/// Shift D right arithmetic.
+///
+/// **Mnemonic**: `SRA D`
+///
+/// **Cycles**: ?
+///
 	case SRA_D
+
+/// Shift E right arithmetic.
+///
+/// **Mnemonic**: `SRA E`
+///
+/// **Cycles**: ?
+///
 	case SRA_E
+
+/// Shift H right arithmetic.
+///
+/// **Mnemonic**: `SRA H`
+///
+/// **Cycles**: ?
+///
 	case SRA_H
+
+/// Shift L right arithmetic.
+///
+/// **Mnemonic**: `SRA L`
+///
+/// **Cycles**: ?
+///
 	case SRA_L
+
+/// Shift value at memory HL right arithmetic.
+///
+/// **Mnemonic**: `SRA (HL)`
+///
+/// **Cycles**: ?
+///
 	case SRA_$HL
+
+/// Shift A right arithmetic.
+///
+/// **Mnemonic**: `SRA A`
+///
+/// **Cycles**: ?
+///
 	case SRA_A
+
+/// Shift B left logical.
+///
+/// **Mnemonic**: `SWAP B`
+///
+/// **Cycles**: ?
+///
 	case SWAP_B
+
+/// Shift C left logical.
+///
+/// **Mnemonic**: `SWAP C`
+///
+/// **Cycles**: ?
+///
 	case SWAP_C
+
+/// Shift D left logical.
+///
+/// **Mnemonic**: `SWAP D`
+///
+/// **Cycles**: ?
+///
 	case SWAP_D
+
+/// Shift E left logical.
+///
+/// **Mnemonic**: `SWAP E`
+///
+/// **Cycles**: ?
+///
 	case SWAP_E
+
+/// Shift H left logical.
+///
+/// **Mnemonic**: `SWAP H`
+///
+/// **Cycles**: ?
+///
 	case SWAP_H
+
+/// Shift L left logical.
+///
+/// **Mnemonic**: `SWAP L`
+///
+/// **Cycles**: ?
+///
 	case SWAP_L
+
+/// Shift value at memory HL left logical.
+///
+/// **Mnemonic**: `SWAP (HL)`
+///
+/// **Cycles**: ?
+///
 	case SWAP_$HL
+
+/// Shift A left logical.
+///
+/// **Mnemonic**: `SWAP A`
+///
+/// **Cycles**: ?
+///
 	case SWAP_A
+
+/// Shift B right logical.
+///
+/// **Mnemonic**: `SRL B`
+///
+/// **Cycles**: ?
+///
 	case SRL_B
+
+/// Shift C right logical.
+///
+/// **Mnemonic**: `SRL C`
+///
+/// **Cycles**: ?
+///
 	case SRL_C
+
+/// Shift D right logical.
+///
+/// **Mnemonic**: `SRL D`
+///
+/// **Cycles**: ?
+///
 	case SRL_D
+
+/// Shift E right logical.
+///
+/// **Mnemonic**: `SRL E`
+///
+/// **Cycles**: ?
+///
 	case SRL_E
+
+/// Shift H right logical.
+///
+/// **Mnemonic**: `SRL H`
+///
+/// **Cycles**: ?
+///
 	case SRL_H
+
+/// Shift L right logical.
+///
+/// **Mnemonic**: `SRL L`
+///
+/// **Cycles**: ?
+///
 	case SRL_L
+
+/// Shift value at memory HL right logical.
+///
+/// **Mnemonic**: `SRL (HL)`
+///
+/// **Cycles**: ?
+///
 	case SRL_$HL
+
+/// Shift A right logical.
+///
+/// **Mnemonic**: `SRL A`
+///
+/// **Cycles**: ?
+///
 	case SRL_A
+
+/// Test bit 0 of B.
+///
+/// **Mnemonic**: `BIT 0, B`
+///
+/// **Cycles**: ?
+///
 	case BIT_0_B
+
+/// Test bit 0 of C.
+///
+/// **Mnemonic**: `BIT 0, C`
+///
+/// **Cycles**: ?
+///
 	case BIT_0_C
+
+/// Test bit 0 of D.
+///
+/// **Mnemonic**: `BIT 0, D`
+///
+/// **Cycles**: ?
+///
 	case BIT_0_D
+
+/// Test bit 0 of E.
+///
+/// **Mnemonic**: `BIT 0, E`
+///
+/// **Cycles**: ?
+///
 	case BIT_0_E
+
+/// Test bit 0 of H.
+///
+/// **Mnemonic**: `BIT 0, H`
+///
+/// **Cycles**: ?
+///
 	case BIT_0_H
+
+/// Test bit 0 of L.
+///
+/// **Mnemonic**: `BIT 0, L`
+///
+/// **Cycles**: ?
+///
 	case BIT_0_L
+
+/// Test bit 0 of value at memory HL.
+///
+/// **Mnemonic**: `BIT 0, (HL)`
+///
+/// **Cycles**: ?
+///
 	case BIT_0_$HL
+
+/// Test bit 0 of A.
+///
+/// **Mnemonic**: `BIT 0, A`
+///
+/// **Cycles**: ?
+///
 	case BIT_0_A
+
+/// Test bit 1 of B.
+///
+/// **Mnemonic**: `BIT 1, B`
+///
+/// **Cycles**: ?
+///
 	case BIT_1_B
+
+/// Test bit 1 of C.
+///
+/// **Mnemonic**: `BIT 1, C`
+///
+/// **Cycles**: ?
+///
 	case BIT_1_C
+
+/// Test bit 1 of D.
+///
+/// **Mnemonic**: `BIT 1, D`
+///
+/// **Cycles**: ?
+///
 	case BIT_1_D
+
+/// Test bit 1 of E.
+///
+/// **Mnemonic**: `BIT 1, E`
+///
+/// **Cycles**: ?
+///
 	case BIT_1_E
+
+/// Test bit 1 of H.
+///
+/// **Mnemonic**: `BIT 1, H`
+///
+/// **Cycles**: ?
+///
 	case BIT_1_H
+
+/// Test bit 1 of L.
+///
+/// **Mnemonic**: `BIT 1, L`
+///
+/// **Cycles**: ?
+///
 	case BIT_1_L
+
+/// Test bit 1 of value at memory HL.
+///
+/// **Mnemonic**: `BIT 1, (HL)`
+///
+/// **Cycles**: ?
+///
 	case BIT_1_$HL
+
+/// Test bit 1 of A.
+///
+/// **Mnemonic**: `BIT 1, A`
+///
+/// **Cycles**: ?
+///
 	case BIT_1_A
+
+/// Test bit 2 of B.
+///
+/// **Mnemonic**: `BIT 2, B`
+///
+/// **Cycles**: ?
+///
 	case BIT_2_B
+
+/// Test bit 2 of C.
+///
+/// **Mnemonic**: `BIT 2, C`
+///
+/// **Cycles**: ?
+///
 	case BIT_2_C
+
+/// Test bit 2 of D.
+///
+/// **Mnemonic**: `BIT 2, D`
+///
+/// **Cycles**: ?
+///
 	case BIT_2_D
+
+/// Test bit 2 of E.
+///
+/// **Mnemonic**: `BIT 2, E`
+///
+/// **Cycles**: ?
+///
 	case BIT_2_E
+
+/// Test bit 2 of H.
+///
+/// **Mnemonic**: `BIT 2, H`
+///
+/// **Cycles**: ?
+///
 	case BIT_2_H
+
+/// Test bit 2 of L.
+///
+/// **Mnemonic**: `BIT 2, L`
+///
+/// **Cycles**: ?
+///
 	case BIT_2_L
+
+/// Test bit 2 of value at memory HL.
+///
+/// **Mnemonic**: `BIT 2, (HL)`
+///
+/// **Cycles**: ?
+///
 	case BIT_2_$HL
+
+/// Test bit 2 of A.
+///
+/// **Mnemonic**: `BIT 2, A`
+///
+/// **Cycles**: ?
+///
 	case BIT_2_A
+
+/// Test bit 3 of B.
+///
+/// **Mnemonic**: `BIT 3, B`
+///
+/// **Cycles**: ?
+///
 	case BIT_3_B
+
+/// Test bit 3 of C.
+///
+/// **Mnemonic**: `BIT 3, C`
+///
+/// **Cycles**: ?
+///
 	case BIT_3_C
+
+/// Test bit 3 of D.
+///
+/// **Mnemonic**: `BIT 3, D`
+///
+/// **Cycles**: ?
+///
 	case BIT_3_D
+
+/// Test bit 3 of E.
+///
+/// **Mnemonic**: `BIT 3, E`
+///
+/// **Cycles**: ?
+///
 	case BIT_3_E
+
+/// Test bit 3 of H.
+///
+/// **Mnemonic**: `BIT 3, H`
+///
+/// **Cycles**: ?
+///
 	case BIT_3_H
+
+/// Test bit 3 of L.
+///
+/// **Mnemonic**: `BIT 3, L`
+///
+/// **Cycles**: ?
+///
 	case BIT_3_L
+
+/// Test bit 3 of value at memory HL.
+///
+/// **Mnemonic**: `BIT 3, (HL)`
+///
+/// **Cycles**: ?
+///
 	case BIT_3_$HL
+
+/// Test bit 3 of A.
+///
+/// **Mnemonic**: `BIT 3, A`
+///
+/// **Cycles**: ?
+///
 	case BIT_3_A
+
+/// Test bit 4 of B.
+///
+/// **Mnemonic**: `BIT 4, B`
+///
+/// **Cycles**: ?
+///
 	case BIT_4_B
+
+/// Test bit 4 of C.
+///
+/// **Mnemonic**: `BIT 4, C`
+///
+/// **Cycles**: ?
+///
 	case BIT_4_C
+
+/// Test bit 4 of D.
+///
+/// **Mnemonic**: `BIT 4, D`
+///
+/// **Cycles**: ?
+///
 	case BIT_4_D
+
+/// Test bit 4 of E.
+///
+/// **Mnemonic**: `BIT 4, E`
+///
+/// **Cycles**: ?
+///
 	case BIT_4_E
+
+/// Test bit 4 of H.
+///
+/// **Mnemonic**: `BIT 4, H`
+///
+/// **Cycles**: ?
+///
 	case BIT_4_H
+
+/// Test bit 4 of L.
+///
+/// **Mnemonic**: `BIT 4, L`
+///
+/// **Cycles**: ?
+///
 	case BIT_4_L
+
+/// Test bit 4 of value at memory HL.
+///
+/// **Mnemonic**: `BIT 4, (HL)`
+///
+/// **Cycles**: ?
+///
 	case BIT_4_$HL
+
+/// Test bit 4 of A.
+///
+/// **Mnemonic**: `BIT 4, A`
+///
+/// **Cycles**: ?
+///
 	case BIT_4_A
+
+/// Test bit 5 of B.
+///
+/// **Mnemonic**: `BIT 5, B`
+///
+/// **Cycles**: ?
+///
 	case BIT_5_B
+
+/// Test bit 5 of C.
+///
+/// **Mnemonic**: `BIT 5, C`
+///
+/// **Cycles**: ?
+///
 	case BIT_5_C
+
+/// Test bit 5 of D.
+///
+/// **Mnemonic**: `BIT 5, D`
+///
+/// **Cycles**: ?
+///
 	case BIT_5_D
+
+/// Test bit 5 of E.
+///
+/// **Mnemonic**: `BIT 5, E`
+///
+/// **Cycles**: ?
+///
 	case BIT_5_E
+
+/// Test bit 5 of H.
+///
+/// **Mnemonic**: `BIT 5, H`
+///
+/// **Cycles**: ?
+///
 	case BIT_5_H
+
+/// Test bit 5 of L.
+///
+/// **Mnemonic**: `BIT 5, L`
+///
+/// **Cycles**: ?
+///
 	case BIT_5_L
+
+/// Test bit 5 of value at memory HL.
+///
+/// **Mnemonic**: `BIT 5, (HL)`
+///
+/// **Cycles**: ?
+///
 	case BIT_5_$HL
+
+/// Test bit 5 of A.
+///
+/// **Mnemonic**: `BIT 5, A`
+///
+/// **Cycles**: ?
+///
 	case BIT_5_A
+
+/// Test bit 6 of B.
+///
+/// **Mnemonic**: `BIT 6, B`
+///
+/// **Cycles**: ?
+///
 	case BIT_6_B
+
+/// Test bit 6 of C.
+///
+/// **Mnemonic**: `BIT 6, C`
+///
+/// **Cycles**: ?
+///
 	case BIT_6_C
+
+/// Test bit 6 of D.
+///
+/// **Mnemonic**: `BIT 6, D`
+///
+/// **Cycles**: ?
+///
 	case BIT_6_D
+
+/// Test bit 6 of E.
+///
+/// **Mnemonic**: `BIT 6, E`
+///
+/// **Cycles**: ?
+///
 	case BIT_6_E
+
+/// Test bit 6 of H.
+///
+/// **Mnemonic**: `BIT 6, H`
+///
+/// **Cycles**: ?
+///
 	case BIT_6_H
+
+/// Test bit 6 of L.
+///
+/// **Mnemonic**: `BIT 6, L`
+///
+/// **Cycles**: ?
+///
 	case BIT_6_L
+
+/// Test bit 6 of value at memory HL.
+///
+/// **Mnemonic**: `BIT 6, (HL)`
+///
+/// **Cycles**: ?
+///
 	case BIT_6_$HL
+
+/// Test bit 6 of A.
+///
+/// **Mnemonic**: `BIT 6, A`
+///
+/// **Cycles**: ?
+///
 	case BIT_6_A
+
+/// Test bit 7 of B.
+///
+/// **Mnemonic**: `BIT 7, B`
+///
+/// **Cycles**: ?
+///
 	case BIT_7_B
+
+/// Test bit 7 of C.
+///
+/// **Mnemonic**: `BIT 7, C`
+///
+/// **Cycles**: ?
+///
 	case BIT_7_C
+
+/// Test bit 7 of D.
+///
+/// **Mnemonic**: `BIT 7, D`
+///
+/// **Cycles**: ?
+///
 	case BIT_7_D
+
+/// Test bit 7 of E.
+///
+/// **Mnemonic**: `BIT 7, E`
+///
+/// **Cycles**: ?
+///
 	case BIT_7_E
+
+/// Test bit 7 of H.
+///
+/// **Mnemonic**: `BIT 7, H`
+///
+/// **Cycles**: ?
+///
 	case BIT_7_H
+
+/// Test bit 7 of L.
+///
+/// **Mnemonic**: `BIT 7, L`
+///
+/// **Cycles**: ?
+///
 	case BIT_7_L
+
+/// Test bit 7 of value at memory HL.
+///
+/// **Mnemonic**: `BIT 7, (HL)`
+///
+/// **Cycles**: ?
+///
 	case BIT_7_$HL
+
+/// Test bit 7 of A.
+///
+/// **Mnemonic**: `BIT 7, A`
+///
+/// **Cycles**: ?
+///
 	case BIT_7_A
+
+/// Reset bit 0 of B.
+///
+/// **Mnemonic**: `RES 0, B`
+///
+/// **Cycles**: ?
+///
 	case RES_0_B
+
+/// Reset bit 0 of C.
+///
+/// **Mnemonic**: `RES 0, C`
+///
+/// **Cycles**: ?
+///
 	case RES_0_C
+
+/// Reset bit 0 of D.
+///
+/// **Mnemonic**: `RES 0, D`
+///
+/// **Cycles**: ?
+///
 	case RES_0_D
+
+/// Reset bit 0 of E.
+///
+/// **Mnemonic**: `RES 0, E`
+///
+/// **Cycles**: ?
+///
 	case RES_0_E
+
+/// Reset bit 0 of H.
+///
+/// **Mnemonic**: `RES 0, H`
+///
+/// **Cycles**: ?
+///
 	case RES_0_H
+
+/// Reset bit 0 of L.
+///
+/// **Mnemonic**: `RES 0, L`
+///
+/// **Cycles**: ?
+///
 	case RES_0_L
+
+/// Reset bit 0 of value at memory HL.
+///
+/// **Mnemonic**: `RES 0, (HL)`
+///
+/// **Cycles**: ?
+///
 	case RES_0_$HL
+
+/// Reset bit 0 of A.
+///
+/// **Mnemonic**: `RES 0, A`
+///
+/// **Cycles**: ?
+///
 	case RES_0_A
+
+/// Reset bit 1 of B.
+///
+/// **Mnemonic**: `RES 1, B`
+///
+/// **Cycles**: ?
+///
 	case RES_1_B
+
+/// Reset bit 1 of C.
+///
+/// **Mnemonic**: `RES 1, C`
+///
+/// **Cycles**: ?
+///
 	case RES_1_C
+
+/// Reset bit 1 of D.
+///
+/// **Mnemonic**: `RES 1, D`
+///
+/// **Cycles**: ?
+///
 	case RES_1_D
+
+/// Reset bit 1 of E.
+///
+/// **Mnemonic**: `RES 1, E`
+///
+/// **Cycles**: ?
+///
 	case RES_1_E
+
+/// Reset bit 1 of H.
+///
+/// **Mnemonic**: `RES 1, H`
+///
+/// **Cycles**: ?
+///
 	case RES_1_H
+
+/// Reset bit 1 of L.
+///
+/// **Mnemonic**: `RES 1, L`
+///
+/// **Cycles**: ?
+///
 	case RES_1_L
+
+/// Reset bit 1 of value at memory HL.
+///
+/// **Mnemonic**: `RES 1, (HL)`
+///
+/// **Cycles**: ?
+///
 	case RES_1_$HL
+
+/// Reset bit 1 of A.
+///
+/// **Mnemonic**: `RES 1, A`
+///
+/// **Cycles**: ?
+///
 	case RES_1_A
+
+/// Reset bit 2 of B.
+///
+/// **Mnemonic**: `RES 2, B`
+///
+/// **Cycles**: ?
+///
 	case RES_2_B
+
+/// Reset bit 2 of C.
+///
+/// **Mnemonic**: `RES 2, C`
+///
+/// **Cycles**: ?
+///
 	case RES_2_C
+
+/// Reset bit 2 of D.
+///
+/// **Mnemonic**: `RES 2, D`
+///
+/// **Cycles**: ?
+///
 	case RES_2_D
+
+/// Reset bit 2 of E.
+///
+/// **Mnemonic**: `RES 2, E`
+///
+/// **Cycles**: ?
+///
 	case RES_2_E
+
+/// Reset bit 2 of H.
+///
+/// **Mnemonic**: `RES 2, H`
+///
+/// **Cycles**: ?
+///
 	case RES_2_H
+
+/// Reset bit 2 of L.
+///
+/// **Mnemonic**: `RES 2, L`
+///
+/// **Cycles**: ?
+///
 	case RES_2_L
+
+/// Reset bit 2 of value at memory HL.
+///
+/// **Mnemonic**: `RES 2, (HL)`
+///
+/// **Cycles**: ?
+///
 	case RES_2_$HL
+
+/// Reset bit 2 of A.
+///
+/// **Mnemonic**: `RES 2, A`
+///
+/// **Cycles**: ?
+///
 	case RES_2_A
+
+/// Reset bit 3 of B.
+///
+/// **Mnemonic**: `RES 3, B`
+///
+/// **Cycles**: ?
+///
 	case RES_3_B
+
+/// Reset bit 3 of C.
+///
+/// **Mnemonic**: `RES 3, C`
+///
+/// **Cycles**: ?
+///
 	case RES_3_C
+
+/// Reset bit 3 of D.
+///
+/// **Mnemonic**: `RES 3, D`
+///
+/// **Cycles**: ?
+///
 	case RES_3_D
+
+/// Reset bit 3 of E.
+///
+/// **Mnemonic**: `RES 3, E`
+///
+/// **Cycles**: ?
+///
 	case RES_3_E
+
+/// Reset bit 3 of H.
+///
+/// **Mnemonic**: `RES 3, H`
+///
+/// **Cycles**: ?
+///
 	case RES_3_H
+
+/// Reset bit 3 of L.
+///
+/// **Mnemonic**: `RES 3, L`
+///
+/// **Cycles**: ?
+///
 	case RES_3_L
+
+/// Reset bit 3 of value at memory HL.
+///
+/// **Mnemonic**: `RES 3, (HL)`
+///
+/// **Cycles**: ?
+///
 	case RES_3_$HL
+
+/// Reset bit 3 of A.
+///
+/// **Mnemonic**: `RES 3, A`
+///
+/// **Cycles**: ?
+///
 	case RES_3_A
+
+/// Reset bit 4 of B.
+///
+/// **Mnemonic**: `RES 4, B`
+///
+/// **Cycles**: ?
+///
 	case RES_4_B
+
+/// Reset bit 4 of C.
+///
+/// **Mnemonic**: `RES 4, C`
+///
+/// **Cycles**: ?
+///
 	case RES_4_C
+
+/// Reset bit 4 of D.
+///
+/// **Mnemonic**: `RES 4, D`
+///
+/// **Cycles**: ?
+///
 	case RES_4_D
+
+/// Reset bit 4 of E.
+///
+/// **Mnemonic**: `RES 4, E`
+///
+/// **Cycles**: ?
+///
 	case RES_4_E
+
+/// Reset bit 4 of H.
+///
+/// **Mnemonic**: `RES 4, H`
+///
+/// **Cycles**: ?
+///
 	case RES_4_H
+
+/// Reset bit 4 of L.
+///
+/// **Mnemonic**: `RES 4, L`
+///
+/// **Cycles**: ?
+///
 	case RES_4_L
+
+/// Reset bit 4 of value at memory HL.
+///
+/// **Mnemonic**: `RES 4, (HL)`
+///
+/// **Cycles**: ?
+///
 	case RES_4_$HL
+
+/// Reset bit 4 of A.
+///
+/// **Mnemonic**: `RES 4, A`
+///
+/// **Cycles**: ?
+///
 	case RES_4_A
+
+/// Reset bit 5 of B.
+///
+/// **Mnemonic**: `RES 5, B`
+///
+/// **Cycles**: ?
+///
 	case RES_5_B
+
+/// Reset bit 5 of C.
+///
+/// **Mnemonic**: `RES 5, C`
+///
+/// **Cycles**: ?
+///
 	case RES_5_C
+
+/// Reset bit 5 of D.
+///
+/// **Mnemonic**: `RES 5, D`
+///
+/// **Cycles**: ?
+///
 	case RES_5_D
+
+/// Reset bit 5 of E.
+///
+/// **Mnemonic**: `RES 5, E`
+///
+/// **Cycles**: ?
+///
 	case RES_5_E
+
+/// Reset bit 5 of H.
+///
+/// **Mnemonic**: `RES 5, H`
+///
+/// **Cycles**: ?
+///
 	case RES_5_H
+
+/// Reset bit 5 of L.
+///
+/// **Mnemonic**: `RES 5, L`
+///
+/// **Cycles**: ?
+///
 	case RES_5_L
+
+/// Reset bit 5 of value at memory HL.
+///
+/// **Mnemonic**: `RES 5, (HL)`
+///
+/// **Cycles**: ?
+///
 	case RES_5_$HL
+
+/// Reset bit 5 of A.
+///
+/// **Mnemonic**: `RES 5, A`
+///
+/// **Cycles**: ?
+///
 	case RES_5_A
+
+/// Reset bit 6 of B.
+///
+/// **Mnemonic**: `RES 6, B`
+///
+/// **Cycles**: ?
+///
 	case RES_6_B
+
+/// Reset bit 6 of C.
+///
+/// **Mnemonic**: `RES 6, C`
+///
+/// **Cycles**: ?
+///
 	case RES_6_C
+
+/// Reset bit 6 of D.
+///
+/// **Mnemonic**: `RES 6, D`
+///
+/// **Cycles**: ?
+///
 	case RES_6_D
+
+/// Reset bit 6 of E.
+///
+/// **Mnemonic**: `RES 6, E`
+///
+/// **Cycles**: ?
+///
 	case RES_6_E
+
+/// Reset bit 6 of H.
+///
+/// **Mnemonic**: `RES 6, H`
+///
+/// **Cycles**: ?
+///
 	case RES_6_H
+
+/// Reset bit 6 of L.
+///
+/// **Mnemonic**: `RES 6, L`
+///
+/// **Cycles**: ?
+///
 	case RES_6_L
+
+/// Reset bit 6 of value at memory HL.
+///
+/// **Mnemonic**: `RES 6, (HL)`
+///
+/// **Cycles**: ?
+///
 	case RES_6_$HL
+
+/// Reset bit 6 of A.
+///
+/// **Mnemonic**: `RES 6, A`
+///
+/// **Cycles**: ?
+///
 	case RES_6_A
+
+/// Reset bit 7 of B.
+///
+/// **Mnemonic**: `RES 7, B`
+///
+/// **Cycles**: ?
+///
 	case RES_7_B
+
+/// Reset bit 7 of C.
+///
+/// **Mnemonic**: `RES 7, C`
+///
+/// **Cycles**: ?
+///
 	case RES_7_C
+
+/// Reset bit 7 of D.
+///
+/// **Mnemonic**: `RES 7, D`
+///
+/// **Cycles**: ?
+///
 	case RES_7_D
+
+/// Reset bit 7 of E.
+///
+/// **Mnemonic**: `RES 7, E`
+///
+/// **Cycles**: ?
+///
 	case RES_7_E
+
+/// Reset bit 7 of H.
+///
+/// **Mnemonic**: `RES 7, H`
+///
+/// **Cycles**: ?
+///
 	case RES_7_H
+
+/// Reset bit 7 of L.
+///
+/// **Mnemonic**: `RES 7, L`
+///
+/// **Cycles**: ?
+///
 	case RES_7_L
+
+/// Reset bit 7 of value at memory HL.
+///
+/// **Mnemonic**: `RES 7, (HL)`
+///
+/// **Cycles**: ?
+///
 	case RES_7_$HL
+
+/// Reset bit 7 of A.
+///
+/// **Mnemonic**: `RES 7, A`
+///
+/// **Cycles**: ?
+///
 	case RES_7_A
+
+/// Set bit 0 of B.
+///
+/// **Mnemonic**: `SET 0, B`
+///
+/// **Cycles**: ?
+///
 	case SET_0_B
+
+/// Set bit 0 of C.
+///
+/// **Mnemonic**: `SET 0, C`
+///
+/// **Cycles**: ?
+///
 	case SET_0_C
+
+/// Set bit 0 of D.
+///
+/// **Mnemonic**: `SET 0, D`
+///
+/// **Cycles**: ?
+///
 	case SET_0_D
+
+/// Set bit 0 of E.
+///
+/// **Mnemonic**: `SET 0, E`
+///
+/// **Cycles**: ?
+///
 	case SET_0_E
+
+/// Set bit 0 of H.
+///
+/// **Mnemonic**: `SET 0, H`
+///
+/// **Cycles**: ?
+///
 	case SET_0_H
+
+/// Set bit 0 of L.
+///
+/// **Mnemonic**: `SET 0, L`
+///
+/// **Cycles**: ?
+///
 	case SET_0_L
+
+/// Set bit 0 of value at memory HL.
+///
+/// **Mnemonic**: `SET 0, (HL)`
+///
+/// **Cycles**: ?
+///
 	case SET_0_$HL
+
+/// Set bit 0 of A.
+///
+/// **Mnemonic**: `SET 0, A`
+///
+/// **Cycles**: ?
+///
 	case SET_0_A
+
+/// Set bit 1 of B.
+///
+/// **Mnemonic**: `SET 1, B`
+///
+/// **Cycles**: ?
+///
 	case SET_1_B
+
+/// Set bit 1 of C.
+///
+/// **Mnemonic**: `SET 1, C`
+///
+/// **Cycles**: ?
+///
 	case SET_1_C
+
+/// Set bit 1 of D.
+///
+/// **Mnemonic**: `SET 1, D`
+///
+/// **Cycles**: ?
+///
 	case SET_1_D
+
+/// Set bit 1 of E.
+///
+/// **Mnemonic**: `SET 1, E`
+///
+/// **Cycles**: ?
+///
 	case SET_1_E
+
+/// Set bit 1 of H.
+///
+/// **Mnemonic**: `SET 1, H`
+///
+/// **Cycles**: ?
+///
 	case SET_1_H
+
+/// Set bit 1 of L.
+///
+/// **Mnemonic**: `SET 1, L`
+///
+/// **Cycles**: ?
+///
 	case SET_1_L
+
+/// Set bit 1 of value at memory HL.
+///
+/// **Mnemonic**: `SET 1, (HL)`
+///
+/// **Cycles**: ?
+///
 	case SET_1_$HL
+
+/// Set bit 1 of A.
+///
+/// **Mnemonic**: `SET 1, A`
+///
+/// **Cycles**: ?
+///
 	case SET_1_A
+
+/// Set bit 2 of B.
+///
+/// **Mnemonic**: `SET 2, B`
+///
+/// **Cycles**: ?
+///
 	case SET_2_B
+
+/// Set bit 2 of C.
+///
+/// **Mnemonic**: `SET 2, C`
+///
+/// **Cycles**: ?
+///
 	case SET_2_C
+
+/// Set bit 2 of D.
+///
+/// **Mnemonic**: `SET 2, D`
+///
+/// **Cycles**: ?
+///
 	case SET_2_D
+
+/// Set bit 2 of E.
+///
+/// **Mnemonic**: `SET 2, E`
+///
+/// **Cycles**: ?
+///
 	case SET_2_E
+
+/// Set bit 2 of H.
+///
+/// **Mnemonic**: `SET 2, H`
+///
+/// **Cycles**: ?
+///
 	case SET_2_H
+
+/// Set bit 2 of L.
+///
+/// **Mnemonic**: `SET 2, L`
+///
+/// **Cycles**: ?
+///
 	case SET_2_L
+
+/// Set bit 2 of value at memory HL.
+///
+/// **Mnemonic**: `SET 2, (HL)`
+///
+/// **Cycles**: ?
+///
 	case SET_2_$HL
+
+/// Set bit 2 of A.
+///
+/// **Mnemonic**: `SET 2, A`
+///
+/// **Cycles**: ?
+///
 	case SET_2_A
+
+/// Set bit 3 of B.
+///
+/// **Mnemonic**: `SET 3, B`
+///
+/// **Cycles**: ?
+///
 	case SET_3_B
+
+/// Set bit 3 of C.
+///
+/// **Mnemonic**: `SET 3, C`
+///
+/// **Cycles**: ?
+///
 	case SET_3_C
+
+/// Set bit 3 of D.
+///
+/// **Mnemonic**: `SET 3, D`
+///
+/// **Cycles**: ?
+///
 	case SET_3_D
+
+/// Set bit 3 of E.
+///
+/// **Mnemonic**: `SET 3, E`
+///
+/// **Cycles**: ?
+///
 	case SET_3_E
+
+/// Set bit 3 of H.
+///
+/// **Mnemonic**: `SET 3, H`
+///
+/// **Cycles**: ?
+///
 	case SET_3_H
+
+/// Set bit 3 of L.
+///
+/// **Mnemonic**: `SET 3, L`
+///
+/// **Cycles**: ?
+///
 	case SET_3_L
+
+/// Set bit 3 of value at memory HL.
+///
+/// **Mnemonic**: `SET 3, (HL)`
+///
+/// **Cycles**: ?
+///
 	case SET_3_$HL
+
+/// Set bit 3 of A.
+///
+/// **Mnemonic**: `SET 3, A`
+///
+/// **Cycles**: ?
+///
 	case SET_3_A
+
+/// Set bit 4 of B.
+///
+/// **Mnemonic**: `SET 4, B`
+///
+/// **Cycles**: ?
+///
 	case SET_4_B
+
+/// Set bit 4 of C.
+///
+/// **Mnemonic**: `SET 4, C`
+///
+/// **Cycles**: ?
+///
 	case SET_4_C
+
+/// Set bit 4 of D.
+///
+/// **Mnemonic**: `SET 4, D`
+///
+/// **Cycles**: ?
+///
 	case SET_4_D
+
+/// Set bit 4 of E.
+///
+/// **Mnemonic**: `SET 4, E`
+///
+/// **Cycles**: ?
+///
 	case SET_4_E
+
+/// Set bit 4 of H.
+///
+/// **Mnemonic**: `SET 4, H`
+///
+/// **Cycles**: ?
+///
 	case SET_4_H
+
+/// Set bit 4 of L.
+///
+/// **Mnemonic**: `SET 4, L`
+///
+/// **Cycles**: ?
+///
 	case SET_4_L
+
+/// Set bit 4 of value at memory HL.
+///
+/// **Mnemonic**: `SET 4, (HL)`
+///
+/// **Cycles**: ?
+///
 	case SET_4_$HL
+
+/// Set bit 4 of A.
+///
+/// **Mnemonic**: `SET 4, A`
+///
+/// **Cycles**: ?
+///
 	case SET_4_A
+
+/// Set bit 5 of B.
+///
+/// **Mnemonic**: `SET 5, B`
+///
+/// **Cycles**: ?
+///
 	case SET_5_B
+
+/// Set bit 5 of C.
+///
+/// **Mnemonic**: `SET 5, C`
+///
+/// **Cycles**: ?
+///
 	case SET_5_C
+
+/// Set bit 5 of D.
+///
+/// **Mnemonic**: `SET 5, D`
+///
+/// **Cycles**: ?
+///
 	case SET_5_D
+
+/// Set bit 5 of E.
+///
+/// **Mnemonic**: `SET 5, E`
+///
+/// **Cycles**: ?
+///
 	case SET_5_E
+
+/// Set bit 5 of H.
+///
+/// **Mnemonic**: `SET 5, H`
+///
+/// **Cycles**: ?
+///
 	case SET_5_H
+
+/// Set bit 5 of L.
+///
+/// **Mnemonic**: `SET 5, L`
+///
+/// **Cycles**: ?
+///
 	case SET_5_L
+
+/// Set bit 5 of value at memory HL.
+///
+/// **Mnemonic**: `SET 5, (HL)`
+///
+/// **Cycles**: ?
+///
 	case SET_5_$HL
+
+/// Set bit 5 of A.
+///
+/// **Mnemonic**: `SET 5, A`
+///
+/// **Cycles**: ?
+///
 	case SET_5_A
+
+/// Set bit 6 of B.
+///
+/// **Mnemonic**: `SET 6, B`
+///
+/// **Cycles**: ?
+///
 	case SET_6_B
+
+/// Set bit 6 of C.
+///
+/// **Mnemonic**: `SET 6, C`
+///
+/// **Cycles**: ?
+///
 	case SET_6_C
+
+/// Set bit 6 of D.
+///
+/// **Mnemonic**: `SET 6, D`
+///
+/// **Cycles**: ?
+///
 	case SET_6_D
+
+/// Set bit 6 of E.
+///
+/// **Mnemonic**: `SET 6, E`
+///
+/// **Cycles**: ?
+///
 	case SET_6_E
+
+/// Set bit 6 of H.
+///
+/// **Mnemonic**: `SET 6, H`
+///
+/// **Cycles**: ?
+///
 	case SET_6_H
+
+/// Set bit 6 of L.
+///
+/// **Mnemonic**: `SET 6, L`
+///
+/// **Cycles**: ?
+///
 	case SET_6_L
+
+/// Set bit 6 of value at memory HL.
+///
+/// **Mnemonic**: `SET 6, (HL)`
+///
+/// **Cycles**: ?
+///
 	case SET_6_$HL
+
+/// Set bit 6 of A.
+///
+/// **Mnemonic**: `SET 6, A`
+///
+/// **Cycles**: ?
+///
 	case SET_6_A
+
+/// Set bit 7 of B.
+///
+/// **Mnemonic**: `SET 7, B`
+///
+/// **Cycles**: ?
+///
 	case SET_7_B
+
+/// Set bit 7 of C.
+///
+/// **Mnemonic**: `SET 7, C`
+///
+/// **Cycles**: ?
+///
 	case SET_7_C
+
+/// Set bit 7 of D.
+///
+/// **Mnemonic**: `SET 7, D`
+///
+/// **Cycles**: ?
+///
 	case SET_7_D
+
+/// Set bit 7 of E.
+///
+/// **Mnemonic**: `SET 7, E`
+///
+/// **Cycles**: ?
+///
 	case SET_7_E
+
+/// Set bit 7 of H.
+///
+/// **Mnemonic**: `SET 7, H`
+///
+/// **Cycles**: ?
+///
 	case SET_7_H
+
+/// Set bit 7 of L.
+///
+/// **Mnemonic**: `SET 7, L`
+///
+/// **Cycles**: ?
+///
 	case SET_7_L
+
+/// Set bit 7 of value at memory HL.
+///
+/// **Mnemonic**: `SET 7, (HL)`
+///
+/// **Cycles**: ?
+///
 	case SET_7_$HL
+
+/// Set bit 7 of A.
+///
+/// **Mnemonic**: `SET 7, A`
+///
+/// **Cycles**: ?
+///
 	case SET_7_A
+	
+/// An unknown instruction.
+///
+/// This is mostly used when deserialising instructions from memory. The
+/// data for the instruction is maintained, even though the instruction
+/// itself does not map to a known operation.
+///
+/// Unsupported instructions are treated as a ``NOP`` instruction.
+///
 	case unknown(byte: UInt8)
 }
 
@@ -1311,1560 +3112,532 @@ extension BitInstruction {
 		}
 	}
 
-	public var description: String {
-		switch self {
-			case .RLC_B:
-				return "Rotate B left"
-			case .RLC_C:
-				return "Rotate C left"
-			case .RLC_D:
-				return "Rotate D left"
-			case .RLC_E:
-				return "Rotate E left"
-			case .RLC_H:
-				return "Rotate H left"
-			case .RLC_L:
-				return "Rotate L left"
-			case .RLC_$HL:
-				return "Rotate value at memory HL left"
-			case .RLC_A:
-				return "Rotate A left"
-			case .RRC_B:
-				return "Rotate B right"
-			case .RRC_C:
-				return "Rotate C right"
-			case .RRC_D:
-				return "Rotate D right"
-			case .RRC_E:
-				return "Rotate E right"
-			case .RRC_H:
-				return "Rotate H right"
-			case .RRC_L:
-				return "Rotate L right"
-			case .RRC_$HL:
-				return "Rotate value at memory HL right"
-			case .RRC_A:
-				return "Rotate A right"
-			case .RL_B:
-				return "Rotate B left through carry"
-			case .RL_C:
-				return "Rotate C left through carry"
-			case .RL_D:
-				return "Rotate D left through carry"
-			case .RL_E:
-				return "Rotate E left through carry"
-			case .RL_H:
-				return "Rotate H left through carry"
-			case .RL_L:
-				return "Rotate L left through carry"
-			case .RL_$HL:
-				return "Rotate value at memory HL left through carry"
-			case .RL_A:
-				return "Rotate A left through carry"
-			case .RR_B:
-				return "Rotate B right through carry"
-			case .RR_C:
-				return "Rotate C right through carry"
-			case .RR_D:
-				return "Rotate D right through carry"
-			case .RR_E:
-				return "Rotate E right through carry"
-			case .RR_H:
-				return "Rotate H right through carry"
-			case .RR_L:
-				return "Rotate L right through carry"
-			case .RR_$HL:
-				return "Rotate value at memory HL right through carry"
-			case .RR_A:
-				return "Rotate A right through carry"
-			case .SLA_B:
-				return "Shift B left arithmetic"
-			case .SLA_C:
-				return "Shift C left arithmetic"
-			case .SLA_D:
-				return "Shift D left arithmetic"
-			case .SLA_E:
-				return "Shift E left arithmetic"
-			case .SLA_H:
-				return "Shift H left arithmetic"
-			case .SLA_L:
-				return "Shift L left arithmetic"
-			case .SLA_$HL:
-				return "Shift value at memory HL left arithmetic"
-			case .SLA_A:
-				return "Shift A left arithmetic"
-			case .SRA_B:
-				return "Shift B right arithmetic"
-			case .SRA_C:
-				return "Shift C right arithmetic"
-			case .SRA_D:
-				return "Shift D right arithmetic"
-			case .SRA_E:
-				return "Shift E right arithmetic"
-			case .SRA_H:
-				return "Shift H right arithmetic"
-			case .SRA_L:
-				return "Shift L right arithmetic"
-			case .SRA_$HL:
-				return "Shift value at memory HL right arithmetic"
-			case .SRA_A:
-				return "Shift A right arithmetic"
-			case .SWAP_B:
-				return "Shift B left logical"
-			case .SWAP_C:
-				return "Shift C left logical"
-			case .SWAP_D:
-				return "Shift D left logical"
-			case .SWAP_E:
-				return "Shift E left logical"
-			case .SWAP_H:
-				return "Shift H left logical"
-			case .SWAP_L:
-				return "Shift L left logical"
-			case .SWAP_$HL:
-				return "Shift value at memory HL left logical"
-			case .SWAP_A:
-				return "Shift A left logical"
-			case .SRL_B:
-				return "Shift B right logical"
-			case .SRL_C:
-				return "Shift C right logical"
-			case .SRL_D:
-				return "Shift D right logical"
-			case .SRL_E:
-				return "Shift E right logical"
-			case .SRL_H:
-				return "Shift H right logical"
-			case .SRL_L:
-				return "Shift L right logical"
-			case .SRL_$HL:
-				return "Shift value at memory HL right logical"
-			case .SRL_A:
-				return "Shift A right logical"
-			case .BIT_0_B:
-				return "Test bit 0 of B"
-			case .BIT_0_C:
-				return "Test bit 0 of C"
-			case .BIT_0_D:
-				return "Test bit 0 of D"
-			case .BIT_0_E:
-				return "Test bit 0 of E"
-			case .BIT_0_H:
-				return "Test bit 0 of H"
-			case .BIT_0_L:
-				return "Test bit 0 of L"
-			case .BIT_0_$HL:
-				return "Test bit 0 of value at memory HL"
-			case .BIT_0_A:
-				return "Test bit 0 of A"
-			case .BIT_1_B:
-				return "Test bit 1 of B"
-			case .BIT_1_C:
-				return "Test bit 1 of C"
-			case .BIT_1_D:
-				return "Test bit 1 of D"
-			case .BIT_1_E:
-				return "Test bit 1 of E"
-			case .BIT_1_H:
-				return "Test bit 1 of H"
-			case .BIT_1_L:
-				return "Test bit 1 of L"
-			case .BIT_1_$HL:
-				return "Test bit 1 of value at memory HL"
-			case .BIT_1_A:
-				return "Test bit 1 of A"
-			case .BIT_2_B:
-				return "Test bit 2 of B"
-			case .BIT_2_C:
-				return "Test bit 2 of C"
-			case .BIT_2_D:
-				return "Test bit 2 of D"
-			case .BIT_2_E:
-				return "Test bit 2 of E"
-			case .BIT_2_H:
-				return "Test bit 2 of H"
-			case .BIT_2_L:
-				return "Test bit 2 of L"
-			case .BIT_2_$HL:
-				return "Test bit 2 of value at memory HL"
-			case .BIT_2_A:
-				return "Test bit 2 of A"
-			case .BIT_3_B:
-				return "Test bit 3 of B"
-			case .BIT_3_C:
-				return "Test bit 3 of C"
-			case .BIT_3_D:
-				return "Test bit 3 of D"
-			case .BIT_3_E:
-				return "Test bit 3 of E"
-			case .BIT_3_H:
-				return "Test bit 3 of H"
-			case .BIT_3_L:
-				return "Test bit 3 of L"
-			case .BIT_3_$HL:
-				return "Test bit 3 of value at memory HL"
-			case .BIT_3_A:
-				return "Test bit 3 of A"
-			case .BIT_4_B:
-				return "Test bit 4 of B"
-			case .BIT_4_C:
-				return "Test bit 4 of C"
-			case .BIT_4_D:
-				return "Test bit 4 of D"
-			case .BIT_4_E:
-				return "Test bit 4 of E"
-			case .BIT_4_H:
-				return "Test bit 4 of H"
-			case .BIT_4_L:
-				return "Test bit 4 of L"
-			case .BIT_4_$HL:
-				return "Test bit 4 of value at memory HL"
-			case .BIT_4_A:
-				return "Test bit 4 of A"
-			case .BIT_5_B:
-				return "Test bit 5 of B"
-			case .BIT_5_C:
-				return "Test bit 5 of C"
-			case .BIT_5_D:
-				return "Test bit 5 of D"
-			case .BIT_5_E:
-				return "Test bit 5 of E"
-			case .BIT_5_H:
-				return "Test bit 5 of H"
-			case .BIT_5_L:
-				return "Test bit 5 of L"
-			case .BIT_5_$HL:
-				return "Test bit 5 of value at memory HL"
-			case .BIT_5_A:
-				return "Test bit 5 of A"
-			case .BIT_6_B:
-				return "Test bit 6 of B"
-			case .BIT_6_C:
-				return "Test bit 6 of C"
-			case .BIT_6_D:
-				return "Test bit 6 of D"
-			case .BIT_6_E:
-				return "Test bit 6 of E"
-			case .BIT_6_H:
-				return "Test bit 6 of H"
-			case .BIT_6_L:
-				return "Test bit 6 of L"
-			case .BIT_6_$HL:
-				return "Test bit 6 of value at memory HL"
-			case .BIT_6_A:
-				return "Test bit 6 of A"
-			case .BIT_7_B:
-				return "Test bit 7 of B"
-			case .BIT_7_C:
-				return "Test bit 7 of C"
-			case .BIT_7_D:
-				return "Test bit 7 of D"
-			case .BIT_7_E:
-				return "Test bit 7 of E"
-			case .BIT_7_H:
-				return "Test bit 7 of H"
-			case .BIT_7_L:
-				return "Test bit 7 of L"
-			case .BIT_7_$HL:
-				return "Test bit 7 of value at memory HL"
-			case .BIT_7_A:
-				return "Test bit 7 of A"
-			case .RES_0_B:
-				return "Reset bit 0 of B"
-			case .RES_0_C:
-				return "Reset bit 0 of C"
-			case .RES_0_D:
-				return "Reset bit 0 of D"
-			case .RES_0_E:
-				return "Reset bit 0 of E"
-			case .RES_0_H:
-				return "Reset bit 0 of H"
-			case .RES_0_L:
-				return "Reset bit 0 of L"
-			case .RES_0_$HL:
-				return "Reset bit 0 of value at memory HL"
-			case .RES_0_A:
-				return "Reset bit 0 of A"
-			case .RES_1_B:
-				return "Reset bit 1 of B"
-			case .RES_1_C:
-				return "Reset bit 1 of C"
-			case .RES_1_D:
-				return "Reset bit 1 of D"
-			case .RES_1_E:
-				return "Reset bit 1 of E"
-			case .RES_1_H:
-				return "Reset bit 1 of H"
-			case .RES_1_L:
-				return "Reset bit 1 of L"
-			case .RES_1_$HL:
-				return "Reset bit 1 of value at memory HL"
-			case .RES_1_A:
-				return "Reset bit 1 of A"
-			case .RES_2_B:
-				return "Reset bit 2 of B"
-			case .RES_2_C:
-				return "Reset bit 2 of C"
-			case .RES_2_D:
-				return "Reset bit 2 of D"
-			case .RES_2_E:
-				return "Reset bit 2 of E"
-			case .RES_2_H:
-				return "Reset bit 2 of H"
-			case .RES_2_L:
-				return "Reset bit 2 of L"
-			case .RES_2_$HL:
-				return "Reset bit 2 of value at memory HL"
-			case .RES_2_A:
-				return "Reset bit 2 of A"
-			case .RES_3_B:
-				return "Reset bit 3 of B"
-			case .RES_3_C:
-				return "Reset bit 3 of C"
-			case .RES_3_D:
-				return "Reset bit 3 of D"
-			case .RES_3_E:
-				return "Reset bit 3 of E"
-			case .RES_3_H:
-				return "Reset bit 3 of H"
-			case .RES_3_L:
-				return "Reset bit 3 of L"
-			case .RES_3_$HL:
-				return "Reset bit 3 of value at memory HL"
-			case .RES_3_A:
-				return "Reset bit 3 of A"
-			case .RES_4_B:
-				return "Reset bit 4 of B"
-			case .RES_4_C:
-				return "Reset bit 4 of C"
-			case .RES_4_D:
-				return "Reset bit 4 of D"
-			case .RES_4_E:
-				return "Reset bit 4 of E"
-			case .RES_4_H:
-				return "Reset bit 4 of H"
-			case .RES_4_L:
-				return "Reset bit 4 of L"
-			case .RES_4_$HL:
-				return "Reset bit 4 of value at memory HL"
-			case .RES_4_A:
-				return "Reset bit 4 of A"
-			case .RES_5_B:
-				return "Reset bit 5 of B"
-			case .RES_5_C:
-				return "Reset bit 5 of C"
-			case .RES_5_D:
-				return "Reset bit 5 of D"
-			case .RES_5_E:
-				return "Reset bit 5 of E"
-			case .RES_5_H:
-				return "Reset bit 5 of H"
-			case .RES_5_L:
-				return "Reset bit 5 of L"
-			case .RES_5_$HL:
-				return "Reset bit 5 of value at memory HL"
-			case .RES_5_A:
-				return "Reset bit 5 of A"
-			case .RES_6_B:
-				return "Reset bit 6 of B"
-			case .RES_6_C:
-				return "Reset bit 6 of C"
-			case .RES_6_D:
-				return "Reset bit 6 of D"
-			case .RES_6_E:
-				return "Reset bit 6 of E"
-			case .RES_6_H:
-				return "Reset bit 6 of H"
-			case .RES_6_L:
-				return "Reset bit 6 of L"
-			case .RES_6_$HL:
-				return "Reset bit 6 of value at memory HL"
-			case .RES_6_A:
-				return "Reset bit 6 of A"
-			case .RES_7_B:
-				return "Reset bit 7 of B"
-			case .RES_7_C:
-				return "Reset bit 7 of C"
-			case .RES_7_D:
-				return "Reset bit 7 of D"
-			case .RES_7_E:
-				return "Reset bit 7 of E"
-			case .RES_7_H:
-				return "Reset bit 7 of H"
-			case .RES_7_L:
-				return "Reset bit 7 of L"
-			case .RES_7_$HL:
-				return "Reset bit 7 of value at memory HL"
-			case .RES_7_A:
-				return "Reset bit 7 of A"
-			case .SET_0_B:
-				return "Set bit 0 of B"
-			case .SET_0_C:
-				return "Set bit 0 of C"
-			case .SET_0_D:
-				return "Set bit 0 of D"
-			case .SET_0_E:
-				return "Set bit 0 of E"
-			case .SET_0_H:
-				return "Set bit 0 of H"
-			case .SET_0_L:
-				return "Set bit 0 of L"
-			case .SET_0_$HL:
-				return "Set bit 0 of value at memory HL"
-			case .SET_0_A:
-				return "Set bit 0 of A"
-			case .SET_1_B:
-				return "Set bit 1 of B"
-			case .SET_1_C:
-				return "Set bit 1 of C"
-			case .SET_1_D:
-				return "Set bit 1 of D"
-			case .SET_1_E:
-				return "Set bit 1 of E"
-			case .SET_1_H:
-				return "Set bit 1 of H"
-			case .SET_1_L:
-				return "Set bit 1 of L"
-			case .SET_1_$HL:
-				return "Set bit 1 of value at memory HL"
-			case .SET_1_A:
-				return "Set bit 1 of A"
-			case .SET_2_B:
-				return "Set bit 2 of B"
-			case .SET_2_C:
-				return "Set bit 2 of C"
-			case .SET_2_D:
-				return "Set bit 2 of D"
-			case .SET_2_E:
-				return "Set bit 2 of E"
-			case .SET_2_H:
-				return "Set bit 2 of H"
-			case .SET_2_L:
-				return "Set bit 2 of L"
-			case .SET_2_$HL:
-				return "Set bit 2 of value at memory HL"
-			case .SET_2_A:
-				return "Set bit 2 of A"
-			case .SET_3_B:
-				return "Set bit 3 of B"
-			case .SET_3_C:
-				return "Set bit 3 of C"
-			case .SET_3_D:
-				return "Set bit 3 of D"
-			case .SET_3_E:
-				return "Set bit 3 of E"
-			case .SET_3_H:
-				return "Set bit 3 of H"
-			case .SET_3_L:
-				return "Set bit 3 of L"
-			case .SET_3_$HL:
-				return "Set bit 3 of value at memory HL"
-			case .SET_3_A:
-				return "Set bit 3 of A"
-			case .SET_4_B:
-				return "Set bit 4 of B"
-			case .SET_4_C:
-				return "Set bit 4 of C"
-			case .SET_4_D:
-				return "Set bit 4 of D"
-			case .SET_4_E:
-				return "Set bit 4 of E"
-			case .SET_4_H:
-				return "Set bit 4 of H"
-			case .SET_4_L:
-				return "Set bit 4 of L"
-			case .SET_4_$HL:
-				return "Set bit 4 of value at memory HL"
-			case .SET_4_A:
-				return "Set bit 4 of A"
-			case .SET_5_B:
-				return "Set bit 5 of B"
-			case .SET_5_C:
-				return "Set bit 5 of C"
-			case .SET_5_D:
-				return "Set bit 5 of D"
-			case .SET_5_E:
-				return "Set bit 5 of E"
-			case .SET_5_H:
-				return "Set bit 5 of H"
-			case .SET_5_L:
-				return "Set bit 5 of L"
-			case .SET_5_$HL:
-				return "Set bit 5 of value at memory HL"
-			case .SET_5_A:
-				return "Set bit 5 of A"
-			case .SET_6_B:
-				return "Set bit 6 of B"
-			case .SET_6_C:
-				return "Set bit 6 of C"
-			case .SET_6_D:
-				return "Set bit 6 of D"
-			case .SET_6_E:
-				return "Set bit 6 of E"
-			case .SET_6_H:
-				return "Set bit 6 of H"
-			case .SET_6_L:
-				return "Set bit 6 of L"
-			case .SET_6_$HL:
-				return "Set bit 6 of value at memory HL"
-			case .SET_6_A:
-				return "Set bit 6 of A"
-			case .SET_7_B:
-				return "Set bit 7 of B"
-			case .SET_7_C:
-				return "Set bit 7 of C"
-			case .SET_7_D:
-				return "Set bit 7 of D"
-			case .SET_7_E:
-				return "Set bit 7 of E"
-			case .SET_7_H:
-				return "Set bit 7 of H"
-			case .SET_7_L:
-				return "Set bit 7 of L"
-			case .SET_7_$HL:
-				return "Set bit 7 of value at memory HL"
-			case .SET_7_A:
-				return "Set bit 7 of A"
-			case .unknown:
-				return "Unknown instruction"
-		}
-	}
-
-	public var mnemonic: String {
-		switch self {
-			case .RLC_B:
-				return "RLC B"
-			case .RLC_C:
-				return "RLC C"
-			case .RLC_D:
-				return "RLC D"
-			case .RLC_E:
-				return "RLC E"
-			case .RLC_H:
-				return "RLC H"
-			case .RLC_L:
-				return "RLC L"
-			case .RLC_$HL:
-				return "RLC (HL)"
-			case .RLC_A:
-				return "RLC A"
-			case .RRC_B:
-				return "RRC B"
-			case .RRC_C:
-				return "RRC C"
-			case .RRC_D:
-				return "RRC D"
-			case .RRC_E:
-				return "RRC E"
-			case .RRC_H:
-				return "RRC H"
-			case .RRC_L:
-				return "RRC L"
-			case .RRC_$HL:
-				return "RRC (HL)"
-			case .RRC_A:
-				return "RRC A"
-			case .RL_B:
-				return "RL B"
-			case .RL_C:
-				return "RL C"
-			case .RL_D:
-				return "RL D"
-			case .RL_E:
-				return "RL E"
-			case .RL_H:
-				return "RL H"
-			case .RL_L:
-				return "RL L"
-			case .RL_$HL:
-				return "RL (HL)"
-			case .RL_A:
-				return "RL A"
-			case .RR_B:
-				return "RR B"
-			case .RR_C:
-				return "RR C"
-			case .RR_D:
-				return "RR D"
-			case .RR_E:
-				return "RR E"
-			case .RR_H:
-				return "RR H"
-			case .RR_L:
-				return "RR L"
-			case .RR_$HL:
-				return "RR (HL)"
-			case .RR_A:
-				return "RR A"
-			case .SLA_B:
-				return "SLA B"
-			case .SLA_C:
-				return "SLA C"
-			case .SLA_D:
-				return "SLA D"
-			case .SLA_E:
-				return "SLA E"
-			case .SLA_H:
-				return "SLA H"
-			case .SLA_L:
-				return "SLA L"
-			case .SLA_$HL:
-				return "SLA (HL)"
-			case .SLA_A:
-				return "SLA A"
-			case .SRA_B:
-				return "SRA B"
-			case .SRA_C:
-				return "SRA C"
-			case .SRA_D:
-				return "SRA D"
-			case .SRA_E:
-				return "SRA E"
-			case .SRA_H:
-				return "SRA H"
-			case .SRA_L:
-				return "SRA L"
-			case .SRA_$HL:
-				return "SRA (HL)"
-			case .SRA_A:
-				return "SRA A"
-			case .SWAP_B:
-				return "SWAP B"
-			case .SWAP_C:
-				return "SWAP C"
-			case .SWAP_D:
-				return "SWAP D"
-			case .SWAP_E:
-				return "SWAP E"
-			case .SWAP_H:
-				return "SWAP H"
-			case .SWAP_L:
-				return "SWAP L"
-			case .SWAP_$HL:
-				return "SWAP (HL)"
-			case .SWAP_A:
-				return "SWAP A"
-			case .SRL_B:
-				return "SRL B"
-			case .SRL_C:
-				return "SRL C"
-			case .SRL_D:
-				return "SRL D"
-			case .SRL_E:
-				return "SRL E"
-			case .SRL_H:
-				return "SRL H"
-			case .SRL_L:
-				return "SRL L"
-			case .SRL_$HL:
-				return "SRL (HL)"
-			case .SRL_A:
-				return "SRL A"
-			case .BIT_0_B:
-				return "BIT 0, B"
-			case .BIT_0_C:
-				return "BIT 0, C"
-			case .BIT_0_D:
-				return "BIT 0, D"
-			case .BIT_0_E:
-				return "BIT 0, E"
-			case .BIT_0_H:
-				return "BIT 0, H"
-			case .BIT_0_L:
-				return "BIT 0, L"
-			case .BIT_0_$HL:
-				return "BIT 0, (HL)"
-			case .BIT_0_A:
-				return "BIT 0, A"
-			case .BIT_1_B:
-				return "BIT 1, B"
-			case .BIT_1_C:
-				return "BIT 1, C"
-			case .BIT_1_D:
-				return "BIT 1, D"
-			case .BIT_1_E:
-				return "BIT 1, E"
-			case .BIT_1_H:
-				return "BIT 1, H"
-			case .BIT_1_L:
-				return "BIT 1, L"
-			case .BIT_1_$HL:
-				return "BIT 1, (HL)"
-			case .BIT_1_A:
-				return "BIT 1, A"
-			case .BIT_2_B:
-				return "BIT 2, B"
-			case .BIT_2_C:
-				return "BIT 2, C"
-			case .BIT_2_D:
-				return "BIT 2, D"
-			case .BIT_2_E:
-				return "BIT 2, E"
-			case .BIT_2_H:
-				return "BIT 2, H"
-			case .BIT_2_L:
-				return "BIT 2, L"
-			case .BIT_2_$HL:
-				return "BIT 2, (HL)"
-			case .BIT_2_A:
-				return "BIT 2, A"
-			case .BIT_3_B:
-				return "BIT 3, B"
-			case .BIT_3_C:
-				return "BIT 3, C"
-			case .BIT_3_D:
-				return "BIT 3, D"
-			case .BIT_3_E:
-				return "BIT 3, E"
-			case .BIT_3_H:
-				return "BIT 3, H"
-			case .BIT_3_L:
-				return "BIT 3, L"
-			case .BIT_3_$HL:
-				return "BIT 3, (HL)"
-			case .BIT_3_A:
-				return "BIT 3, A"
-			case .BIT_4_B:
-				return "BIT 4, B"
-			case .BIT_4_C:
-				return "BIT 4, C"
-			case .BIT_4_D:
-				return "BIT 4, D"
-			case .BIT_4_E:
-				return "BIT 4, E"
-			case .BIT_4_H:
-				return "BIT 4, H"
-			case .BIT_4_L:
-				return "BIT 4, L"
-			case .BIT_4_$HL:
-				return "BIT 4, (HL)"
-			case .BIT_4_A:
-				return "BIT 4, A"
-			case .BIT_5_B:
-				return "BIT 5, B"
-			case .BIT_5_C:
-				return "BIT 5, C"
-			case .BIT_5_D:
-				return "BIT 5, D"
-			case .BIT_5_E:
-				return "BIT 5, E"
-			case .BIT_5_H:
-				return "BIT 5, H"
-			case .BIT_5_L:
-				return "BIT 5, L"
-			case .BIT_5_$HL:
-				return "BIT 5, (HL)"
-			case .BIT_5_A:
-				return "BIT 5, A"
-			case .BIT_6_B:
-				return "BIT 6, B"
-			case .BIT_6_C:
-				return "BIT 6, C"
-			case .BIT_6_D:
-				return "BIT 6, D"
-			case .BIT_6_E:
-				return "BIT 6, E"
-			case .BIT_6_H:
-				return "BIT 6, H"
-			case .BIT_6_L:
-				return "BIT 6, L"
-			case .BIT_6_$HL:
-				return "BIT 6, (HL)"
-			case .BIT_6_A:
-				return "BIT 6, A"
-			case .BIT_7_B:
-				return "BIT 7, B"
-			case .BIT_7_C:
-				return "BIT 7, C"
-			case .BIT_7_D:
-				return "BIT 7, D"
-			case .BIT_7_E:
-				return "BIT 7, E"
-			case .BIT_7_H:
-				return "BIT 7, H"
-			case .BIT_7_L:
-				return "BIT 7, L"
-			case .BIT_7_$HL:
-				return "BIT 7, (HL)"
-			case .BIT_7_A:
-				return "BIT 7, A"
-			case .RES_0_B:
-				return "RES 0, B"
-			case .RES_0_C:
-				return "RES 0, C"
-			case .RES_0_D:
-				return "RES 0, D"
-			case .RES_0_E:
-				return "RES 0, E"
-			case .RES_0_H:
-				return "RES 0, H"
-			case .RES_0_L:
-				return "RES 0, L"
-			case .RES_0_$HL:
-				return "RES 0, (HL)"
-			case .RES_0_A:
-				return "RES 0, A"
-			case .RES_1_B:
-				return "RES 1, B"
-			case .RES_1_C:
-				return "RES 1, C"
-			case .RES_1_D:
-				return "RES 1, D"
-			case .RES_1_E:
-				return "RES 1, E"
-			case .RES_1_H:
-				return "RES 1, H"
-			case .RES_1_L:
-				return "RES 1, L"
-			case .RES_1_$HL:
-				return "RES 1, (HL)"
-			case .RES_1_A:
-				return "RES 1, A"
-			case .RES_2_B:
-				return "RES 2, B"
-			case .RES_2_C:
-				return "RES 2, C"
-			case .RES_2_D:
-				return "RES 2, D"
-			case .RES_2_E:
-				return "RES 2, E"
-			case .RES_2_H:
-				return "RES 2, H"
-			case .RES_2_L:
-				return "RES 2, L"
-			case .RES_2_$HL:
-				return "RES 2, (HL)"
-			case .RES_2_A:
-				return "RES 2, A"
-			case .RES_3_B:
-				return "RES 3, B"
-			case .RES_3_C:
-				return "RES 3, C"
-			case .RES_3_D:
-				return "RES 3, D"
-			case .RES_3_E:
-				return "RES 3, E"
-			case .RES_3_H:
-				return "RES 3, H"
-			case .RES_3_L:
-				return "RES 3, L"
-			case .RES_3_$HL:
-				return "RES 3, (HL)"
-			case .RES_3_A:
-				return "RES 3, A"
-			case .RES_4_B:
-				return "RES 4, B"
-			case .RES_4_C:
-				return "RES 4, C"
-			case .RES_4_D:
-				return "RES 4, D"
-			case .RES_4_E:
-				return "RES 4, E"
-			case .RES_4_H:
-				return "RES 4, H"
-			case .RES_4_L:
-				return "RES 4, L"
-			case .RES_4_$HL:
-				return "RES 4, (HL)"
-			case .RES_4_A:
-				return "RES 4, A"
-			case .RES_5_B:
-				return "RES 5, B"
-			case .RES_5_C:
-				return "RES 5, C"
-			case .RES_5_D:
-				return "RES 5, D"
-			case .RES_5_E:
-				return "RES 5, E"
-			case .RES_5_H:
-				return "RES 5, H"
-			case .RES_5_L:
-				return "RES 5, L"
-			case .RES_5_$HL:
-				return "RES 5, (HL)"
-			case .RES_5_A:
-				return "RES 5, A"
-			case .RES_6_B:
-				return "RES 6, B"
-			case .RES_6_C:
-				return "RES 6, C"
-			case .RES_6_D:
-				return "RES 6, D"
-			case .RES_6_E:
-				return "RES 6, E"
-			case .RES_6_H:
-				return "RES 6, H"
-			case .RES_6_L:
-				return "RES 6, L"
-			case .RES_6_$HL:
-				return "RES 6, (HL)"
-			case .RES_6_A:
-				return "RES 6, A"
-			case .RES_7_B:
-				return "RES 7, B"
-			case .RES_7_C:
-				return "RES 7, C"
-			case .RES_7_D:
-				return "RES 7, D"
-			case .RES_7_E:
-				return "RES 7, E"
-			case .RES_7_H:
-				return "RES 7, H"
-			case .RES_7_L:
-				return "RES 7, L"
-			case .RES_7_$HL:
-				return "RES 7, (HL)"
-			case .RES_7_A:
-				return "RES 7, A"
-			case .SET_0_B:
-				return "SET 0, B"
-			case .SET_0_C:
-				return "SET 0, C"
-			case .SET_0_D:
-				return "SET 0, D"
-			case .SET_0_E:
-				return "SET 0, E"
-			case .SET_0_H:
-				return "SET 0, H"
-			case .SET_0_L:
-				return "SET 0, L"
-			case .SET_0_$HL:
-				return "SET 0, (HL)"
-			case .SET_0_A:
-				return "SET 0, A"
-			case .SET_1_B:
-				return "SET 1, B"
-			case .SET_1_C:
-				return "SET 1, C"
-			case .SET_1_D:
-				return "SET 1, D"
-			case .SET_1_E:
-				return "SET 1, E"
-			case .SET_1_H:
-				return "SET 1, H"
-			case .SET_1_L:
-				return "SET 1, L"
-			case .SET_1_$HL:
-				return "SET 1, (HL)"
-			case .SET_1_A:
-				return "SET 1, A"
-			case .SET_2_B:
-				return "SET 2, B"
-			case .SET_2_C:
-				return "SET 2, C"
-			case .SET_2_D:
-				return "SET 2, D"
-			case .SET_2_E:
-				return "SET 2, E"
-			case .SET_2_H:
-				return "SET 2, H"
-			case .SET_2_L:
-				return "SET 2, L"
-			case .SET_2_$HL:
-				return "SET 2, (HL)"
-			case .SET_2_A:
-				return "SET 2, A"
-			case .SET_3_B:
-				return "SET 3, B"
-			case .SET_3_C:
-				return "SET 3, C"
-			case .SET_3_D:
-				return "SET 3, D"
-			case .SET_3_E:
-				return "SET 3, E"
-			case .SET_3_H:
-				return "SET 3, H"
-			case .SET_3_L:
-				return "SET 3, L"
-			case .SET_3_$HL:
-				return "SET 3, (HL)"
-			case .SET_3_A:
-				return "SET 3, A"
-			case .SET_4_B:
-				return "SET 4, B"
-			case .SET_4_C:
-				return "SET 4, C"
-			case .SET_4_D:
-				return "SET 4, D"
-			case .SET_4_E:
-				return "SET 4, E"
-			case .SET_4_H:
-				return "SET 4, H"
-			case .SET_4_L:
-				return "SET 4, L"
-			case .SET_4_$HL:
-				return "SET 4, (HL)"
-			case .SET_4_A:
-				return "SET 4, A"
-			case .SET_5_B:
-				return "SET 5, B"
-			case .SET_5_C:
-				return "SET 5, C"
-			case .SET_5_D:
-				return "SET 5, D"
-			case .SET_5_E:
-				return "SET 5, E"
-			case .SET_5_H:
-				return "SET 5, H"
-			case .SET_5_L:
-				return "SET 5, L"
-			case .SET_5_$HL:
-				return "SET 5, (HL)"
-			case .SET_5_A:
-				return "SET 5, A"
-			case .SET_6_B:
-				return "SET 6, B"
-			case .SET_6_C:
-				return "SET 6, C"
-			case .SET_6_D:
-				return "SET 6, D"
-			case .SET_6_E:
-				return "SET 6, E"
-			case .SET_6_H:
-				return "SET 6, H"
-			case .SET_6_L:
-				return "SET 6, L"
-			case .SET_6_$HL:
-				return "SET 6, (HL)"
-			case .SET_6_A:
-				return "SET 6, A"
-			case .SET_7_B:
-				return "SET 7, B"
-			case .SET_7_C:
-				return "SET 7, C"
-			case .SET_7_D:
-				return "SET 7, D"
-			case .SET_7_E:
-				return "SET 7, E"
-			case .SET_7_H:
-				return "SET 7, H"
-			case .SET_7_L:
-				return "SET 7, L"
-			case .SET_7_$HL:
-				return "SET 7, (HL)"
-			case .SET_7_A:
-				return "SET 7, A"
-			case .unknown:
-				return ""
-		}
-	}
-
 	public var size: Int {
-		switch self {
-			case .RLC_B:
-				return 1
-			case .RLC_C:
-				return 1
-			case .RLC_D:
-				return 1
-			case .RLC_E:
-				return 1
-			case .RLC_H:
-				return 1
-			case .RLC_L:
-				return 1
-			case .RLC_$HL:
-				return 1
-			case .RLC_A:
-				return 1
-			case .RRC_B:
-				return 1
-			case .RRC_C:
-				return 1
-			case .RRC_D:
-				return 1
-			case .RRC_E:
-				return 1
-			case .RRC_H:
-				return 1
-			case .RRC_L:
-				return 1
-			case .RRC_$HL:
-				return 1
-			case .RRC_A:
-				return 1
-			case .RL_B:
-				return 1
-			case .RL_C:
-				return 1
-			case .RL_D:
-				return 1
-			case .RL_E:
-				return 1
-			case .RL_H:
-				return 1
-			case .RL_L:
-				return 1
-			case .RL_$HL:
-				return 1
-			case .RL_A:
-				return 1
-			case .RR_B:
-				return 1
-			case .RR_C:
-				return 1
-			case .RR_D:
-				return 1
-			case .RR_E:
-				return 1
-			case .RR_H:
-				return 1
-			case .RR_L:
-				return 1
-			case .RR_$HL:
-				return 1
-			case .RR_A:
-				return 1
-			case .SLA_B:
-				return 1
-			case .SLA_C:
-				return 1
-			case .SLA_D:
-				return 1
-			case .SLA_E:
-				return 1
-			case .SLA_H:
-				return 1
-			case .SLA_L:
-				return 1
-			case .SLA_$HL:
-				return 1
-			case .SLA_A:
-				return 1
-			case .SRA_B:
-				return 1
-			case .SRA_C:
-				return 1
-			case .SRA_D:
-				return 1
-			case .SRA_E:
-				return 1
-			case .SRA_H:
-				return 1
-			case .SRA_L:
-				return 1
-			case .SRA_$HL:
-				return 1
-			case .SRA_A:
-				return 1
-			case .SWAP_B:
-				return 1
-			case .SWAP_C:
-				return 1
-			case .SWAP_D:
-				return 1
-			case .SWAP_E:
-				return 1
-			case .SWAP_H:
-				return 1
-			case .SWAP_L:
-				return 1
-			case .SWAP_$HL:
-				return 1
-			case .SWAP_A:
-				return 1
-			case .SRL_B:
-				return 1
-			case .SRL_C:
-				return 1
-			case .SRL_D:
-				return 1
-			case .SRL_E:
-				return 1
-			case .SRL_H:
-				return 1
-			case .SRL_L:
-				return 1
-			case .SRL_$HL:
-				return 1
-			case .SRL_A:
-				return 1
-			case .BIT_0_B:
-				return 1
-			case .BIT_0_C:
-				return 1
-			case .BIT_0_D:
-				return 1
-			case .BIT_0_E:
-				return 1
-			case .BIT_0_H:
-				return 1
-			case .BIT_0_L:
-				return 1
-			case .BIT_0_$HL:
-				return 1
-			case .BIT_0_A:
-				return 1
-			case .BIT_1_B:
-				return 1
-			case .BIT_1_C:
-				return 1
-			case .BIT_1_D:
-				return 1
-			case .BIT_1_E:
-				return 1
-			case .BIT_1_H:
-				return 1
-			case .BIT_1_L:
-				return 1
-			case .BIT_1_$HL:
-				return 1
-			case .BIT_1_A:
-				return 1
-			case .BIT_2_B:
-				return 1
-			case .BIT_2_C:
-				return 1
-			case .BIT_2_D:
-				return 1
-			case .BIT_2_E:
-				return 1
-			case .BIT_2_H:
-				return 1
-			case .BIT_2_L:
-				return 1
-			case .BIT_2_$HL:
-				return 1
-			case .BIT_2_A:
-				return 1
-			case .BIT_3_B:
-				return 1
-			case .BIT_3_C:
-				return 1
-			case .BIT_3_D:
-				return 1
-			case .BIT_3_E:
-				return 1
-			case .BIT_3_H:
-				return 1
-			case .BIT_3_L:
-				return 1
-			case .BIT_3_$HL:
-				return 1
-			case .BIT_3_A:
-				return 1
-			case .BIT_4_B:
-				return 1
-			case .BIT_4_C:
-				return 1
-			case .BIT_4_D:
-				return 1
-			case .BIT_4_E:
-				return 1
-			case .BIT_4_H:
-				return 1
-			case .BIT_4_L:
-				return 1
-			case .BIT_4_$HL:
-				return 1
-			case .BIT_4_A:
-				return 1
-			case .BIT_5_B:
-				return 1
-			case .BIT_5_C:
-				return 1
-			case .BIT_5_D:
-				return 1
-			case .BIT_5_E:
-				return 1
-			case .BIT_5_H:
-				return 1
-			case .BIT_5_L:
-				return 1
-			case .BIT_5_$HL:
-				return 1
-			case .BIT_5_A:
-				return 1
-			case .BIT_6_B:
-				return 1
-			case .BIT_6_C:
-				return 1
-			case .BIT_6_D:
-				return 1
-			case .BIT_6_E:
-				return 1
-			case .BIT_6_H:
-				return 1
-			case .BIT_6_L:
-				return 1
-			case .BIT_6_$HL:
-				return 1
-			case .BIT_6_A:
-				return 1
-			case .BIT_7_B:
-				return 1
-			case .BIT_7_C:
-				return 1
-			case .BIT_7_D:
-				return 1
-			case .BIT_7_E:
-				return 1
-			case .BIT_7_H:
-				return 1
-			case .BIT_7_L:
-				return 1
-			case .BIT_7_$HL:
-				return 1
-			case .BIT_7_A:
-				return 1
-			case .RES_0_B:
-				return 1
-			case .RES_0_C:
-				return 1
-			case .RES_0_D:
-				return 1
-			case .RES_0_E:
-				return 1
-			case .RES_0_H:
-				return 1
-			case .RES_0_L:
-				return 1
-			case .RES_0_$HL:
-				return 1
-			case .RES_0_A:
-				return 1
-			case .RES_1_B:
-				return 1
-			case .RES_1_C:
-				return 1
-			case .RES_1_D:
-				return 1
-			case .RES_1_E:
-				return 1
-			case .RES_1_H:
-				return 1
-			case .RES_1_L:
-				return 1
-			case .RES_1_$HL:
-				return 1
-			case .RES_1_A:
-				return 1
-			case .RES_2_B:
-				return 1
-			case .RES_2_C:
-				return 1
-			case .RES_2_D:
-				return 1
-			case .RES_2_E:
-				return 1
-			case .RES_2_H:
-				return 1
-			case .RES_2_L:
-				return 1
-			case .RES_2_$HL:
-				return 1
-			case .RES_2_A:
-				return 1
-			case .RES_3_B:
-				return 1
-			case .RES_3_C:
-				return 1
-			case .RES_3_D:
-				return 1
-			case .RES_3_E:
-				return 1
-			case .RES_3_H:
-				return 1
-			case .RES_3_L:
-				return 1
-			case .RES_3_$HL:
-				return 1
-			case .RES_3_A:
-				return 1
-			case .RES_4_B:
-				return 1
-			case .RES_4_C:
-				return 1
-			case .RES_4_D:
-				return 1
-			case .RES_4_E:
-				return 1
-			case .RES_4_H:
-				return 1
-			case .RES_4_L:
-				return 1
-			case .RES_4_$HL:
-				return 1
-			case .RES_4_A:
-				return 1
-			case .RES_5_B:
-				return 1
-			case .RES_5_C:
-				return 1
-			case .RES_5_D:
-				return 1
-			case .RES_5_E:
-				return 1
-			case .RES_5_H:
-				return 1
-			case .RES_5_L:
-				return 1
-			case .RES_5_$HL:
-				return 1
-			case .RES_5_A:
-				return 1
-			case .RES_6_B:
-				return 1
-			case .RES_6_C:
-				return 1
-			case .RES_6_D:
-				return 1
-			case .RES_6_E:
-				return 1
-			case .RES_6_H:
-				return 1
-			case .RES_6_L:
-				return 1
-			case .RES_6_$HL:
-				return 1
-			case .RES_6_A:
-				return 1
-			case .RES_7_B:
-				return 1
-			case .RES_7_C:
-				return 1
-			case .RES_7_D:
-				return 1
-			case .RES_7_E:
-				return 1
-			case .RES_7_H:
-				return 1
-			case .RES_7_L:
-				return 1
-			case .RES_7_$HL:
-				return 1
-			case .RES_7_A:
-				return 1
-			case .SET_0_B:
-				return 1
-			case .SET_0_C:
-				return 1
-			case .SET_0_D:
-				return 1
-			case .SET_0_E:
-				return 1
-			case .SET_0_H:
-				return 1
-			case .SET_0_L:
-				return 1
-			case .SET_0_$HL:
-				return 1
-			case .SET_0_A:
-				return 1
-			case .SET_1_B:
-				return 1
-			case .SET_1_C:
-				return 1
-			case .SET_1_D:
-				return 1
-			case .SET_1_E:
-				return 1
-			case .SET_1_H:
-				return 1
-			case .SET_1_L:
-				return 1
-			case .SET_1_$HL:
-				return 1
-			case .SET_1_A:
-				return 1
-			case .SET_2_B:
-				return 1
-			case .SET_2_C:
-				return 1
-			case .SET_2_D:
-				return 1
-			case .SET_2_E:
-				return 1
-			case .SET_2_H:
-				return 1
-			case .SET_2_L:
-				return 1
-			case .SET_2_$HL:
-				return 1
-			case .SET_2_A:
-				return 1
-			case .SET_3_B:
-				return 1
-			case .SET_3_C:
-				return 1
-			case .SET_3_D:
-				return 1
-			case .SET_3_E:
-				return 1
-			case .SET_3_H:
-				return 1
-			case .SET_3_L:
-				return 1
-			case .SET_3_$HL:
-				return 1
-			case .SET_3_A:
-				return 1
-			case .SET_4_B:
-				return 1
-			case .SET_4_C:
-				return 1
-			case .SET_4_D:
-				return 1
-			case .SET_4_E:
-				return 1
-			case .SET_4_H:
-				return 1
-			case .SET_4_L:
-				return 1
-			case .SET_4_$HL:
-				return 1
-			case .SET_4_A:
-				return 1
-			case .SET_5_B:
-				return 1
-			case .SET_5_C:
-				return 1
-			case .SET_5_D:
-				return 1
-			case .SET_5_E:
-				return 1
-			case .SET_5_H:
-				return 1
-			case .SET_5_L:
-				return 1
-			case .SET_5_$HL:
-				return 1
-			case .SET_5_A:
-				return 1
-			case .SET_6_B:
-				return 1
-			case .SET_6_C:
-				return 1
-			case .SET_6_D:
-				return 1
-			case .SET_6_E:
-				return 1
-			case .SET_6_H:
-				return 1
-			case .SET_6_L:
-				return 1
-			case .SET_6_$HL:
-				return 1
-			case .SET_6_A:
-				return 1
-			case .SET_7_B:
-				return 1
-			case .SET_7_C:
-				return 1
-			case .SET_7_D:
-				return 1
-			case .SET_7_E:
-				return 1
-			case .SET_7_H:
-				return 1
-			case .SET_7_L:
-				return 1
-			case .SET_7_$HL:
-				return 1
-			case .SET_7_A:
-				return 1
-			case .unknown:
-				return 1
+		bytes.count
+	}
+}
+
+extension BitInstruction: Disassembled {
+	public typealias DisassembledOutput = String
+
+	public var disassembled: String {
+		get throws {
+			switch self {
+				case .RLC_B:
+					return "RLC B"
+				case .RLC_C:
+					return "RLC C"
+				case .RLC_D:
+					return "RLC D"
+				case .RLC_E:
+					return "RLC E"
+				case .RLC_H:
+					return "RLC H"
+				case .RLC_L:
+					return "RLC L"
+				case .RLC_$HL:
+					return "RLC (HL)"
+				case .RLC_A:
+					return "RLC A"
+				case .RRC_B:
+					return "RRC B"
+				case .RRC_C:
+					return "RRC C"
+				case .RRC_D:
+					return "RRC D"
+				case .RRC_E:
+					return "RRC E"
+				case .RRC_H:
+					return "RRC H"
+				case .RRC_L:
+					return "RRC L"
+				case .RRC_$HL:
+					return "RRC (HL)"
+				case .RRC_A:
+					return "RRC A"
+				case .RL_B:
+					return "RL B"
+				case .RL_C:
+					return "RL C"
+				case .RL_D:
+					return "RL D"
+				case .RL_E:
+					return "RL E"
+				case .RL_H:
+					return "RL H"
+				case .RL_L:
+					return "RL L"
+				case .RL_$HL:
+					return "RL (HL)"
+				case .RL_A:
+					return "RL A"
+				case .RR_B:
+					return "RR B"
+				case .RR_C:
+					return "RR C"
+				case .RR_D:
+					return "RR D"
+				case .RR_E:
+					return "RR E"
+				case .RR_H:
+					return "RR H"
+				case .RR_L:
+					return "RR L"
+				case .RR_$HL:
+					return "RR (HL)"
+				case .RR_A:
+					return "RR A"
+				case .SLA_B:
+					return "SLA B"
+				case .SLA_C:
+					return "SLA C"
+				case .SLA_D:
+					return "SLA D"
+				case .SLA_E:
+					return "SLA E"
+				case .SLA_H:
+					return "SLA H"
+				case .SLA_L:
+					return "SLA L"
+				case .SLA_$HL:
+					return "SLA (HL)"
+				case .SLA_A:
+					return "SLA A"
+				case .SRA_B:
+					return "SRA B"
+				case .SRA_C:
+					return "SRA C"
+				case .SRA_D:
+					return "SRA D"
+				case .SRA_E:
+					return "SRA E"
+				case .SRA_H:
+					return "SRA H"
+				case .SRA_L:
+					return "SRA L"
+				case .SRA_$HL:
+					return "SRA (HL)"
+				case .SRA_A:
+					return "SRA A"
+				case .SWAP_B:
+					return "SWAP B"
+				case .SWAP_C:
+					return "SWAP C"
+				case .SWAP_D:
+					return "SWAP D"
+				case .SWAP_E:
+					return "SWAP E"
+				case .SWAP_H:
+					return "SWAP H"
+				case .SWAP_L:
+					return "SWAP L"
+				case .SWAP_$HL:
+					return "SWAP (HL)"
+				case .SWAP_A:
+					return "SWAP A"
+				case .SRL_B:
+					return "SRL B"
+				case .SRL_C:
+					return "SRL C"
+				case .SRL_D:
+					return "SRL D"
+				case .SRL_E:
+					return "SRL E"
+				case .SRL_H:
+					return "SRL H"
+				case .SRL_L:
+					return "SRL L"
+				case .SRL_$HL:
+					return "SRL (HL)"
+				case .SRL_A:
+					return "SRL A"
+				case .BIT_0_B:
+					return "BIT 0, B"
+				case .BIT_0_C:
+					return "BIT 0, C"
+				case .BIT_0_D:
+					return "BIT 0, D"
+				case .BIT_0_E:
+					return "BIT 0, E"
+				case .BIT_0_H:
+					return "BIT 0, H"
+				case .BIT_0_L:
+					return "BIT 0, L"
+				case .BIT_0_$HL:
+					return "BIT 0, (HL)"
+				case .BIT_0_A:
+					return "BIT 0, A"
+				case .BIT_1_B:
+					return "BIT 1, B"
+				case .BIT_1_C:
+					return "BIT 1, C"
+				case .BIT_1_D:
+					return "BIT 1, D"
+				case .BIT_1_E:
+					return "BIT 1, E"
+				case .BIT_1_H:
+					return "BIT 1, H"
+				case .BIT_1_L:
+					return "BIT 1, L"
+				case .BIT_1_$HL:
+					return "BIT 1, (HL)"
+				case .BIT_1_A:
+					return "BIT 1, A"
+				case .BIT_2_B:
+					return "BIT 2, B"
+				case .BIT_2_C:
+					return "BIT 2, C"
+				case .BIT_2_D:
+					return "BIT 2, D"
+				case .BIT_2_E:
+					return "BIT 2, E"
+				case .BIT_2_H:
+					return "BIT 2, H"
+				case .BIT_2_L:
+					return "BIT 2, L"
+				case .BIT_2_$HL:
+					return "BIT 2, (HL)"
+				case .BIT_2_A:
+					return "BIT 2, A"
+				case .BIT_3_B:
+					return "BIT 3, B"
+				case .BIT_3_C:
+					return "BIT 3, C"
+				case .BIT_3_D:
+					return "BIT 3, D"
+				case .BIT_3_E:
+					return "BIT 3, E"
+				case .BIT_3_H:
+					return "BIT 3, H"
+				case .BIT_3_L:
+					return "BIT 3, L"
+				case .BIT_3_$HL:
+					return "BIT 3, (HL)"
+				case .BIT_3_A:
+					return "BIT 3, A"
+				case .BIT_4_B:
+					return "BIT 4, B"
+				case .BIT_4_C:
+					return "BIT 4, C"
+				case .BIT_4_D:
+					return "BIT 4, D"
+				case .BIT_4_E:
+					return "BIT 4, E"
+				case .BIT_4_H:
+					return "BIT 4, H"
+				case .BIT_4_L:
+					return "BIT 4, L"
+				case .BIT_4_$HL:
+					return "BIT 4, (HL)"
+				case .BIT_4_A:
+					return "BIT 4, A"
+				case .BIT_5_B:
+					return "BIT 5, B"
+				case .BIT_5_C:
+					return "BIT 5, C"
+				case .BIT_5_D:
+					return "BIT 5, D"
+				case .BIT_5_E:
+					return "BIT 5, E"
+				case .BIT_5_H:
+					return "BIT 5, H"
+				case .BIT_5_L:
+					return "BIT 5, L"
+				case .BIT_5_$HL:
+					return "BIT 5, (HL)"
+				case .BIT_5_A:
+					return "BIT 5, A"
+				case .BIT_6_B:
+					return "BIT 6, B"
+				case .BIT_6_C:
+					return "BIT 6, C"
+				case .BIT_6_D:
+					return "BIT 6, D"
+				case .BIT_6_E:
+					return "BIT 6, E"
+				case .BIT_6_H:
+					return "BIT 6, H"
+				case .BIT_6_L:
+					return "BIT 6, L"
+				case .BIT_6_$HL:
+					return "BIT 6, (HL)"
+				case .BIT_6_A:
+					return "BIT 6, A"
+				case .BIT_7_B:
+					return "BIT 7, B"
+				case .BIT_7_C:
+					return "BIT 7, C"
+				case .BIT_7_D:
+					return "BIT 7, D"
+				case .BIT_7_E:
+					return "BIT 7, E"
+				case .BIT_7_H:
+					return "BIT 7, H"
+				case .BIT_7_L:
+					return "BIT 7, L"
+				case .BIT_7_$HL:
+					return "BIT 7, (HL)"
+				case .BIT_7_A:
+					return "BIT 7, A"
+				case .RES_0_B:
+					return "RES 0, B"
+				case .RES_0_C:
+					return "RES 0, C"
+				case .RES_0_D:
+					return "RES 0, D"
+				case .RES_0_E:
+					return "RES 0, E"
+				case .RES_0_H:
+					return "RES 0, H"
+				case .RES_0_L:
+					return "RES 0, L"
+				case .RES_0_$HL:
+					return "RES 0, (HL)"
+				case .RES_0_A:
+					return "RES 0, A"
+				case .RES_1_B:
+					return "RES 1, B"
+				case .RES_1_C:
+					return "RES 1, C"
+				case .RES_1_D:
+					return "RES 1, D"
+				case .RES_1_E:
+					return "RES 1, E"
+				case .RES_1_H:
+					return "RES 1, H"
+				case .RES_1_L:
+					return "RES 1, L"
+				case .RES_1_$HL:
+					return "RES 1, (HL)"
+				case .RES_1_A:
+					return "RES 1, A"
+				case .RES_2_B:
+					return "RES 2, B"
+				case .RES_2_C:
+					return "RES 2, C"
+				case .RES_2_D:
+					return "RES 2, D"
+				case .RES_2_E:
+					return "RES 2, E"
+				case .RES_2_H:
+					return "RES 2, H"
+				case .RES_2_L:
+					return "RES 2, L"
+				case .RES_2_$HL:
+					return "RES 2, (HL)"
+				case .RES_2_A:
+					return "RES 2, A"
+				case .RES_3_B:
+					return "RES 3, B"
+				case .RES_3_C:
+					return "RES 3, C"
+				case .RES_3_D:
+					return "RES 3, D"
+				case .RES_3_E:
+					return "RES 3, E"
+				case .RES_3_H:
+					return "RES 3, H"
+				case .RES_3_L:
+					return "RES 3, L"
+				case .RES_3_$HL:
+					return "RES 3, (HL)"
+				case .RES_3_A:
+					return "RES 3, A"
+				case .RES_4_B:
+					return "RES 4, B"
+				case .RES_4_C:
+					return "RES 4, C"
+				case .RES_4_D:
+					return "RES 4, D"
+				case .RES_4_E:
+					return "RES 4, E"
+				case .RES_4_H:
+					return "RES 4, H"
+				case .RES_4_L:
+					return "RES 4, L"
+				case .RES_4_$HL:
+					return "RES 4, (HL)"
+				case .RES_4_A:
+					return "RES 4, A"
+				case .RES_5_B:
+					return "RES 5, B"
+				case .RES_5_C:
+					return "RES 5, C"
+				case .RES_5_D:
+					return "RES 5, D"
+				case .RES_5_E:
+					return "RES 5, E"
+				case .RES_5_H:
+					return "RES 5, H"
+				case .RES_5_L:
+					return "RES 5, L"
+				case .RES_5_$HL:
+					return "RES 5, (HL)"
+				case .RES_5_A:
+					return "RES 5, A"
+				case .RES_6_B:
+					return "RES 6, B"
+				case .RES_6_C:
+					return "RES 6, C"
+				case .RES_6_D:
+					return "RES 6, D"
+				case .RES_6_E:
+					return "RES 6, E"
+				case .RES_6_H:
+					return "RES 6, H"
+				case .RES_6_L:
+					return "RES 6, L"
+				case .RES_6_$HL:
+					return "RES 6, (HL)"
+				case .RES_6_A:
+					return "RES 6, A"
+				case .RES_7_B:
+					return "RES 7, B"
+				case .RES_7_C:
+					return "RES 7, C"
+				case .RES_7_D:
+					return "RES 7, D"
+				case .RES_7_E:
+					return "RES 7, E"
+				case .RES_7_H:
+					return "RES 7, H"
+				case .RES_7_L:
+					return "RES 7, L"
+				case .RES_7_$HL:
+					return "RES 7, (HL)"
+				case .RES_7_A:
+					return "RES 7, A"
+				case .SET_0_B:
+					return "SET 0, B"
+				case .SET_0_C:
+					return "SET 0, C"
+				case .SET_0_D:
+					return "SET 0, D"
+				case .SET_0_E:
+					return "SET 0, E"
+				case .SET_0_H:
+					return "SET 0, H"
+				case .SET_0_L:
+					return "SET 0, L"
+				case .SET_0_$HL:
+					return "SET 0, (HL)"
+				case .SET_0_A:
+					return "SET 0, A"
+				case .SET_1_B:
+					return "SET 1, B"
+				case .SET_1_C:
+					return "SET 1, C"
+				case .SET_1_D:
+					return "SET 1, D"
+				case .SET_1_E:
+					return "SET 1, E"
+				case .SET_1_H:
+					return "SET 1, H"
+				case .SET_1_L:
+					return "SET 1, L"
+				case .SET_1_$HL:
+					return "SET 1, (HL)"
+				case .SET_1_A:
+					return "SET 1, A"
+				case .SET_2_B:
+					return "SET 2, B"
+				case .SET_2_C:
+					return "SET 2, C"
+				case .SET_2_D:
+					return "SET 2, D"
+				case .SET_2_E:
+					return "SET 2, E"
+				case .SET_2_H:
+					return "SET 2, H"
+				case .SET_2_L:
+					return "SET 2, L"
+				case .SET_2_$HL:
+					return "SET 2, (HL)"
+				case .SET_2_A:
+					return "SET 2, A"
+				case .SET_3_B:
+					return "SET 3, B"
+				case .SET_3_C:
+					return "SET 3, C"
+				case .SET_3_D:
+					return "SET 3, D"
+				case .SET_3_E:
+					return "SET 3, E"
+				case .SET_3_H:
+					return "SET 3, H"
+				case .SET_3_L:
+					return "SET 3, L"
+				case .SET_3_$HL:
+					return "SET 3, (HL)"
+				case .SET_3_A:
+					return "SET 3, A"
+				case .SET_4_B:
+					return "SET 4, B"
+				case .SET_4_C:
+					return "SET 4, C"
+				case .SET_4_D:
+					return "SET 4, D"
+				case .SET_4_E:
+					return "SET 4, E"
+				case .SET_4_H:
+					return "SET 4, H"
+				case .SET_4_L:
+					return "SET 4, L"
+				case .SET_4_$HL:
+					return "SET 4, (HL)"
+				case .SET_4_A:
+					return "SET 4, A"
+				case .SET_5_B:
+					return "SET 5, B"
+				case .SET_5_C:
+					return "SET 5, C"
+				case .SET_5_D:
+					return "SET 5, D"
+				case .SET_5_E:
+					return "SET 5, E"
+				case .SET_5_H:
+					return "SET 5, H"
+				case .SET_5_L:
+					return "SET 5, L"
+				case .SET_5_$HL:
+					return "SET 5, (HL)"
+				case .SET_5_A:
+					return "SET 5, A"
+				case .SET_6_B:
+					return "SET 6, B"
+				case .SET_6_C:
+					return "SET 6, C"
+				case .SET_6_D:
+					return "SET 6, D"
+				case .SET_6_E:
+					return "SET 6, E"
+				case .SET_6_H:
+					return "SET 6, H"
+				case .SET_6_L:
+					return "SET 6, L"
+				case .SET_6_$HL:
+					return "SET 6, (HL)"
+				case .SET_6_A:
+					return "SET 6, A"
+				case .SET_7_B:
+					return "SET 7, B"
+				case .SET_7_C:
+					return "SET 7, C"
+				case .SET_7_D:
+					return "SET 7, D"
+				case .SET_7_E:
+					return "SET 7, E"
+				case .SET_7_H:
+					return "SET 7, H"
+				case .SET_7_L:
+					return "SET 7, L"
+				case .SET_7_$HL:
+					return "SET 7, (HL)"
+				case .SET_7_A:
+					return "SET 7, A"
+				case .unknown:
+					return "UNKNOWN"
+			}
 		}
 	}
 }

@@ -22,6 +22,10 @@ let package = Package(
 	],
 	dependencies: [
 		.package(
+			url: "https://github.com/mattcox/EmulatorKit",
+			branch: "main"
+		),
+		.package(
 			url: "https://github.com/mattcox/Pack",
 			from: Version(1, 0, 0)
 		)
@@ -30,6 +34,7 @@ let package = Package(
 		.target(
 			name: "Z80",
 			dependencies: [
+				"EmulatorKit",
 				"Pack"
 			]
 		),

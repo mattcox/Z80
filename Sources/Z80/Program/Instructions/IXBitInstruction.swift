@@ -6,41 +6,267 @@
 //  Copyright © 2024 Matt Cox. All rights reserved.
 //
 
+import EmulatorKit
 import Foundation
 import Pack
 
 public enum IXBitInstruction {
-	case RLC_$IX_d(_ value: UInt8)
-	case RRC_$IX_d(_ value: UInt8)
-	case RL_$IX_d(_ value: UInt8)
-	case RR_$IX_d(_ value: UInt8)
-	case SLA_$IX_d(_ value: UInt8)
-	case SRA_$IX_d(_ value: UInt8)
-	case SRL_$IX_d(_ value: UInt8)
-	case BIT_0_$IX_d(_ value: UInt8)
-	case BIT_1_$IX_d(_ value: UInt8)
-	case BIT_2_$IX_d(_ value: UInt8)
-	case BIT_3_$IX_d(_ value: UInt8)
-	case BIT_4_$IX_d(_ value: UInt8)
-	case BIT_5_$IX_d(_ value: UInt8)
-	case BIT_6_$IX_d(_ value: UInt8)
-	case BIT_7_$IX_d(_ value: UInt8)
-	case RES_0_$IX_d(_ value: UInt8)
-	case RES_1_$IX_d(_ value: UInt8)
-	case RES_2_$IX_d(_ value: UInt8)
-	case RES_3_$IX_d(_ value: UInt8)
-	case RES_4_$IX_d(_ value: UInt8)
-	case RES_5_$IX_d(_ value: UInt8)
-	case RES_6_$IX_d(_ value: UInt8)
-	case RES_7_$IX_d(_ value: UInt8)
-	case SET_0_$IX_d(_ value: UInt8)
-	case SET_1_$IX_d(_ value: UInt8)
-	case SET_2_$IX_d(_ value: UInt8)
-	case SET_3_$IX_d(_ value: UInt8)
-	case SET_4_$IX_d(_ value: UInt8)
-	case SET_5_$IX_d(_ value: UInt8)
-	case SET_6_$IX_d(_ value: UInt8)
-	case SET_7_$IX_d(_ value: UInt8)
+/// Rotate value at memory IX+d left.
+///
+/// **Mnemonic**: `RLC (IX+d)`
+///
+/// **Cycles**: ?
+///
+	case RLC_$IX_d(_ displacement: Int8)
+
+/// Rotate value at memory IX+d right.
+///
+/// **Mnemonic**: `RRC (IX+d)`
+///
+/// **Cycles**: ?
+///
+	case RRC_$IX_d(_ displacement: Int8)
+
+/// Rotate value at memory IX+d left through carry.
+///
+/// **Mnemonic**: `RL (IX+d)`
+///
+/// **Cycles**: ?
+///
+	case RL_$IX_d(_ displacement: Int8)
+
+/// Rotate value at memory IX+d right through carry.
+///
+/// **Mnemonic**: `RR (IX+d)`
+///
+/// **Cycles**: ?
+///
+	case RR_$IX_d(_ displacement: Int8)
+
+/// Shift value at memory IX+d left arithmetic.
+///
+/// **Mnemonic**: `SLA (IX+d)`
+///
+/// **Cycles**: ?
+///
+	case SLA_$IX_d(_ displacement: Int8)
+
+/// Shift value at memory IX+d right arithmetic.
+///
+/// **Mnemonic**: `SRA (IX+d)`
+///
+/// **Cycles**: ?
+///
+	case SRA_$IX_d(_ displacement: Int8)
+
+/// Shift value at memory IX+d right logical.
+///
+/// **Mnemonic**: `SRL (IX+d)`
+///
+/// **Cycles**: ?
+///
+	case SRL_$IX_d(_ displacement: Int8)
+
+/// Test bit 0 of value at memory IX+d.
+///
+/// **Mnemonic**: `BIT 0,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case BIT_0_$IX_d(_ displacement: Int8)
+
+/// Test bit 1 of value at memory IX+d.
+///
+/// **Mnemonic**: `BIT 1,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case BIT_1_$IX_d(_ displacement: Int8)
+
+/// Test bit 2 of value at memory IX+d.
+///
+/// **Mnemonic**: `BIT 2,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case BIT_2_$IX_d(_ displacement: Int8)
+
+/// Test bit 3 of value at memory IX+d.
+///
+/// **Mnemonic**: `BIT 3,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case BIT_3_$IX_d(_ displacement: Int8)
+
+/// Test bit 4 of value at memory IX+d.
+///
+/// **Mnemonic**: `BIT 4,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case BIT_4_$IX_d(_ displacement: Int8)
+
+/// Test bit 5 of value at memory IX+d.
+///
+/// **Mnemonic**: `BIT 5,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case BIT_5_$IX_d(_ displacement: Int8)
+
+/// Test bit 6 of value at memory IX+d.
+///
+/// **Mnemonic**: `BIT 6,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case BIT_6_$IX_d(_ displacement: Int8)
+
+/// Test bit 7 of value at memory IX+d.
+///
+/// **Mnemonic**: `BIT 7,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case BIT_7_$IX_d(_ displacement: Int8)
+
+/// Reset bit 0 of value at memory IX+d.
+///
+/// **Mnemonic**: `RES 0,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case RES_0_$IX_d(_ displacement: Int8)
+
+/// Reset bit 1 of value at memory IX+d.
+///
+/// **Mnemonic**: `RES 1,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case RES_1_$IX_d(_ displacement: Int8)
+
+/// Reset bit 2 of value at memory IX+d.
+///
+/// **Mnemonic**: `RES 2,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case RES_2_$IX_d(_ displacement: Int8)
+
+/// Reset bit 3 of value at memory IX+d.
+///
+/// **Mnemonic**: `RES 3,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case RES_3_$IX_d(_ displacement: Int8)
+
+/// Reset bit 4 of value at memory IX+d.
+///
+/// **Mnemonic**: `RES 4,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case RES_4_$IX_d(_ displacement: Int8)
+
+/// Reset bit 5 of value at memory IX+d.
+///
+/// **Mnemonic**: `RES 5,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case RES_5_$IX_d(_ displacement: Int8)
+
+/// Reset bit 6 of value at memory IX+d.
+///
+/// **Mnemonic**: `RES 6,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case RES_6_$IX_d(_ displacement: Int8)
+
+/// Reset bit 7 of value at memory IX+d.
+///
+/// **Mnemonic**: `RES 7,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case RES_7_$IX_d(_ displacement: Int8)
+
+/// Set bit 0 of value at memory IX+d.
+///
+/// **Mnemonic**: `SET 0,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case SET_0_$IX_d(_ displacement: Int8)
+
+/// Set bit 1 of value at memory IX+d.
+///
+/// **Mnemonic**: `SET 1,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case SET_1_$IX_d(_ displacement: Int8)
+
+/// Set bit 2 of value at memory IX+d.
+///
+/// **Mnemonic**: `SET 2,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case SET_2_$IX_d(_ displacement: Int8)
+
+/// Set bit 3 of value at memory IX+d.
+///
+/// **Mnemonic**: `SET 3,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case SET_3_$IX_d(_ displacement: Int8)
+
+/// Set bit 4 of value at memory IX+d.
+///
+/// **Mnemonic**: `SET 4,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case SET_4_$IX_d(_ displacement: Int8)
+
+/// Set bit 5 of value at memory IX+d.
+///
+/// **Mnemonic**: `SET 5,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case SET_5_$IX_d(_ displacement: Int8)
+
+/// Set bit 6 of value at memory IX+d.
+///
+/// **Mnemonic**: `SET 6,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case SET_6_$IX_d(_ displacement: Int8)
+
+/// Set bit 7 of value at memory IX+d.
+///
+/// **Mnemonic**: `SET 7,(IX+d)`
+///
+/// **Cycles**: ?
+///
+	case SET_7_$IX_d(_ displacement: Int8)
+	
+/// An unknown instruction.
+///
+/// This is mostly used when deserialising instructions from memory. The
+/// data for the instruction is maintained, even though the instruction
+/// itself does not map to a known operation.
+///
+/// Unsupported instructions are treated as a ``NOP`` instruction.
+///
 	case unknown(byte: UInt8)
 }
 
@@ -150,277 +376,149 @@ extension IXBitInstruction {
 
 	public var bytes: [UInt8] {
 		switch self {
-			case .RLC_$IX_d(let value):
-				return [0x06, value]
-			case .RRC_$IX_d(let value):
-				return [0x0E, value]
-			case .RL_$IX_d(let value):
-				return [0x16, value]
-			case .RR_$IX_d(let value):
-				return [0x1E, value]
-			case .SLA_$IX_d(let value):
-				return [0x26, value]
-			case .SRA_$IX_d(let value):
-				return [0x2E, value]
-			case .SRL_$IX_d(let value):
-				return [0x3E, value]
-			case .BIT_0_$IX_d(let value):
-				return [0x46, value]
-			case .BIT_1_$IX_d(let value):
-				return [0x4E, value]
-			case .BIT_2_$IX_d(let value):
-				return [0x56, value]
-			case .BIT_3_$IX_d(let value):
-				return [0x5E, value]
-			case .BIT_4_$IX_d(let value):
-				return [0x66, value]
-			case .BIT_5_$IX_d(let value):
-				return [0x6E, value]
-			case .BIT_6_$IX_d(let value):
-				return [0x76, value]
-			case .BIT_7_$IX_d(let value):
-				return [0x7E, value]
-			case .RES_0_$IX_d(let value):
-				return [0x86, value]
-			case .RES_1_$IX_d(let value):
-				return [0x8E, value]
-			case .RES_2_$IX_d(let value):
-				return [0x96, value]
-			case .RES_3_$IX_d(let value):
-				return [0x9E, value]
-			case .RES_4_$IX_d(let value):
-				return [0xA6, value]
-			case .RES_5_$IX_d(let value):
-				return [0xAE, value]
-			case .RES_6_$IX_d(let value):
-				return [0xB6, value]
-			case .RES_7_$IX_d(let value):
-				return [0xBE, value]
-			case .SET_0_$IX_d(let value):
-				return [0xC6, value]
-			case .SET_1_$IX_d(let value):
-				return [0xCE, value]
-			case .SET_2_$IX_d(let value):
-				return [0xD6, value]
-			case .SET_3_$IX_d(let value):
-				return [0xDE, value]
-			case .SET_4_$IX_d(let value):
-				return [0xE6, value]
-			case .SET_5_$IX_d(let value):
-				return [0xEE, value]
-			case .SET_6_$IX_d(let value):
-				return [0xF6, value]
-			case .SET_7_$IX_d(let value):
-				return [0xFE, value]
+			case .RLC_$IX_d(let displacement):
+				return [0x06] + displacement.bytes
+			case .RRC_$IX_d(let displacement):
+				return [0x0E] + displacement.bytes
+			case .RL_$IX_d(let displacement):
+				return [0x16] + displacement.bytes
+			case .RR_$IX_d(let displacement):
+				return [0x1E] + displacement.bytes
+			case .SLA_$IX_d(let displacement):
+				return [0x26] + displacement.bytes
+			case .SRA_$IX_d(let displacement):
+				return [0x2E] + displacement.bytes
+			case .SRL_$IX_d(let displacement):
+				return [0x3E] + displacement.bytes
+			case .BIT_0_$IX_d(let displacement):
+				return [0x46] + displacement.bytes
+			case .BIT_1_$IX_d(let displacement):
+				return [0x4E] + displacement.bytes
+			case .BIT_2_$IX_d(let displacement):
+				return [0x56] + displacement.bytes
+			case .BIT_3_$IX_d(let displacement):
+				return [0x5E] + displacement.bytes
+			case .BIT_4_$IX_d(let displacement):
+				return [0x66] + displacement.bytes
+			case .BIT_5_$IX_d(let displacement):
+				return [0x6E] + displacement.bytes
+			case .BIT_6_$IX_d(let displacement):
+				return [0x76] + displacement.bytes
+			case .BIT_7_$IX_d(let displacement):
+				return [0x7E] + displacement.bytes
+			case .RES_0_$IX_d(let displacement):
+				return [0x86] + displacement.bytes
+			case .RES_1_$IX_d(let displacement):
+				return [0x8E] + displacement.bytes
+			case .RES_2_$IX_d(let displacement):
+				return [0x96] + displacement.bytes
+			case .RES_3_$IX_d(let displacement):
+				return [0x9E] + displacement.bytes
+			case .RES_4_$IX_d(let displacement):
+				return [0xA6] + displacement.bytes
+			case .RES_5_$IX_d(let displacement):
+				return [0xAE] + displacement.bytes
+			case .RES_6_$IX_d(let displacement):
+				return [0xB6] + displacement.bytes
+			case .RES_7_$IX_d(let displacement):
+				return [0xBE] + displacement.bytes
+			case .SET_0_$IX_d(let displacement):
+				return [0xC6] + displacement.bytes
+			case .SET_1_$IX_d(let displacement):
+				return [0xCE] + displacement.bytes
+			case .SET_2_$IX_d(let displacement):
+				return [0xD6] + displacement.bytes
+			case .SET_3_$IX_d(let displacement):
+				return [0xDE] + displacement.bytes
+			case .SET_4_$IX_d(let displacement):
+				return [0xE6] + displacement.bytes
+			case .SET_5_$IX_d(let displacement):
+				return [0xEE] + displacement.bytes
+			case .SET_6_$IX_d(let displacement):
+				return [0xF6] + displacement.bytes
+			case .SET_7_$IX_d(let displacement):
+				return [0xFE] + displacement.bytes
 			case .unknown(let byte):
 				return [byte]
 		}
 	}
 
-	public var description: String {
-		switch self {
-			case .RLC_$IX_d:
-				return "Rotate value at memory IX+d left"
-			case .RRC_$IX_d:
-				return "Rotate value at memory IX+d right"
-			case .RL_$IX_d:
-				return "Rotate value at memory IX+d left through carry"
-			case .RR_$IX_d:
-				return "Rotate value at memory IX+d right through carry"
-			case .SLA_$IX_d:
-				return "Shift value at memory IX+d left arithmetic"
-			case .SRA_$IX_d:
-				return "Shift value at memory IX+d right arithmetic"
-			case .SRL_$IX_d:
-				return "Shift value at memory IX+d right logical"
-			case .BIT_0_$IX_d:
-				return "Test bit 0 of value at memory IX+d"
-			case .BIT_1_$IX_d:
-				return "Test bit 1 of value at memory IX+d"
-			case .BIT_2_$IX_d:
-				return "Test bit 2 of value at memory IX+d"
-			case .BIT_3_$IX_d:
-				return "Test bit 3 of value at memory IX+d"
-			case .BIT_4_$IX_d:
-				return "Test bit 4 of value at memory IX+d"
-			case .BIT_5_$IX_d:
-				return "Test bit 5 of value at memory IX+d"
-			case .BIT_6_$IX_d:
-				return "Test bit 6 of value at memory IX+d"
-			case .BIT_7_$IX_d:
-				return "Test bit 7 of value at memory IX+d"
-			case .RES_0_$IX_d:
-				return "Reset bit 0 of value at memory IX+d"
-			case .RES_1_$IX_d:
-				return "Reset bit 1 of value at memory IX+d"
-			case .RES_2_$IX_d:
-				return "Reset bit 2 of value at memory IX+d"
-			case .RES_3_$IX_d:
-				return "Reset bit 3 of value at memory IX+d"
-			case .RES_4_$IX_d:
-				return "Reset bit 4 of value at memory IX+d"
-			case .RES_5_$IX_d:
-				return "Reset bit 5 of value at memory IX+d"
-			case .RES_6_$IX_d:
-				return "Reset bit 6 of value at memory IX+d"
-			case .RES_7_$IX_d:
-				return "Reset bit 7 of value at memory IX+d"
-			case .SET_0_$IX_d:
-				return "Set bit 0 of value at memory IX+d"
-			case .SET_1_$IX_d:
-				return "Set bit 1 of value at memory IX+d"
-			case .SET_2_$IX_d:
-				return "Set bit 2 of value at memory IX+d"
-			case .SET_3_$IX_d:
-				return "Set bit 3 of value at memory IX+d"
-			case .SET_4_$IX_d:
-				return "Set bit 4 of value at memory IX+d"
-			case .SET_5_$IX_d:
-				return "Set bit 5 of value at memory IX+d"
-			case .SET_6_$IX_d:
-				return "Set bit 6 of value at memory IX+d"
-			case .SET_7_$IX_d:
-				return "Set bit 7 of value at memory IX+d"
-			case .unknown:
-				return "Unknown instruction"
-		}
-	}
-
-	public var mnemonic: String {
-		switch self {
-			case .RLC_$IX_d:
-				return "RLC (IX+d)"
-			case .RRC_$IX_d:
-				return "RRC (IX+d)"
-			case .RL_$IX_d:
-				return "RL (IX+d)"
-			case .RR_$IX_d:
-				return "RR (IX+d)"
-			case .SLA_$IX_d:
-				return "SLA (IX+d)"
-			case .SRA_$IX_d:
-				return "SRA (IX+d)"
-			case .SRL_$IX_d:
-				return "SRL (IX+d)"
-			case .BIT_0_$IX_d:
-				return "BIT 0,(IX+d)"
-			case .BIT_1_$IX_d:
-				return "BIT 1,(IX+d)"
-			case .BIT_2_$IX_d:
-				return "BIT 2,(IX+d)"
-			case .BIT_3_$IX_d:
-				return "BIT 3,(IX+d)"
-			case .BIT_4_$IX_d:
-				return "BIT 4,(IX+d)"
-			case .BIT_5_$IX_d:
-				return "BIT 5,(IX+d)"
-			case .BIT_6_$IX_d:
-				return "BIT 6,(IX+d)"
-			case .BIT_7_$IX_d:
-				return "BIT 7,(IX+d)"
-			case .RES_0_$IX_d:
-				return "RES 0,(IX+d)"
-			case .RES_1_$IX_d:
-				return "RES 1,(IX+d)"
-			case .RES_2_$IX_d:
-				return "RES 2,(IX+d)"
-			case .RES_3_$IX_d:
-				return "RES 3,(IX+d)"
-			case .RES_4_$IX_d:
-				return "RES 4,(IX+d)"
-			case .RES_5_$IX_d:
-				return "RES 5,(IX+d)"
-			case .RES_6_$IX_d:
-				return "RES 6,(IX+d)"
-			case .RES_7_$IX_d:
-				return "RES 7,(IX+d)"
-			case .SET_0_$IX_d:
-				return "SET 0,(IX+d)"
-			case .SET_1_$IX_d:
-				return "SET 1,(IX+d)"
-			case .SET_2_$IX_d:
-				return "SET 2,(IX+d)"
-			case .SET_3_$IX_d:
-				return "SET 3,(IX+d)"
-			case .SET_4_$IX_d:
-				return "SET 4,(IX+d)"
-			case .SET_5_$IX_d:
-				return "SET 5,(IX+d)"
-			case .SET_6_$IX_d:
-				return "SET 6,(IX+d)"
-			case .SET_7_$IX_d:
-				return "SET 7,(IX+d)"
-			case .unknown:
-				return ""
-		}
-	}
-
 	public var size: Int {
-		switch self {
-			case .RLC_$IX_d:
-				return 2
-			case .RRC_$IX_d:
-				return 2
-			case .RL_$IX_d:
-				return 2
-			case .RR_$IX_d:
-				return 2
-			case .SLA_$IX_d:
-				return 2
-			case .SRA_$IX_d:
-				return 2
-			case .SRL_$IX_d:
-				return 2
-			case .BIT_0_$IX_d:
-				return 2
-			case .BIT_1_$IX_d:
-				return 2
-			case .BIT_2_$IX_d:
-				return 2
-			case .BIT_3_$IX_d:
-				return 2
-			case .BIT_4_$IX_d:
-				return 2
-			case .BIT_5_$IX_d:
-				return 2
-			case .BIT_6_$IX_d:
-				return 2
-			case .BIT_7_$IX_d:
-				return 2
-			case .RES_0_$IX_d:
-				return 2
-			case .RES_1_$IX_d:
-				return 2
-			case .RES_2_$IX_d:
-				return 2
-			case .RES_3_$IX_d:
-				return 2
-			case .RES_4_$IX_d:
-				return 2
-			case .RES_5_$IX_d:
-				return 2
-			case .RES_6_$IX_d:
-				return 2
-			case .RES_7_$IX_d:
-				return 2
-			case .SET_0_$IX_d:
-				return 2
-			case .SET_1_$IX_d:
-				return 2
-			case .SET_2_$IX_d:
-				return 2
-			case .SET_3_$IX_d:
-				return 2
-			case .SET_4_$IX_d:
-				return 2
-			case .SET_5_$IX_d:
-				return 2
-			case .SET_6_$IX_d:
-				return 2
-			case .SET_7_$IX_d:
-				return 2
-			case .unknown:
-				return 1
+		bytes.count
+	}
+}
+
+extension IXBitInstruction: Disassembled {
+	public typealias DisassembledOutput = String
+
+	public var disassembled: String {
+		get throws {
+			switch self {
+				case .RLC_$IX_d(let displacement):
+					return "RLC (IX+\(String(format:"0x%02X", displacement)))"
+				case .RRC_$IX_d(let displacement):
+					return "RRC (IX+\(String(format:"0x%02X", displacement)))"
+				case .RL_$IX_d(let displacement):
+					return "RL (IX+\(String(format:"0x%02X", displacement)))"
+				case .RR_$IX_d(let displacement):
+					return "RR (IX+\(String(format:"0x%02X", displacement)))"
+				case .SLA_$IX_d(let displacement):
+					return "SLA (IX+\(String(format:"0x%02X", displacement)))"
+				case .SRA_$IX_d(let displacement):
+					return "SRA (IX+\(String(format:"0x%02X", displacement)))"
+				case .SRL_$IX_d(let displacement):
+					return "SRL (IX+\(String(format:"0x%02X", displacement)))"
+				case .BIT_0_$IX_d(let displacement):
+					return "BIT 0,(IX+\(String(format:"0x%02X", displacement)))"
+				case .BIT_1_$IX_d(let displacement):
+					return "BIT 1,(IX+\(String(format:"0x%02X", displacement)))"
+				case .BIT_2_$IX_d(let displacement):
+					return "BIT 2,(IX+\(String(format:"0x%02X", displacement)))"
+				case .BIT_3_$IX_d(let displacement):
+					return "BIT 3,(IX+\(String(format:"0x%02X", displacement)))"
+				case .BIT_4_$IX_d(let displacement):
+					return "BIT 4,(IX+\(String(format:"0x%02X", displacement)))"
+				case .BIT_5_$IX_d(let displacement):
+					return "BIT 5,(IX+\(String(format:"0x%02X", displacement)))"
+				case .BIT_6_$IX_d(let displacement):
+					return "BIT 6,(IX+\(String(format:"0x%02X", displacement)))"
+				case .BIT_7_$IX_d(let displacement):
+					return "BIT 7,(IX+\(String(format:"0x%02X", displacement)))"
+				case .RES_0_$IX_d(let displacement):
+					return "RES 0,(IX+\(String(format:"0x%02X", displacement)))"
+				case .RES_1_$IX_d(let displacement):
+					return "RES 1,(IX+\(String(format:"0x%02X", displacement)))"
+				case .RES_2_$IX_d(let displacement):
+					return "RES 2,(IX+\(String(format:"0x%02X", displacement)))"
+				case .RES_3_$IX_d(let displacement):
+					return "RES 3,(IX+\(String(format:"0x%02X", displacement)))"
+				case .RES_4_$IX_d(let displacement):
+					return "RES 4,(IX+\(String(format:"0x%02X", displacement)))"
+				case .RES_5_$IX_d(let displacement):
+					return "RES 5,(IX+\(String(format:"0x%02X", displacement)))"
+				case .RES_6_$IX_d(let displacement):
+					return "RES 6,(IX+\(String(format:"0x%02X", displacement)))"
+				case .RES_7_$IX_d(let displacement):
+					return "RES 7,(IX+\(String(format:"0x%02X", displacement)))"
+				case .SET_0_$IX_d(let displacement):
+					return "SET 0,(IX+\(String(format:"0x%02X", displacement)))"
+				case .SET_1_$IX_d(let displacement):
+					return "SET 1,(IX+\(String(format:"0x%02X", displacement)))"
+				case .SET_2_$IX_d(let displacement):
+					return "SET 2,(IX+\(String(format:"0x%02X", displacement)))"
+				case .SET_3_$IX_d(let displacement):
+					return "SET 3,(IX+\(String(format:"0x%02X", displacement)))"
+				case .SET_4_$IX_d(let displacement):
+					return "SET 4,(IX+\(String(format:"0x%02X", displacement)))"
+				case .SET_5_$IX_d(let displacement):
+					return "SET 5,(IX+\(String(format:"0x%02X", displacement)))"
+				case .SET_6_$IX_d(let displacement):
+					return "SET 6,(IX+\(String(format:"0x%02X", displacement)))"
+				case .SET_7_$IX_d(let displacement):
+					return "SET 7,(IX+\(String(format:"0x%02X", displacement)))"
+				case .unknown:
+					return "UNKNOWN"
+			}
 		}
 	}
 }
@@ -430,67 +528,67 @@ extension IXBitInstruction: Packed {
 		let byte = try unpacker.unpack(UInt8.self)
 		switch byte {
 			case 0x06:
-				self = .RLC_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .RLC_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x0E:
-				self = .RRC_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .RRC_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x16:
-				self = .RL_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .RL_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x1E:
-				self = .RR_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .RR_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x26:
-				self = .SLA_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .SLA_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x2E:
-				self = .SRA_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .SRA_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x3E:
-				self = .SRL_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .SRL_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x46:
-				self = .BIT_0_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .BIT_0_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x4E:
-				self = .BIT_1_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .BIT_1_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x56:
-				self = .BIT_2_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .BIT_2_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x5E:
-				self = .BIT_3_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .BIT_3_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x66:
-				self = .BIT_4_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .BIT_4_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x6E:
-				self = .BIT_5_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .BIT_5_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x76:
-				self = .BIT_6_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .BIT_6_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x7E:
-				self = .BIT_7_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .BIT_7_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x86:
-				self = .RES_0_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .RES_0_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x8E:
-				self = .RES_1_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .RES_1_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x96:
-				self = .RES_2_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .RES_2_$IX_d(try unpacker.unpack(Int8.self))
 			case 0x9E:
-				self = .RES_3_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .RES_3_$IX_d(try unpacker.unpack(Int8.self))
 			case 0xA6:
-				self = .RES_4_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .RES_4_$IX_d(try unpacker.unpack(Int8.self))
 			case 0xAE:
-				self = .RES_5_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .RES_5_$IX_d(try unpacker.unpack(Int8.self))
 			case 0xB6:
-				self = .RES_6_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .RES_6_$IX_d(try unpacker.unpack(Int8.self))
 			case 0xBE:
-				self = .RES_7_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .RES_7_$IX_d(try unpacker.unpack(Int8.self))
 			case 0xC6:
-				self = .SET_0_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .SET_0_$IX_d(try unpacker.unpack(Int8.self))
 			case 0xCE:
-				self = .SET_1_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .SET_1_$IX_d(try unpacker.unpack(Int8.self))
 			case 0xD6:
-				self = .SET_2_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .SET_2_$IX_d(try unpacker.unpack(Int8.self))
 			case 0xDE:
-				self = .SET_3_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .SET_3_$IX_d(try unpacker.unpack(Int8.self))
 			case 0xE6:
-				self = .SET_4_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .SET_4_$IX_d(try unpacker.unpack(Int8.self))
 			case 0xEE:
-				self = .SET_5_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .SET_5_$IX_d(try unpacker.unpack(Int8.self))
 			case 0xF6:
-				self = .SET_6_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .SET_6_$IX_d(try unpacker.unpack(Int8.self))
 			case 0xFE:
-				self = .SET_7_$IX_d(try unpacker.unpack(UInt8.self))
+				self = .SET_7_$IX_d(try unpacker.unpack(Int8.self))
 			default:
 				assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
