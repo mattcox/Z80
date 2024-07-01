@@ -951,8 +951,8 @@ extension ExtendedInstruction: Disassembled {
 					return "INDR"
 				case .OTDR:
 					return "OTDR"
-				case .unknown:
-					return "UNKNOWN"
+				case .unknown(let byte):
+					return "UNKNOWN=\(String(format:"0x%02X", byte))"
 			}
 		}
 	}

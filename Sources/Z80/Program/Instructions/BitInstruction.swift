@@ -3635,8 +3635,8 @@ extension BitInstruction: Disassembled {
 					return "SET 7, (HL)"
 				case .SET_7_A:
 					return "SET 7, A"
-				case .unknown:
-					return "UNKNOWN"
+				case .unknown(let byte):
+					return "UNKNOWN=\(String(format:"0x%02X", byte))"
 			}
 		}
 	}

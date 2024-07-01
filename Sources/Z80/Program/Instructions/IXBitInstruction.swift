@@ -516,8 +516,8 @@ extension IXBitInstruction: Disassembled {
 					return "SET 6,(IX+\(String(format:"0x%02X", displacement)))"
 				case .SET_7_$IX_d(let displacement):
 					return "SET 7,(IX+\(String(format:"0x%02X", displacement)))"
-				case .unknown:
-					return "UNKNOWN"
+				case .unknown(let byte):
+					return "UNKNOWN=\(String(format:"0x%02X", byte))"
 			}
 		}
 	}

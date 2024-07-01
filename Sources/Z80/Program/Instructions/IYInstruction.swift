@@ -655,8 +655,8 @@ extension IYInstruction: Disassembled {
 					return "CP (IY+\(String(format:"0x%02X", displacement)))"
 				case .CB(let instruction):
 					return try "CB" + " " + instruction.disassembled
-				case .unknown:
-					return "UNKNOWN"
+				case .unknown(let byte):
+					return "UNKNOWN=\(String(format:"0x%02X", byte))"
 			}
 		}
 	}

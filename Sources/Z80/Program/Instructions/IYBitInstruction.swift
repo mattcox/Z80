@@ -516,8 +516,8 @@ extension IYBitInstruction: Disassembled {
 					return "SET 6,(IY+\(String(format:"0x%02X", displacement)))"
 				case .SET_7_$IY_d(let displacement):
 					return "SET 7,(IY+\(String(format:"0x%02X", displacement)))"
-				case .unknown:
-					return "UNKNOWN"
+				case .unknown(let byte):
+					return "UNKNOWN=\(String(format:"0x%02X", byte))"
 			}
 		}
 	}

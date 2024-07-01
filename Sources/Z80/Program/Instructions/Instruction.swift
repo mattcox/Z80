@@ -3685,8 +3685,8 @@ extension Instruction: Disassembled {
 					return "CP \(String(format:"0x%02X", immediate))"
 				case .RST_38:
 					return "RST 38"
-				case .unknown:
-					return "UNKNOWN"
+				case .unknown(let byte):
+					return "UNKNOWN=\(String(format:"0x%02X", byte))"
 			}
 		}
 	}
