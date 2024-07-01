@@ -2588,7 +2588,7 @@ extension BitInstruction {
 			case 0xFF:
 				self = .SET_7_A
 			default:
-				assertionFailure("Unexpected byte")
+				//assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}
@@ -4159,7 +4159,7 @@ extension BitInstruction: Packed {
 			case 0xFF:
 				self = .SET_7_A
 			default:
-				assertionFailure("Unexpected byte")
+				//assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}

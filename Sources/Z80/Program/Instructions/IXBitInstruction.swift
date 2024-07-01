@@ -369,7 +369,7 @@ extension IXBitInstruction {
 				self = .SET_7_$IX_d(data.read(offset))
 				offset += 1
 			default:
-				assertionFailure("Unexpected byte")
+				//assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}
@@ -590,7 +590,7 @@ extension IXBitInstruction: Packed {
 			case 0xFE:
 				self = .SET_7_$IX_d(try unpacker.unpack(Int8.self))
 			default:
-				assertionFailure("Unexpected byte")
+				//assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}

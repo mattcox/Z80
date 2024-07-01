@@ -468,7 +468,7 @@ extension IYInstruction {
 			case 0xCB:
 				self = .CB(IYBitInstruction(from: data, offset: &offset))
 			default:
-				assertionFailure("Unexpected byte")
+				//assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}
@@ -749,7 +749,7 @@ extension IYInstruction: Packed {
 			case 0xCB:
 				self = .CB(try IYBitInstruction(from: &unpacker))
 			default:
-				assertionFailure("Unexpected byte")
+				//assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}

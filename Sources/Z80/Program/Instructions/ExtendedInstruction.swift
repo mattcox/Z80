@@ -684,7 +684,7 @@ extension ExtendedInstruction {
 			case 0xBB:
 				self = .OTDR
 			default:
-				assertionFailure("Unexpected byte")
+				//assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}
@@ -1123,7 +1123,7 @@ extension ExtendedInstruction: Packed {
 			case 0xBB:
 				self = .OTDR
 			default:
-				assertionFailure("Unexpected byte")
+				//assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}

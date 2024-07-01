@@ -2638,7 +2638,7 @@ extension Instruction {
 			case 0xFF:
 				self = .RST_38
 			default:
-				assertionFailure("Unexpected byte")
+				//assertionFailure("Unexpected byte")
 				self = .NOP
 		}
 	}
@@ -4209,7 +4209,7 @@ extension Instruction: Packed {
 			case 0xFF:
 				self = .RST_38
 			default:
-				assertionFailure("Unexpected byte")
+				//assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}

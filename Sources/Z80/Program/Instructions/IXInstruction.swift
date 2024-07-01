@@ -468,7 +468,7 @@ extension IXInstruction {
 			case 0xCB:
 				self = .CB(IXBitInstruction(from: data, offset: &offset))
 			default:
-				assertionFailure("Unexpected byte")
+				//assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}
@@ -749,7 +749,7 @@ extension IXInstruction: Packed {
 			case 0xCB:
 				self = .CB(try IXBitInstruction(from: &unpacker))
 			default:
-				assertionFailure("Unexpected byte")
+				//assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}
