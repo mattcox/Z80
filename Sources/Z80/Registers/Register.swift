@@ -15,46 +15,46 @@ public enum Register: Sendable {
 	case IY
 	
 	case A
-	case Aʼ
+	case A₁
 	case F
-	case Fʼ
+	case F₁
 	case AF
-	case AFʼ
+	case AF₁
 	
 	case B
-	case Bʼ
+	case B₁
 	case C
-	case Cʼ
+	case C₁
 	case BC
-	case BCʼ
+	case BC₁
 	
 	case D
-	case Dʼ
+	case D₁
 	case E
-	case Eʼ
+	case E₁
 	case DE
-	case DEʼ
+	case DE₁
 	
 	case H
-	case Hʼ
+	case H₁
 	case L
-	case Lʼ
+	case L₁
 	case HL
-	case HLʼ
+	case HL₁
 	
 	case W
-	case Wʼ
+	case W₁
 	case Z
-	case Zʼ
+	case Z₁
 	case WZ
-	case WZʼ
+	case WZ₁
 	
 	case I
-	case Iʼ
+	case I₁
 	case R
-	case Rʼ
+	case R₁
 	case IR
-	case IRʼ
+	case IR₁
 }
 
 extension Register: Equatable {
