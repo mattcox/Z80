@@ -34,6 +34,12 @@ public struct Category {
 ///
 	public let prefix: String?
 	
+/// A username for the category.
+///
+	public let username: String
+	
+/// Indicates if the opcode category includes a displacement byte.
+///
 	var includeDisplacementByte: Bool {
 		(prefix ?? "").count >= 4
 	}

@@ -73,10 +73,10 @@ struct Application: AsyncParsableCommand {
 		//
 		if docs {
 			for category in categories {
-				let url = output.appending(component: category.name).appendingPathExtension("md")
+				let url = output.appending(component: category.username).appendingPathExtension("md")
 				try String(documentationFor: category).write(to: url, atomically: true, encoding: .utf8)
 				
-				let categoryURL = output.appending(component: category.name)
+				let categoryURL = output.appending(component: category.username)
 				if FileManager.default.fileExists(atPath: categoryURL.path()) == false {
 					try FileManager.default.createDirectory(at: categoryURL, withIntermediateDirectories: true)
 				}

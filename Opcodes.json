@@ -3771,7 +3771,8 @@
         "unofficial" : false
       }
     ],
-    "prefix" : "DD"
+    "prefix" : "DD",
+    "username" : "IX Opcodes"
   },
   {
     "help" : {
@@ -7545,7 +7546,8 @@
         "unofficial" : false
       }
     ],
-    "prefix" : "FD"
+    "prefix" : "FD",
+    "username" : "IY Opcodes"
   },
   {
     "help" : {
@@ -22292,7 +22294,8 @@
         "unofficial" : true
       }
     ],
-    "prefix" : "DDCB"
+    "prefix" : "DDCB",
+    "username" : "IX Bit Operation Opcodes"
   },
   {
     "help" : {
@@ -37039,7 +37042,8 @@
         "unofficial" : true
       }
     ],
-    "prefix" : "FDCB"
+    "prefix" : "FDCB",
+    "username" : "IY Bit Operation Opcodes"
   },
   {
     "help" : {
@@ -47189,7 +47193,8 @@
         },
         "unofficial" : false
       }
-    ]
+    ],
+    "username" : "Main Opcodes"
   },
   {
     "help" : {
@@ -56672,7 +56677,8 @@
         "unofficial" : false
       }
     ],
-    "prefix" : "CB"
+    "prefix" : "CB",
+    "username" : "Bit Operation Opcodes"
   },
   {
     "help" : {
@@ -59574,6 +59580,7 @@
         "unofficial" : false
       }
     ],
-    "prefix" : "ED"
+    "prefix" : "ED",
+    "username" : "Extended Opcodes"
   }
 ]

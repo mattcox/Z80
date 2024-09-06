@@ -15,7 +15,7 @@ extension Category {
 ///
 	var docc: String {
 		String {
-			"# \(name)"
+			"# \(username)"
 			
 			""
 			
