@@ -15,6 +15,10 @@ import Foundation
 /// may have the same prefix bytes.
 ///
 public struct Category {
+/// Documentation describing the category of opcodes.
+///
+	public let help: Help
+
 /// The name of the category.
 ///
 	public let name: String

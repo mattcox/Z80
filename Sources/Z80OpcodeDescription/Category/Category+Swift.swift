@@ -100,6 +100,22 @@ extension Category {
 ///
 	fileprivate var enumDeclaration: String {
 		String {
+			// Add the category documentation.
+			//
+			String {
+				help.long
+					.wrapped(atMaxLength: 70)
+				
+				if let discussion = help.discussion {
+					""
+					discussion
+						.wrapped(atMaxLength: 70)
+				}
+				
+				""
+			}
+				.prefixedLines(with: "/// ")
+		
 			"enum \(name) {"
 			
 			String(separator: "\n\n") {
