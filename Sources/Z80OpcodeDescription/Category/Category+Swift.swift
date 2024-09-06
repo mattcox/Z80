@@ -92,7 +92,7 @@ extension Category {
 		Copyright © \(Calendar.current.component(.year, from: .now)) Matt Cox. All rights reserved.
 		
 		"""
-			.prefixedLines(with: "// ")
+			.prefixedLines(with: "//  ")
 	}
 	
 /// The swift code for an enum where each opcode in the category is a enum
