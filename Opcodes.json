@@ -2,7 +2,7 @@
   {
     "help" : {
       "discussion" : "These operations include arithmetic, logical, and data transfer functions, similar to those performed on the main registers but specifically utilizing the IX register to enhance addressing capabilities and provide more complex memory access patterns. This set of instructions allows for greater flexibility and control in manipulating memory and register values.",
-      "long" : "The DD-prefixed instructions in the Z80 CPU are a set of extended instructions that occupy the memory space 0xDD00...0xDDFF. These instructions are prefixed with the byte 0xDD and typically involve operations on the IX register, an index register used for indirect addressing.",
+      "long" : "The DD-prefixed instructions in the Z80 CPU are a set of extended instructions that occupy the memory space `0xDD00...0xDDFF`. These instructions are prefixed with the byte 0xDD and typically involve operations on the IX register, an index register used for indirect addressing.",
       "short" : "A set of processor instructions for indirect addressing using the `IX` register."
     },
     "name" : "IXOpcode",
@@ -3776,7 +3776,7 @@
   {
     "help" : {
       "discussion" : "These operations include arithmetic, logical, and data transfer functions, similar to those performed on the main registers but specifically utilizing the IY register to enhance addressing capabilities and provide more complex memory access patterns. This set of instructions allows for greater flexibility and control in manipulating memory and register values.",
-      "long" : "The FD-prefixed instructions in the Z80 CPU are a set of extended instructions that occupy the memory space 0xFD00...0xFDFF. These instructions are prefixed with the byte 0xFD and typically involve operations on the IY register, an index register used for indirect addressing.",
+      "long" : "The FD-prefixed instructions in the Z80 CPU are a set of extended instructions that occupy the memory space `0xFD00...0xFDFF`. These instructions are prefixed with the byte 0xFD and typically involve operations on the IY register, an index register used for indirect addressing.",
       "short" : "A set of processor instructions for indirect addressing using the `IY` register."
     },
     "name" : "IYOpcode",
@@ -7550,7 +7550,7 @@
   {
     "help" : {
       "discussion" : "By leveraging IX-based memory addressing, these instructions allow for efficient manipulation of memory with indirect addressing, expanding the processor's capabilities in handling data.",
-      "long" : "These extended bit manipulation instructions, prefixed by 0xDDCB, target memory addresses relative to the IX register. They enable bit-level operations such as setting, resetting, shifting, rotating, and testing bits in memory locations indexed by the IX register.",
+      "long" : "These extended bit manipulation instructions, prefixed by `0xDDCB`, target memory addresses relative to the IX register. They enable bit-level operations such as setting, resetting, shifting, rotating, and testing bits in memory locations indexed by the IX register.",
       "short" : "Bit manipulation instructions using the `IX` register."
     },
     "name" : "IXBitOpcode",
@@ -22297,7 +22297,7 @@
   {
     "help" : {
       "discussion" : "By leveraging IY-based memory addressing, these instructions allow for efficient manipulation of memory with indirect addressing, expanding the processor's capabilities in handling data.",
-      "long" : "These extended bit manipulation instructions, prefixed by 0xFDCB, target memory addresses relative to the IY register. They enable bit-level operations such as setting, resetting, shifting, rotating, and testing bits in memory locations indexed by the IY register.",
+      "long" : "These extended bit manipulation instructions, prefixed by `0xFDCB`, target memory addresses relative to the IY register. They enable bit-level operations such as setting, resetting, shifting, rotating, and testing bits in memory locations indexed by the IY register.",
       "short" : "Bit manipulation instructions using the `IY` register."
     },
     "name" : "IYBitOpcode",
@@ -47194,7 +47194,7 @@
   {
     "help" : {
       "discussion" : "They provide additional functionality beyond the basic instruction set, allowing for more precise control over individual bits and enhancing the efficiency of various bit-level operations.",
-      "long" : "This is a set of extended instructions that occupy the memory space 0xCB00...0xCBFF. These instructions perform bit manipulation operations, such as rotating, shifting, setting, and testing bits in registers and memory.",
+      "long" : "This is a set of extended instructions that occupy the memory space `0xCB00...0xCBFF`. These instructions perform bit manipulation operations, such as rotating, shifting, setting, and testing bits in registers and memory.",
       "short" : "A set of processor instructions for manipulating bits."
     },
     "name" : "BitOpcode",
