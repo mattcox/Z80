@@ -1,0 +1,44 @@
+//
+//  Category.swift
+//  Z80OpcodeDescription
+//
+//  Created by Matt Cox on 25/07/2024.
+//  Copyright © 2024 Matt Cox. All rights reserved.
+//
+
+import Foundation
+
+/// A category for opcodes.
+///
+/// Opcodes are sorted into categories, where each category represents a
+/// set of related opcodes. For example all the opcodes in the same category
+/// may have the same prefix bytes.
+///
+public struct Category {
+/// The name of the category.
+///
+	public let name: String
+	
+/// A list of opcode descriptions for the opcodes in this category.
+///
+	public let opcodes: [Opcode]
+
+/// The prefix opcode that this category belongs to.
+///
+/// For example The `IX` opcode category is a sub-category of the main
+/// opcodes, and can be accessed using the `DD` prefix.
+///
+	public let prefix: String?
+	
+	var includeDisplacementByte: Bool {
+		(prefix ?? "").count >= 4
+	}
+}
+
+extension Category: Codable {
+	
+}
+
+extension Category: Sendable {
+	
+}

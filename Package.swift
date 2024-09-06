@@ -19,6 +19,18 @@ let package = Package(
 				"Z80"
 			]
 		),
+		.library(
+			name: "Z80OpcodeDescription",
+			targets: [
+				"Z80OpcodeDescription"
+			]
+		),
+		.executable(
+			name: "Z80OpcodeParser",
+			targets: [
+				"Z80OpcodeParser"
+			]
+		)
 	],
 	dependencies: [
 		.package(
@@ -28,6 +40,14 @@ let package = Package(
 		.package(
 			url: "https://github.com/mattcox/Pack",
 			from: Version(1, 0, 0)
+		),
+		.package(
+			url: "https://github.com/apple/swift-argument-parser",
+			from: Version(1, 4, 0)
+		),
+		.package(
+			url: "https://github.com/mattcox/StringBuilder",
+			from: Version(0, 0, 2)
 		)
 	],
 	targets: [
@@ -35,7 +55,23 @@ let package = Package(
 			name: "Z80",
 			dependencies: [
 				"EmulatorKit",
-				"Pack"
+				"Pack",
+				"Z80OpcodeDescription"
+			]
+		),
+		.target(
+			name: "Z80OpcodeDescription",
+			dependencies: [
+				"EmulatorKit",
+				"Pack",
+				"StringBuilder"
+			]
+		),
+		.executableTarget(
+			name: "Z80OpcodeParser",
+			dependencies: [
+				.product(name: "ArgumentParser", package: "swift-argument-parser"),
+				.target(name: "Z80OpcodeDescription")
 			]
 		),
 		.testTarget(
@@ -43,6 +79,6 @@ let package = Package(
 			dependencies: [
 				"Z80"
 			]
-		),
+		)
 	]
 )

@@ -1,6 +1,6 @@
 //
 //  BinaryInteger.swift
-//  Z80
+//  Z80OpcodeDescription
 //
 //  Created by Matt Cox on 01/07/2024.
 //  Copyright © 2024 Matt Cox. All rights reserved.
@@ -8,21 +8,11 @@
 
 import Foundation
 
-extension BinaryInteger {
-/// Get the data describing the memory layout of the binary integer.
-///
-/// - Warning: This assumes the host platform is little endian.
-///
-	var data: Data {
-		Data(bytes)
-	}
-	
+extension BinaryInteger {	
 /// Get an array of bytes describing the memory layout of the the binary
 /// integer.
 ///
-/// - Warning: This assumes the host platform is little endian.
-///
-	var bytes: [UInt8] {
+	public var bytes: [UInt8] {
 		let count = MemoryLayout<Self>.size
 		
 		var bitMask = Self.zero
