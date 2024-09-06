@@ -46,3 +46,25 @@ extension Category: Codable {
 extension Category: Sendable {
 	
 }
+
+extension Category {
+/// Opcodes can sometimes be duplicated where multiple bytes can map to
+/// the same opcode.
+///
+/// This filters out duplicate opcodes to create a list of unique opcodes
+/// where each mnemonic only appears once.
+///
+	public var uniqueOpcodes: [Opcode] {
+		var written = Set<String>()
+		var output: [Opcode] = []
+		
+		for opcode in self.opcodes {
+			if written.contains(opcode.safeMnemonic) == false {
+				written.insert(opcode.safeMnemonic)
+				output.append(opcode)
+			}
+		}
+		
+		return output
+	}
+}

@@ -84,9 +84,10 @@ extension String {
 ///
 /// - Parameters:
 ///   - opcode: The opcode to convert into swift source code.
+///   - category: The category the opcode belongs to.
 ///
-	public init(documentationFor opcode: Opcode) {
-		self = opcode.docc
+	public init(documentationFor opcode: Opcode, in category: Category) {
+		self = opcode.docc(in: category)
 	}
 }
 

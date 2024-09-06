@@ -83,9 +83,9 @@ struct Application: AsyncParsableCommand {
 				
 				// For each opcode, write out an md file to the subdirectory.
 				//
-				for opcode in category.opcodes {
+				for opcode in category.uniqueOpcodes {
 					let url = categoryURL.appending(component: opcode.mnemonic).appendingPathExtension("md")
-					try String(documentationFor: opcode).write(to: url, atomically: true, encoding: .utf8)
+					try String(documentationFor: opcode, in: category).write(to: url, atomically: true, encoding: .utf8)
 				}
 			}
 		}

@@ -756,26 +756,3 @@ extension Category {
 		}
 	}
 }
-
-extension Category {
-/// Opcodes can sometimes be duplicated where multiple bytes can map to
-/// the same opcode. This is a problem, as when converting to swift, the
-/// same enum case cannot be listed more than once.
-///
-/// This filters out duplicate opcodes to create a list of unique opcodes
-/// where each mnemonic only appears once.
-///
-	fileprivate var uniqueOpcodes: [Opcode] {
-		var written = Set<String>()
-		var output: [Opcode] = []
-		
-		for opcode in self.opcodes {
-			if written.contains(opcode.safeMnemonic) == false {
-				written.insert(opcode.safeMnemonic)
-				output.append(opcode)
-			}
-		}
-		
-		return output
-	}
-}
