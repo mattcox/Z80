@@ -1,0 +1,26 @@
+# SRA (IX+d),L
+
+Shift value at `IX` plus offset right, stores in `L`, retain MSB.
+
+## Overview
+
+Shifts the value at the memory location pointed to by the `IX` register plus the signed offset right by one bit, storing the result in the `L` register. The least significant bit is copied into the carry flag, and the most significant bit remains unchanged.
+
+The memory location pointed to by the `IX` register plus the signed offset is updated with the result of the shift right operation.
+
+This is an undocumented instruction and is not necessarily part of the official Z80 instruction set.
+
+| Bytes | Mnemonic | Cycles |
+| --- | --- | --- |
+| 2D | SRA (IX+d),L | 23 |
+
+## Side Effects
+
+| Flag | Effect |
+| --- | --- |
+| C | As Defined |
+| H | Reset |
+| N | Reset |
+| PV | Detects Parity |
+| S | As Defined |
+| Z | As Defined |

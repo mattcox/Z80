@@ -1,0 +1,24 @@
+# XOR A
+
+XOR `A` with itself, result is zero.
+
+## Overview
+
+Performs a bitwise XOR operation between register `A` and itself, resulting in zero and storing the result in `A`.
+
+Each bit of the result is set to 0 since each bit of `A` is XORed with itself.
+
+| Bytes | Mnemonic | Cycles |
+| --- | --- | --- |
+| AF | XOR A | 4 |
+
+## Side Effects
+
+| Flag | Effect |
+| --- | --- |
+| C | Reset |
+| H | Reset |
+| N | Reset |
+| PV | Detects Parity |
+| S | As Defined |
+| Z | As Defined |

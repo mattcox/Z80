@@ -1,0 +1,24 @@
+# LD IY,(nn)
+
+Load value at address into `IY`.
+
+## Overview
+
+Loads the value from the provided 16-bit address into the `IY` register.
+
+The `IY` register is updated with the value from the memory location pointed to by the provided 16-bit address.
+
+| Bytes | Mnemonic | Cycles |
+| --- | --- | --- |
+| 2A | LD IY,(nn) | 20 |
+
+## Side Effects
+
+| Flag | Effect |
+| --- | --- |
+| C | Unaffected |
+| H | Unaffected |
+| N | Unaffected |
+| PV | Unaffected |
+| S | Unaffected |
+| Z | Unaffected |

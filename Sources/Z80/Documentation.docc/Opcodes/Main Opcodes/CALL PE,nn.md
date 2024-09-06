@@ -1,0 +1,24 @@
+# CALL PE,nn
+
+Call subroutine at 16-bit value if parity overflow set.
+
+## Overview
+
+Calls the subroutine at the 16-bit constant value if the parity overflow flag is set.
+
+The 16-bit constant value is loaded into the program counter if the parity overflow flag is set, and the current program counter is pushed onto the stack. This allows for conditional subroutine calls based on the parity overflow flag.
+
+| Bytes | Mnemonic | Cycles |
+| --- | --- | --- |
+| EC | CALL PE,nn | 17/10 |
+
+## Side Effects
+
+| Flag | Effect |
+| --- | --- |
+| C | Unaffected |
+| H | Unaffected |
+| N | Unaffected |
+| PV | Unaffected |
+| S | Unaffected |
+| Z | Unaffected |

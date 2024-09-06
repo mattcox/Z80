@@ -1,0 +1,26 @@
+# XOR IXL
+
+XOR `IXL` with `A`, result in `A`.
+
+## Overview
+
+Performs a bitwise XOR operation between the low bits of register `IX` and register `A`, storing the result in `A`.
+
+Each bit of the result is set to 1 if the corresponding bits of `A` and the low bits of `IX` are different, otherwise it is set to 0.
+
+This is an undocumented instruction and is not necessarily part of the official Z80 instruction set.
+
+| Bytes | Mnemonic | Cycles |
+| --- | --- | --- |
+| AD | XOR IXL | 8 |
+
+## Side Effects
+
+| Flag | Effect |
+| --- | --- |
+| C | Reset |
+| H | Reset |
+| N | Reset |
+| PV | Detects Parity |
+| S | As Defined |
+| Z | As Defined |

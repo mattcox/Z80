@@ -1,0 +1,22 @@
+# DEC C
+
+Decrement `C` by one.
+
+## Overview
+
+Decrements the value of register `C` by one.
+
+| Bytes | Mnemonic | Cycles |
+| --- | --- | --- |
+| 0D | DEC C | 4 |
+
+## Side Effects
+
+| Flag | Effect |
+| --- | --- |
+| C | Unaffected |
+| H | As Defined |
+| N | As Defined |
+| PV | Detects Overflow |
+| S | As Defined |
+| Z | As Defined |

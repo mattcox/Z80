@@ -1,0 +1,24 @@
+# SLA (HL)
+
+Shift memory at `HL` left, MSB to carry.
+
+## Overview
+
+Shifts the bits of the byte at the memory location pointed to by the `HL` register one position to the left. The least significant bit is set to 0 and the most significant bit is shifted into the carry flag.
+
+The shift operation effectively multiplies the byte at the memory location by 2 and stores the result back in the same location, setting the carry flag to the original most significant bit.
+
+| Bytes | Mnemonic | Cycles |
+| --- | --- | --- |
+| 26 | SLA (HL) | 15 |
+
+## Side Effects
+
+| Flag | Effect |
+| --- | --- |
+| C | As Defined |
+| H | Reset |
+| N | Reset |
+| PV | Detects Parity |
+| S | As Defined |
+| Z | As Defined |

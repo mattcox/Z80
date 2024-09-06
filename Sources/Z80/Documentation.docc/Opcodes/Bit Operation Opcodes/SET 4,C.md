@@ -1,0 +1,24 @@
+# SET 4,C
+
+Set bit 4 of `C`.
+
+## Overview
+
+Sets bit 4 of register `C`.
+
+The operation forces bit 4 of register `C` to 1.
+
+| Bytes | Mnemonic | Cycles |
+| --- | --- | --- |
+| E1 | SET 4,C | 8 |
+
+## Side Effects
+
+| Flag | Effect |
+| --- | --- |
+| C | Unaffected |
+| H | Unaffected |
+| N | Unaffected |
+| PV | Unaffected |
+| S | Unaffected |
+| Z | Unaffected |

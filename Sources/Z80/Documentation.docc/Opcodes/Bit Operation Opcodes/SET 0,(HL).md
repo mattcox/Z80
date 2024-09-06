@@ -1,0 +1,24 @@
+# SET 0,(HL)
+
+Set bit 0 of memory at `HL`.
+
+## Overview
+
+Sets bit 0 of the byte at the memory location pointed to by the `HL` register.
+
+The operation forces bit 0 of the byte at the memory location to 1.
+
+| Bytes | Mnemonic | Cycles |
+| --- | --- | --- |
+| C6 | SET 0,(HL) | 15 |
+
+## Side Effects
+
+| Flag | Effect |
+| --- | --- |
+| C | Unaffected |
+| H | Unaffected |
+| N | Unaffected |
+| PV | Unaffected |
+| S | Unaffected |
+| Z | Unaffected |

@@ -1,0 +1,24 @@
+# SRA (HL)
+
+Shift value at `HL` right, retain MSB.
+
+## Overview
+
+Shifts the value at the memory location pointed to by the `HL` register right by one bit. The least significant bit is copied into the carry flag, and the most significant bit remains unchanged.
+
+The memory location pointed to by the `HL` register is updated with the result of the shift right operation.
+
+| Bytes | Mnemonic | Cycles |
+| --- | --- | --- |
+| 2E | SRA (HL) | 15 |
+
+## Side Effects
+
+| Flag | Effect |
+| --- | --- |
+| C | As Defined |
+| H | Reset |
+| N | Reset |
+| PV | Detects Parity |
+| S | As Defined |
+| Z | As Defined |
