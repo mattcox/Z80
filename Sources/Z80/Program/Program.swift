@@ -15,7 +15,7 @@ import Pack
 public struct Program {
 /// The program data.
 ///
-	let data: Data
+	public let data: Data
 	
 /// Initialize the program from a data object.
 ///
