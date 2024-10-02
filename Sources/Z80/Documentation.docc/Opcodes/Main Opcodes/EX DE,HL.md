@@ -16,9 +16,9 @@ The value of register pair `DE` is swapped with the value of register pair `HL`.
 
 | Flag | Effect |
 | --- | --- |
-| C | Unaffected |
-| H | Unaffected |
-| N | Unaffected |
-| PV | Unaffected |
-| S | Unaffected |
-| Z | Unaffected |
+| Carry (C) | Unaffected |
+| Half Carry (H) | Unaffected |
+| Add/Subtract (N) | Unaffected |
+| Parity/Overflow (PV) | Unaffected |
+| Sign (S) | Unaffected |
+| Zero (Z) | Unaffected |

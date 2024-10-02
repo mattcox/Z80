@@ -16,9 +16,9 @@ The previous state of the carry flag is moved into bit 7 of `A`, and the previou
 
 | Flag | Effect |
 | --- | --- |
-| C | As Defined |
-| H | Reset |
-| N | Reset |
-| PV | Unaffected |
-| S | Unaffected |
-| Z | Unaffected |
+| Carry (C) | As Defined |
+| Half Carry (H) | Reset |
+| Add/Subtract (N) | Reset |
+| Parity/Overflow (PV) | Unaffected |
+| Sign (S) | Unaffected |
+| Zero (Z) | Unaffected |

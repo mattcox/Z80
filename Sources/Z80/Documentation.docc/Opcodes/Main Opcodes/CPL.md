@@ -16,9 +16,9 @@ This is the equvalent of a bitwise `NOT` operation, where any 1 bit becomes 0, a
 
 | Flag | Effect |
 | --- | --- |
-| C | Unaffected |
-| H | Set |
-| N | Set |
-| PV | Unaffected |
-| S | Unaffected |
-| Z | Unaffected |
+| Carry (C) | Unaffected |
+| Half Carry (H) | Set |
+| Add/Subtract (N) | Set |
+| Parity/Overflow (PV) | Unaffected |
+| Sign (S) | Unaffected |
+| Zero (Z) | Unaffected |

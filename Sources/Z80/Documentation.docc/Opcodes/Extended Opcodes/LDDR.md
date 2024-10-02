@@ -16,9 +16,9 @@ Decrements the `HL`, `DE`, and `BC` registers. Repeats until the `BC` register i
 
 | Flag | Effect |
 | --- | --- |
-| C | Unaffected |
-| H | Reset |
-| N | Reset |
-| PV | Reset |
-| S | Unaffected |
-| Z | Unaffected |
+| Carry (C) | Unaffected |
+| Half Carry (H) | Reset |
+| Add/Subtract (N) | Reset |
+| Parity/Overflow (PV) | Reset |
+| Sign (S) | Unaffected |
+| Zero (Z) | Unaffected |

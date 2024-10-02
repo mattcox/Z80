@@ -16,9 +16,9 @@ Decrements the `HL` and `B` registers.
 
 | Flag | Effect |
 | --- | --- |
-| C | Unaffected |
-| H | Undefined |
-| N | Set |
-| PV | Undefined |
-| S | Undefined |
-| Z | Exceptional |
+| Carry (C) | Unaffected |
+| Half Carry (H) | Undefined |
+| Add/Subtract (N) | Set |
+| Parity/Overflow (PV) | Undefined |
+| Sign (S) | Undefined |
+| Zero (Z) | Exceptional |

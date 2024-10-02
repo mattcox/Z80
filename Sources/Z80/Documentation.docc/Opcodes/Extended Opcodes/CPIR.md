@@ -16,9 +16,9 @@ Increments the `HL` register and decrements the `BC` register. Repeats until a m
 
 | Flag | Effect |
 | --- | --- |
-| C | Unaffected |
-| H | As Defined |
-| N | Set |
-| PV | Exceptional |
-| S | As Defined |
-| Z | As Defined |
+| Carry (C) | Unaffected |
+| Half Carry (H) | As Defined |
+| Add/Subtract (N) | Set |
+| Parity/Overflow (PV) | Exceptional |
+| Sign (S) | As Defined |
+| Zero (Z) | As Defined |

@@ -16,9 +16,9 @@ The `IY` register is updated with the result of the addition.
 
 | Flag | Effect |
 | --- | --- |
-| C | As Defined |
-| H | As Defined |
-| N | As Defined |
-| PV | Unaffected |
-| S | Unaffected |
-| Z | Unaffected |
+| Carry (C) | As Defined |
+| Half Carry (H) | As Defined |
+| Add/Subtract (N) | As Defined |
+| Parity/Overflow (PV) | Unaffected |
+| Sign (S) | Unaffected |
+| Zero (Z) | Unaffected |

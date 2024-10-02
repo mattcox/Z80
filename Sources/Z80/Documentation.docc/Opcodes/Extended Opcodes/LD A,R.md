@@ -14,9 +14,9 @@ Copies the value in register `R` to register `A`.
 
 | Flag | Effect |
 | --- | --- |
-| C | Unaffected |
-| H | Reset |
-| N | Reset |
-| PV | Exceptional |
-| S | As Defined |
-| Z | As Defined |
+| Carry (C) | Unaffected |
+| Half Carry (H) | Reset |
+| Add/Subtract (N) | Reset |
+| Parity/Overflow (PV) | Exceptional |
+| Sign (S) | As Defined |
+| Zero (Z) | As Defined |

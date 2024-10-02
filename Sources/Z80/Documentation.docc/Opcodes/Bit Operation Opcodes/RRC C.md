@@ -16,9 +16,9 @@ The least significant bit of register `C` is copied to the carry flag and shifte
 
 | Flag | Effect |
 | --- | --- |
-| C | As Defined |
-| H | Reset |
-| N | Reset |
-| PV | Detects Parity |
-| S | As Defined |
-| Z | As Defined |
+| Carry (C) | As Defined |
+| Half Carry (H) | Reset |
+| Add/Subtract (N) | Reset |
+| Parity/Overflow (PV) | Detects Parity |
+| Sign (S) | As Defined |
+| Zero (Z) | As Defined |

@@ -14,9 +14,9 @@ Subtracts the value in register `B` and the carry flag from register `A`, storin
 
 | Flag | Effect |
 | --- | --- |
-| C | As Defined |
-| H | As Defined |
-| N | As Defined |
-| PV | Detects Overflow |
-| S | As Defined |
-| Z | As Defined |
+| Carry (C) | As Defined |
+| Half Carry (H) | As Defined |
+| Add/Subtract (N) | As Defined |
+| Parity/Overflow (PV) | Detects Overflow |
+| Sign (S) | As Defined |
+| Zero (Z) | As Defined |

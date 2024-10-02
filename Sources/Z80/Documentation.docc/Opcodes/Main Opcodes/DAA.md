@@ -16,9 +16,9 @@ Adjusts the contents of the accumulator `A` to form a correct binary-coded decim
 
 | Flag | Effect |
 | --- | --- |
-| C | Exceptional |
-| H | Exceptional |
-| N | Unaffected |
-| PV | Detects Parity |
-| S | As Defined |
-| Z | As Defined |
+| Carry (C) | Exceptional |
+| Half Carry (H) | Exceptional |
+| Add/Subtract (N) | Unaffected |
+| Parity/Overflow (PV) | Detects Parity |
+| Sign (S) | As Defined |
+| Zero (Z) | As Defined |

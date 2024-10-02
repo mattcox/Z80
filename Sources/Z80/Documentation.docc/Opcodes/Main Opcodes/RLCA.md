@@ -16,9 +16,9 @@ Bit 7 of the `A` register is moved to the carry flag and to bit 0 of `A`. The co
 
 | Flag | Effect |
 | --- | --- |
-| C | As Defined |
-| H | Reset |
-| N | Reset |
-| PV | Unaffected |
-| S | Unaffected |
-| Z | Unaffected |
+| Carry (C) | As Defined |
+| Half Carry (H) | Reset |
+| Add/Subtract (N) | Reset |
+| Parity/Overflow (PV) | Unaffected |
+| Sign (S) | Unaffected |
+| Zero (Z) | Unaffected |

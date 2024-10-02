@@ -16,9 +16,9 @@ If the carry flag is set, it is cleared. If it is cleared, it is set.
 
 | Flag | Effect |
 | --- | --- |
-| C | Exceptional |
-| H | Exceptional |
-| N | Reset |
-| PV | Unaffected |
-| S | Unaffected |
-| Z | Unaffected |
+| Carry (C) | Exceptional |
+| Half Carry (H) | Exceptional |
+| Add/Subtract (N) | Reset |
+| Parity/Overflow (PV) | Unaffected |
+| Sign (S) | Unaffected |
+| Zero (Z) | Unaffected |

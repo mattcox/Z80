@@ -16,9 +16,9 @@ The bit test operation does not alter the contents of register `D`.
 
 | Flag | Effect |
 | --- | --- |
-| C | Unaffected |
-| H | Set |
-| N | Reset |
-| PV | Undefined |
-| S | Undefined |
-| Z | As Defined |
+| Carry (C) | Unaffected |
+| Half Carry (H) | Set |
+| Add/Subtract (N) | Reset |
+| Parity/Overflow (PV) | Undefined |
+| Sign (S) | Undefined |
+| Zero (Z) | As Defined |

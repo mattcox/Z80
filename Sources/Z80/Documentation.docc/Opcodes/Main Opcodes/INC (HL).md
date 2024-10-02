@@ -14,9 +14,9 @@ Increments the value of the memory pointed to by register `HL` by one.
 
 | Flag | Effect |
 | --- | --- |
-| C | Unaffected |
-| H | As Defined |
-| N | As Defined |
-| PV | Detects Overflow |
-| S | As Defined |
-| Z | As Defined |
+| Carry (C) | Unaffected |
+| Half Carry (H) | As Defined |
+| Add/Subtract (N) | As Defined |
+| Parity/Overflow (PV) | Detects Overflow |
+| Sign (S) | As Defined |
+| Zero (Z) | As Defined |

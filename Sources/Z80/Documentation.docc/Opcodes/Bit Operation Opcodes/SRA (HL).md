@@ -16,9 +16,9 @@ The memory location pointed to by the `HL` register is updated with the result o
 
 | Flag | Effect |
 | --- | --- |
-| C | As Defined |
-| H | Reset |
-| N | Reset |
-| PV | Detects Parity |
-| S | As Defined |
-| Z | As Defined |
+| Carry (C) | As Defined |
+| Half Carry (H) | Reset |
+| Add/Subtract (N) | Reset |
+| Parity/Overflow (PV) | Detects Parity |
+| Sign (S) | As Defined |
+| Zero (Z) | As Defined |

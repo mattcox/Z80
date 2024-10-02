@@ -16,9 +16,9 @@ If the carry flag is set, the program counter is loaded with the value at the to
 
 | Flag | Effect |
 | --- | --- |
-| C | Unaffected |
-| H | Unaffected |
-| N | Unaffected |
-| PV | Unaffected |
-| S | Unaffected |
-| Z | Unaffected |
+| Carry (C) | Unaffected |
+| Half Carry (H) | Unaffected |
+| Add/Subtract (N) | Unaffected |
+| Parity/Overflow (PV) | Unaffected |
+| Sign (S) | Unaffected |
+| Zero (Z) | Unaffected |

@@ -16,9 +16,9 @@ The value of `HL` is swapped with the word stored at the memory location specifi
 
 | Flag | Effect |
 | --- | --- |
-| C | Unaffected |
-| H | Unaffected |
-| N | Unaffected |
-| PV | Unaffected |
-| S | Unaffected |
-| Z | Unaffected |
+| Carry (C) | Unaffected |
+| Half Carry (H) | Unaffected |
+| Add/Subtract (N) | Unaffected |
+| Parity/Overflow (PV) | Unaffected |
+| Sign (S) | Unaffected |
+| Zero (Z) | Unaffected |

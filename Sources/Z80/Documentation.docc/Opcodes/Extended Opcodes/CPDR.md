@@ -16,9 +16,9 @@ Decrements the `HL` and `BC` registers. Repeats until a match is found or the `B
 
 | Flag | Effect |
 | --- | --- |
-| C | Unaffected |
-| H | As Defined |
-| N | Set |
-| PV | Exceptional |
-| S | As Defined |
-| Z | As Defined |
+| Carry (C) | Unaffected |
+| Half Carry (H) | As Defined |
+| Add/Subtract (N) | Set |
+| Parity/Overflow (PV) | Exceptional |
+| Sign (S) | As Defined |
+| Zero (Z) | As Defined |

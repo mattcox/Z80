@@ -14,9 +14,9 @@ Exchange the contents of register pairs `BC`, `DE`, and `HL` with the contents o
 
 | Flag | Effect |
 | --- | --- |
-| C | Unaffected |
-| H | Unaffected |
-| N | Unaffected |
-| PV | Unaffected |
-| S | Unaffected |
-| Z | Unaffected |
+| Carry (C) | Unaffected |
+| Half Carry (H) | Unaffected |
+| Add/Subtract (N) | Unaffected |
+| Parity/Overflow (PV) | Unaffected |
+| Sign (S) | Unaffected |
+| Zero (Z) | Unaffected |
