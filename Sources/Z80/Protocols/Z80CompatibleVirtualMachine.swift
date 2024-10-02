@@ -10,7 +10,7 @@ import EmulatorKit
 
 /// A virtual machine configured for use with the Z80 CPU.
 ///
-public protocol Z80CompatibleSystem: AnyObject, VirtualMachine {
+public protocol Z80CompatibleVirtualMachine: AnyObject, VirtualMachine {
 /// The Z80 processor used for executing instructions.
 ///
 	var processor: Z80 { get }
