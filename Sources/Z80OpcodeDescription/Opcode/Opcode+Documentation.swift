@@ -10,6 +10,37 @@ import Foundation
 import StringBuilder
 
 extension Opcode {
+/// Calculates a flag username from the flag name.
+///
+/// - Parameters:
+///   - name: The flag name.
+///
+/// - Returns: The username for the flag.
+///
+	private func flagUsername(_ name: String) -> String {
+		switch name {
+			case "C":
+				return "Carry (C)"
+			case "H":
+				return "Half Carry (H)"
+			case "N":
+				return "Add/Subtract (N)"
+			case "PV":
+				return "Parity/Overflow (PV)"
+			case "S":
+				return "Sign (S)"
+			case "X":
+				return "Bit 3 (X)"
+			case "Y":
+				return "Bit 5 (Y)"
+			case "Z":
+				return "Zero (Z)"
+			default:
+				assertionFailure("Unknown Flag")
+				return "Unknown"
+		}
+	}
+
 /// A string containing markdown in docc format providing documentation for
 /// the opcode.
 ///
@@ -75,7 +106,7 @@ extension Opcode {
 				}
 	
 			for flag in sortedFlags {
-				"| \(flag.key) | \(flag.value) |"
+				"| \(flagUsername(flag.key)) | \(flag.value) |"
 			}
 		}
 	}
