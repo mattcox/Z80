@@ -90,13 +90,6 @@ extension Opcode {
 			
 			""
 			
-			"""
-			## Side Effects
-
-			| Flag | Effect |
-			| --- | --- |
-			"""
-			
 			let sortedFlags = flags
 				.map {
 					(key: $0.key, value: $0.value)
@@ -104,9 +97,18 @@ extension Opcode {
 				.sorted {
 					$0.key < $1.key
 				}
-	
-			for flag in sortedFlags {
-				"| \(flagUsername(flag.key)) | \(flag.value) |"
+
+			if sortedFlags.isEmpty == false {
+				"""
+				## Side Effects
+
+				| Flag | Effect |
+				| --- | --- |
+				"""
+
+				for flag in sortedFlags {
+					"| \(flagUsername(flag.key)) | \(flag.value) |"
+				}
 			}
 		}
 	}
