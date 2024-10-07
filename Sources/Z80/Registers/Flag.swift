@@ -8,41 +8,44 @@
 
 import Foundation
 
+/// An identifier for a specific flag used for customizing operations on the
+/// CPU.
+///
 public enum Flag: CaseIterable {
 /// Set if there was a carry after the most significant bit.
 ///
-	case C
+	case carry
 	
 /// Indicates if the last operation was an addition or an subtraction.
 ///
 /// The bit will be set if the operation was a subtraction.
 ///
-	case N
+	case addSubtract
 
 /// Either the parity of the most recently computed result, or the
 /// 2-compliment signed overflow.
 ///
-	case P
+	case parityOverflow
 
 /// Matches the third bit of the most recently computed result.
 ///
-	case X
+	case bit3
 
 /// The half-carry of an addition/subtraction operation.
 ///
-	case H
+	case halfCarry
 
 /// Matches the fifth bit of the most recently computed result.
 ///
-	case Y
+	case bit5
 
 /// Set if the most recently computed result is zero.
 ///
-	case Z
+	case zero
 
 /// Set if the most recently computed result is negative.
 ///
-	case S
+	case sign
 	
 /// The number of bits to offset for the current identifier.
 ///
