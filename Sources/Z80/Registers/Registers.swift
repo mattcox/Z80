@@ -53,20 +53,33 @@ public struct Registers: Sendable {
 ///
 	public internal(set) var IY: BitSet<UInt16>
 	
+/// A set of primary registers.
+///
+/// These can be swapped with the secondary registers to save and restore
+/// secondary state.
+///
+	private var primary: RegisterSet
+	
+/// A set of secondary registers.
+///
+/// These cannot be mutated directly, and must be swapped with the primary
+/// registers before they can be accessed.
+///
+	private var secondary: RegisterSet
+
 /// The primary 8-bit register for arithmetic and logic operations.
 ///
 /// This is the most frequently used register in the Z80 and is involved in
 /// nearly all arithmetic, logic, and data transfer operations.
 ///
-	public internal(set) var A: BitSet<UInt8>
-	
-/// An alternate primary 8-bit register for arithmetic and logic operations,
-/// used to store a secondary state of the `A` register.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `A` register as needed to save and restore secondary state.
-///
-	public private(set) var A₁: BitSet<UInt8>
+	public internal(set) var A: BitSet<UInt8> {
+		get {
+			primary.A
+		}
+		set {
+			primary.A = newValue
+		}
+	}
 	
 /// Status flags resulting from arithmetic and logical operations.
 ///
@@ -75,15 +88,14 @@ public struct Registers: Sendable {
 /// used to determine the results of operations and influence program flow
 /// based on conditional branching.
 ///
-	public internal(set) var F: Flags
-
-/// An alternate set of status flags for arithmetic and logic operations,
-/// used to store a secondary state of the `F` register.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `F` register as needed to save and restore secondary state.
-///
-	public private(set) var F₁: Flags
+	public internal(set) var F: Flags {
+		get {
+			primary.F
+		}
+		set {
+			primary.F = newValue
+		}
+	}
 	
 /// The 16-bit register formed by `A` and `F`.
 ///
@@ -91,26 +103,11 @@ public struct Registers: Sendable {
 ///
 	public internal(set) var AF: BitSet<UInt16> {
 		get {
-			BitSet((UInt16(A) << 8) & UInt16(F.rawValue))
+			BitSet((UInt16(primary.A) << 8) & UInt16(primary.F.rawValue))
 		}
 		set {
-			A = BitSet(newValue.value & 0xFF)
-			F = Flags(rawValue: UInt8(newValue.rawValue >> 8) & 0xFF)
-		}
-	}
-	
-/// An alternate 16-bit register formed by `A₁` and `F₁`.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `AF` register as needed to save and restore secondary state.
-///
-	public private(set) var AF₁: BitSet<UInt16> {
-		get {
-			BitSet((UInt16(A₁) << 8) & UInt16(F₁.rawValue))
-		}
-		set {
-			A₁ = BitSet(newValue.value & 0xFF)
-			F₁ = Flags(rawValue: UInt8(newValue.rawValue >> 8) & 0xFF)
+			primary.A = BitSet(newValue.value & 0xFF)
+			primary.F = Flags(rawValue: UInt8(newValue.rawValue >> 8) & 0xFF)
 		}
 	}
 	
@@ -122,15 +119,14 @@ public struct Registers: Sendable {
 /// addressing. It can be loaded with immediate values, participate in
 /// arithmetic operations, or be used in loops and indexed addressing.
 ///
-	public internal(set) var B: BitSet<UInt8>
-	
-/// An alternate 8-bit register used to store a secondary state of the `B`
-/// register.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `B` register as needed to save and restore secondary state.
-///
-	public private(set) var B₁: BitSet<UInt8>
+	public internal(set) var B: BitSet<UInt8> {
+		get {
+			primary.B
+		}
+		set {
+			primary.B = newValue
+		}
+	}
 	
 /// An 8-bit register, used in various operations and as part of the `BC`
 /// pair.
@@ -141,15 +137,14 @@ public struct Registers: Sendable {
 /// involving 8-bit data. It can also serve as a source or destination for
 /// data transfer instructions.
 ///
-	public internal(set) var C: BitSet<UInt8>
-
-/// An alternate 8-bit register used to store a secondary state of the `C`
-/// register.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `C` register as needed to save and restore secondary state.
-///
-	public private(set) var C₁: BitSet<UInt8>
+	public internal(set) var C: BitSet<UInt8> {
+		get {
+			primary.C
+		}
+		set {
+			primary.C = newValue
+		}
+	}
 	
 /// The 16-bit register formed by `B` and `C`.
 ///
@@ -158,26 +153,11 @@ public struct Registers: Sendable {
 ///
 	public internal(set) var BC: BitSet<UInt16> {
 		get {
-			BitSet((UInt16(B) << 8) & UInt16(C))
+			BitSet((UInt16(primary.B) << 8) & UInt16(primary.C))
 		}
 		set {
-			B = BitSet(newValue.value & 0xFF)
-			C = BitSet((newValue.value >> 8) & 0xFF)
-		}
-	}
-	
-/// An alternate 16-bit register formed by `B₁` and `C₁`.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `BC` register as needed to save and restore secondary state.
-///
-	public private(set) var BC₁: BitSet<UInt16> {
-		get {
-			BitSet((UInt16(B₁) << 8) & UInt16(C₁))
-		}
-		set {
-			B₁ = BitSet(newValue.value & 0xFF)
-			C₁ = BitSet((newValue.value >> 8) & 0xFF)
+			primary.B = BitSet(newValue.value & 0xFF)
+			primary.C = BitSet((newValue.value >> 8) & 0xFF)
 		}
 	}
 	
@@ -186,15 +166,14 @@ public struct Registers: Sendable {
 /// This is a versatile 8-bit register that can be used independently or
 /// paired with the `E` register to form the 16-bit `DE` register.
 ///
-	public internal(set) var D: BitSet<UInt8>
-	
-/// An alternate 8-bit register used to store a secondary state of the `D`
-/// register.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `D` register as needed to save and restore secondary state.
-///
-	public private(set) var D₁: BitSet<UInt8>
+	public internal(set) var D: BitSet<UInt8> {
+		get {
+			primary.D
+		}
+		set {
+			primary.D = newValue
+		}
+	}
 	
 /// An 8-bit register, part of the `DE` pair.
 ///
@@ -203,15 +182,14 @@ public struct Registers: Sendable {
 /// data, be used in address calculations, or participate in arithmetic
 /// operations.
 ///
-	public internal(set) var E: BitSet<UInt8>
-	
-/// An alternate 8-bit register used to store a secondary state of the `E`
-/// register.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `E` register as needed to save and restore secondary state.
-///
-	public private(set) var E₁: BitSet<UInt8>
+	public internal(set) var E: BitSet<UInt8> {
+		get {
+			primary.E
+		}
+		set {
+			primary.E = newValue
+		}
+	}
 	
 /// A 16-bit register formed by `D` and `E`.
 ///
@@ -221,26 +199,11 @@ public struct Registers: Sendable {
 ///
 	public internal(set) var DE: BitSet<UInt16> {
 		get {
-			BitSet((UInt16(D) << 8) & UInt16(E))
+			BitSet((UInt16(primary.D) << 8) & UInt16(primary.E))
 		}
 		set {
-			D = BitSet(newValue.value & 0xFF)
-			E = BitSet((newValue.value >> 8) & 0xFF)
-		}
-	}
-	
-/// An alternate 16-bit register formed by `D₁` and `E₁`.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `DE` register as needed to save and restore secondary state.
-///
-	public private(set) var DE₁: BitSet<UInt16> {
-		get {
-			BitSet((UInt16(D₁) << 8) & UInt16(E₁))
-		}
-		set {
-			D₁ = BitSet(newValue.value & 0xFF)
-			E₁ = BitSet((newValue.value >> 8) & 0xFF)
+			primary.D = BitSet(newValue.value & 0xFF)
+			primary.E = BitSet((newValue.value >> 8) & 0xFF)
 		}
 	}
 	
@@ -249,30 +212,28 @@ public struct Registers: Sendable {
 /// Holds the upper byte of an address when `HL` is used as a pointer to a
 /// memory location or as a standalone 8-bit register for data manipulation.
 ///
-	public internal(set) var H: BitSet<UInt8>
-	
-/// An alternate 8-bit register used to store a secondary state of the `H`
-/// register.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `H` register as needed to save and restore secondary state.
-///
-	public private(set) var H₁: BitSet<UInt8>
+	public internal(set) var H: BitSet<UInt8> {
+		get {
+			primary.H
+		}
+		set {
+			primary.H = newValue
+		}
+	}
 	
 /// An 8-bit register, part of the `HL` pair.
 ///
 /// Holds the lower byte of an address when `HL` is used as a pointer to a
 /// memory location or as a standalone 8-bit register for data manipulation.
 ///
-	public internal(set) var L: BitSet<UInt8>
-	
-/// An alternate 8-bit register used to store a secondary state of the `L`
-/// register.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `L` register as needed to save and restore secondary state.
-///
-	public private(set) var L₁: BitSet<UInt8>
+	public internal(set) var L: BitSet<UInt8> {
+		get {
+			primary.L
+		}
+		set {
+			primary.L = newValue
+		}
+	}
 	
 /// A versatile 16-bit register formed by `H` and `L`.
 ///
@@ -282,26 +243,11 @@ public struct Registers: Sendable {
 ///
 	public internal(set) var HL: BitSet<UInt16> {
 		get {
-			BitSet((UInt16(H) << 8) & UInt16(L))
+			BitSet((UInt16(primary.H) << 8) & UInt16(primary.L))
 		}
 		set {
-			H = BitSet(newValue.value & 0xFF)
-			L = BitSet((newValue.value >> 8) & 0xFF)
-		}
-	}
-	
-/// An alternate 16-bit register formed by `H₁` and `L₁`.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `HL` register as needed to save and restore secondary state.
-///
-	public private(set) var HL₁: BitSet<UInt16> {
-		get {
-			BitSet((UInt16(H₁) << 8) & UInt16(L₁))
-		}
-		set {
-			H₁ = BitSet(newValue.value & 0xFF)
-			L₁ = BitSet((newValue.value >> 8) & 0xFF)
+			primary.H = BitSet(newValue.value & 0xFF)
+			primary.L = BitSet((newValue.value >> 8) & 0xFF)
 		}
 	}
 
@@ -312,15 +258,14 @@ public struct Registers: Sendable {
 /// high byte of the base address of the interrupt vector table, which is
 /// used in mode 2 interrupts.
 ///
-	public internal(set) var I: BitSet<UInt8>
-	
-/// An alternate 8-bit register used to store a secondary state of the `I`
-/// register.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `I` register as needed to save and restore secondary state.
-///
-	public private(set) var I₁: BitSet<UInt8>
+	public internal(set) var I: BitSet<UInt8> {
+		get {
+			primary.I
+		}
+		set {
+			primary.I = newValue
+		}
+	}
 	
 /// The memory refresh register counts the memory refresh cycles during
 /// instruction execution.
@@ -329,100 +274,24 @@ public struct Registers: Sendable {
 /// every instruction fetch, ensuring that memory is refreshed in the
 /// process of regular execution.
 ///
-	public internal(set) var R: BitSet<UInt8>
-	
-/// An alternate 8-bit register used to store a secondary state of the `R`
-/// register.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `R` register as needed to save and restore secondary state.
-///
-	public private(set) var R₁: BitSet<UInt8>
+	public internal(set) var R: BitSet<UInt8> {
+		get {
+			primary.R
+		}
+		set {
+			primary.R = newValue
+		}
+	}
 	
 /// A 16-bit register formed by `I` and `R`.
 ///
 	public internal(set) var IR: BitSet<UInt16> {
 		get {
-			BitSet((UInt16(I) << 8) & UInt16(R))
+			BitSet((UInt16(primary.I) << 8) & UInt16(primary.R))
 		}
 		set {
-			I = BitSet(newValue.value & 0xFF)
-			R = BitSet((newValue.value >> 8) & 0xFF)
-		}
-	}
-
-/// An alternate 16-bit register formed by `I₁` and `R₁`.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `IR` register as needed to save and restore secondary state.
-///
-	public private(set) var IR₁: BitSet<UInt16> {
-		get {
-			BitSet((UInt16(I₁) << 8) & UInt16(R₁))
-		}
-		set {
-			I₁ = BitSet(newValue.value & 0xFF)
-			R₁ = BitSet((newValue.value >> 8) & 0xFF)
-		}
-	}
-
-/// Temporary storage register used by certain internal operations.
-///
-/// This register is not directly accessible in standard Z80 instruction
-/// set but is used internally for certain instructions.
-///
-	public internal(set) var W: BitSet<UInt8>
-	
-/// An alternate 8-bit register used to store a secondary state of the `W`
-/// register.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `W` register as needed to save and restore secondary state.
-///
-	public private(set) var W₁: BitSet<UInt8>
-
-/// Temporary storage register used by certain internal operations.
-///
-/// This register is not directly accessible in standard Z80 instruction
-/// set but is used internally for certain instructions.
-///
-	public internal(set) var Z: BitSet<UInt8>
-	
-/// An alternate 8-bit register used to store a secondary state of the `Z`
-/// register.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `Z` register as needed to save and restore secondary state.
-///
-	public private(set) var Z₁: BitSet<UInt8>
-	
-/// A 16-bit register formed by `W` and `Z`.
-///
-/// This register is not directly accessible in standard Z80 instruction
-/// set but is used internally for certain instructions.
-///
-	public internal(set) var WZ: BitSet<UInt16> {
-		get {
-			BitSet((UInt16(W) << 8) & UInt16(Z))
-		}
-		set {
-			W = BitSet(newValue.value & 0xFF)
-			Z = BitSet((newValue.value >> 8) & 0xFF)
-		}
-	}
-	
-/// An alternate 16-bit register formed by `W₁` and `Z₁`.
-///
-/// This register cannot be accessed directly, but can be swapped with the
-/// `WZ` register as needed to save and restore secondary state.
-///
-	public private(set) var WZ₁: BitSet<UInt16> {
-		get {
-			BitSet((UInt16(W₁) << 8) & UInt16(Z₁))
-		}
-		set {
-			W₁ = BitSet(newValue.value & 0xFF)
-			Z₁ = BitSet((newValue.value >> 8) & 0xFF)
+			primary.I = BitSet(newValue.value & 0xFF)
+			primary.R = BitSet((newValue.value >> 8) & 0xFF)
 		}
 	}
 	
@@ -435,36 +304,8 @@ public struct Registers: Sendable {
 		self.SP = .zero
 		self.IX = .zero
 		self.IY = .zero
-		
-		self.A = .zero
-		self.A₁ = .zero
-		self.F = .none
-		self.F₁ = .none
-		
-		self.B = .zero
-		self.B₁ = .zero
-		self.C = .zero
-		self.C₁ = .zero
-		
-		self.D = .zero
-		self.D₁ = .zero
-		self.E = .zero
-		self.E₁ = .zero
-		
-		self.H = .zero
-		self.H₁ = .zero
-		self.L = .zero
-		self.L₁ = .zero
-		
-		self.I = .zero
-		self.I₁ = .zero
-		self.R = .zero
-		self.R₁ = .zero
-		
-		self.W = .zero
-		self.W₁ = .zero
-		self.Z = .zero
-		self.Z₁ = .zero
+		self.primary = RegisterSet()
+		self.secondary = RegisterSet()
 	}
 }
 
@@ -479,61 +320,43 @@ extension Registers {
 ///
 	mutating func swap(_ register: Register? = nil) {
 		switch register {
-			case .A, .A₁:
-				Swift.swap(&A, &A₁)
-			case .F, .F₁:
-				Swift.swap(&F, &F₁)
-			case .AF, .AF₁:
-				Swift.swap(&A, &A₁)
-				Swift.swap(&F, &F₁)
-			case .B, .B₁:
-				Swift.swap(&B, &B₁)
-			case .C, .C₁:
-				Swift.swap(&C, &C₁)
-			case .BC, .BC₁:
-				Swift.swap(&B, &B₁)
-				Swift.swap(&C, &C₁)
-			case .D, .D₁:
-				Swift.swap(&D, &D₁)
-			case .E, .E₁:
-				Swift.swap(&E, &E₁)
-			case .DE, .DE₁:
-				Swift.swap(&D, &D₁)
-				Swift.swap(&E, &E₁)
-			case .H, .H₁:
-				Swift.swap(&H, &H₁)
-			case .L, .L₁:
-				Swift.swap(&L, &L₁)
-			case .HL, .HL₁:
-				Swift.swap(&H, &H₁)
-				Swift.swap(&L, &L₁)
-			case .I, .I₁:
-				Swift.swap(&I, &I₁)
-			case .R, .R₁:
-				Swift.swap(&R, &R₁)
-			case .IR, .IR₁:
-				Swift.swap(&I, &I₁)
-				Swift.swap(&R, &R₁)
-			case .W, .W₁:
-				Swift.swap(&W, &W₁)
-			case .Z, .Z₁:
-				Swift.swap(&Z, &Z₁)
-			case .WZ, .WZ₁:
-				Swift.swap(&W, &W₁)
-				Swift.swap(&Z, &Z₁)
+			case .A:
+				Swift.swap(&primary.A, &secondary.A)
+			case .F:
+				Swift.swap(&primary.F, &secondary.F)
+			case .AF:
+				Swift.swap(&primary.A, &secondary.A)
+				Swift.swap(&primary.F, &secondary.F)
+			case .B:
+				Swift.swap(&primary.B, &secondary.B)
+			case .C:
+				Swift.swap(&primary.C, &secondary.C)
+			case .BC:
+				Swift.swap(&primary.B, &secondary.B)
+				Swift.swap(&primary.C, &secondary.C)
+			case .D:
+				Swift.swap(&primary.D, &secondary.D)
+			case .E:
+				Swift.swap(&primary.E, &secondary.E)
+			case .DE:
+				Swift.swap(&primary.D, &secondary.D)
+				Swift.swap(&primary.E, &secondary.E)
+			case .H:
+				Swift.swap(&primary.H, &secondary.H)
+			case .L:
+				Swift.swap(&primary.L, &secondary.L)
+			case .HL:
+				Swift.swap(&primary.H, &secondary.H)
+				Swift.swap(&primary.L, &secondary.L)
+			case .I:
+				Swift.swap(&primary.I, &secondary.I)
+			case .R:
+				Swift.swap(&primary.R, &secondary.R)
+			case .IR:
+				Swift.swap(&primary.I, &secondary.I)
+				Swift.swap(&primary.R, &secondary.R)
 			case nil:
-				Swift.swap(&A, &A₁)
-				Swift.swap(&F, &F₁)
-				Swift.swap(&B, &B₁)
-				Swift.swap(&C, &C₁)
-				Swift.swap(&D, &D₁)
-				Swift.swap(&E, &E₁)
-				Swift.swap(&H, &H₁)
-				Swift.swap(&L, &L₁)
-				Swift.swap(&I, &I₁)
-				Swift.swap(&R, &R₁)
-				Swift.swap(&W, &W₁)
-				Swift.swap(&Z, &Z₁)
+				Swift.swap(&primary, &secondary)
 			default:
 				break
 		}

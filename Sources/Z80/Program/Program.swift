@@ -26,7 +26,7 @@ public struct Program {
 /// Initialize the program reading data from the provided URL.
 ///
 /// - Parameters:
-///   - contentsOf: The URL to read the program from.
+///   - url: The URL to read the program from.
 ///   - options: The reading options for reading the program from the URL.
 ///
 	public init(contentsOf url: URL, options: Data.ReadingOptions = []) throws {
