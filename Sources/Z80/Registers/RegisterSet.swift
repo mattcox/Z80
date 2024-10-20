@@ -120,3 +120,7 @@ struct RegisterSet: Sendable {
 		self.R = .zero
 	}
 }
+
+extension RegisterSet: Equatable {
+
+}

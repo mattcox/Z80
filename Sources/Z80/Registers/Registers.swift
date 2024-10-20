@@ -103,11 +103,13 @@ public struct Registers: Sendable {
 ///
 	public internal(set) var AF: BitSet<UInt16> {
 		get {
-			BitSet((UInt16(primary.A) << 8) & UInt16(primary.F.rawValue))
+			BitSet((UInt16(primary.A) << 8) | UInt16(primary.F.rawValue))
 		}
 		set {
-			primary.A = BitSet(newValue.value & 0xFF)
-			primary.F = Flags(rawValue: UInt8(newValue.rawValue >> 8) & 0xFF)
+			//Flags(rawValue: UInt8((newValue.rawValue >> 8) & 0xFF))
+		
+			primary.A = BitSet((newValue.value >> 8) & 0xFF)
+			primary.F = Flags(rawValue: UInt8(newValue.rawValue & 0xFF))
 		}
 	}
 	
@@ -153,11 +155,11 @@ public struct Registers: Sendable {
 ///
 	public internal(set) var BC: BitSet<UInt16> {
 		get {
-			BitSet((UInt16(primary.B) << 8) & UInt16(primary.C))
+			BitSet((UInt16(primary.B) << 8) | UInt16(primary.C))
 		}
 		set {
-			primary.B = BitSet(newValue.value & 0xFF)
-			primary.C = BitSet((newValue.value >> 8) & 0xFF)
+			primary.B = BitSet((newValue.value >> 8) & 0xFF)
+			primary.C = BitSet(newValue.value & 0xFF)
 		}
 	}
 	
@@ -199,11 +201,11 @@ public struct Registers: Sendable {
 ///
 	public internal(set) var DE: BitSet<UInt16> {
 		get {
-			BitSet((UInt16(primary.D) << 8) & UInt16(primary.E))
+			BitSet((UInt16(primary.D) << 8) | UInt16(primary.E))
 		}
 		set {
-			primary.D = BitSet(newValue.value & 0xFF)
-			primary.E = BitSet((newValue.value >> 8) & 0xFF)
+			primary.D = BitSet((newValue.value >> 8) & 0xFF)
+			primary.E = BitSet(newValue.value & 0xFF)
 		}
 	}
 	
@@ -243,11 +245,11 @@ public struct Registers: Sendable {
 ///
 	public internal(set) var HL: BitSet<UInt16> {
 		get {
-			BitSet((UInt16(primary.H) << 8) & UInt16(primary.L))
+			BitSet((UInt16(primary.H) << 8) | UInt16(primary.L))
 		}
 		set {
-			primary.H = BitSet(newValue.value & 0xFF)
-			primary.L = BitSet((newValue.value >> 8) & 0xFF)
+			primary.H = BitSet((newValue.value >> 8) & 0xFF)
+			primary.L = BitSet(newValue.value & 0xFF)
 		}
 	}
 
@@ -287,11 +289,11 @@ public struct Registers: Sendable {
 ///
 	public internal(set) var IR: BitSet<UInt16> {
 		get {
-			BitSet((UInt16(primary.I) << 8) & UInt16(primary.R))
+			BitSet((UInt16(primary.I) << 8) | UInt16(primary.R))
 		}
 		set {
-			primary.I = BitSet(newValue.value & 0xFF)
-			primary.R = BitSet((newValue.value >> 8) & 0xFF)
+			primary.I = BitSet((newValue.value >> 8) & 0xFF)
+			primary.R = BitSet(newValue.value & 0xFF)
 		}
 	}
 	
@@ -360,6 +362,16 @@ extension Registers {
 			default:
 				break
 		}
+	}
+}
+
+extension Registers: Equatable {
+	public static func == (lhs: Registers, rhs: Registers) -> Bool {
+		lhs.PC == rhs.PC &&
+		lhs.SP == rhs.SP &&
+		lhs.IX == rhs.IX &&
+		lhs.IY == rhs.IY &&
+		lhs.primary == rhs.primary
 	}
 }
 
