@@ -18,11 +18,12 @@ extension Z80CompatibleMemoryBus {
 /// Read a single value of the specified type at the specified address.
 ///
 /// - Parameters:
+///   - valueOfType: The value type to read.
 ///   - address: The address to read.
 ///
 /// - Returns: The value at the specified address.
 ///
-	public func read<T: FixedWidthInteger>(_ address: UInt16, type: T.Type) -> T {
+	public func read<T: FixedWidthInteger>(valueOfType: T.Type, from address: UInt16) -> T {
 		let byteCount = UInt16(MemoryLayout<T>.size)
 		var value = T.zero
 		for i in 0..<byteCount {
@@ -35,10 +36,10 @@ extension Z80CompatibleMemoryBus {
 /// Write a single value to the specified address.
 ///
 /// - Parameters:
-///   - address: The address to write to.
 ///   - value: The value to write at the specified address.
+///   - address: The address to write to.
 ///
-	public mutating func write<T: FixedWidthInteger>(_ address: UInt16, _ value: T) {
+	public mutating func write<T: FixedWidthInteger>(value: T, to address: UInt16) {
 		let byteCount = UInt16(MemoryLayout<T>.size)
 		for i in 0..<byteCount {
 			let byte = UInt8((value >> (i * 8)) & 0xFF)

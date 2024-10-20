@@ -78,7 +78,7 @@ struct Z80CompatibleMemoryBusTests {
 		// in little endian format, essentially reversing the byte order.
 		//
 		var bus = TestingMemoryBus(reserving: 2)
-		bus.write(0, UInt16(0b1111000001010101))
+		bus.write(value: UInt16(0b1111000001010101), to: 0)
 		
 		// Test the first byte.
 		//
@@ -108,7 +108,7 @@ struct Z80CompatibleMemoryBusTests {
 		// be value combining the bits in the two 8-bit values into a single
 		// 16-bit value in little endian format.
 		//
-		let value = bus.read(0, type: UInt16.self)
+		let value = bus.read(valueOfType: UInt16.self, from: 0)
 		#expect(value == 0b1111000001010101)
 	}
 }
