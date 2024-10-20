@@ -42,12 +42,12 @@ let package = Package(
 			from: Version(1, 0, 0)
 		),
 		.package(
-			url: "https://github.com/apple/swift-argument-parser",
-			from: Version(1, 4, 0)
-		),
-		.package(
 			url: "https://github.com/mattcox/StringBuilder",
 			from: Version(0, 0, 2)
+		),
+		.package(
+			url: "https://github.com/apple/swift-argument-parser",
+			from: Version(1, 4, 0)
 		)
 	],
 	targets: [
