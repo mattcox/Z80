@@ -16,9 +16,9 @@ The `IY` register is updated with the result of the addition.
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | As Defined |
-| Half Carry (H) | As Defined |
-| Add/Subtract (N) | As Defined |
-| Parity/Overflow (PV) | Unaffected |
-| Sign (S) | Unaffected |
-| Zero (Z) | Unaffected |
+| Carry (C) | Set if there is a carry of the most significant bit. Unset otherwise. |
+| Half Carry (H) | Set if there is a carry from bit 11 to bit 12 during the increment. Unset otherwise. |
+| Add/Subtract (N) | Unset indicating addition. |
+| Parity/Overflow (PV) | No Change. |
+| Sign (S) | No Change. |
+| Zero (Z) | No Change. |

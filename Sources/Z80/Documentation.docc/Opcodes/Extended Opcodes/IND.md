@@ -16,9 +16,9 @@ Decrements the `HL` and `B` registers.
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | Unaffected |
-| Half Carry (H) | Undefined |
-| Add/Subtract (N) | Set |
-| Parity/Overflow (PV) | Undefined |
-| Sign (S) | Undefined |
-| Zero (Z) | Exceptional |
+| Carry (C) | No Change. |
+| Half Carry (H) | Unset. |
+| Add/Subtract (N) | Set indicating a subtraction. |
+| Parity/Overflow (PV) | Set if the result in register `B` is 0 after decrement. Unset otherwise. |
+| Sign (S) | No Change. |
+| Zero (Z) | No Change. |

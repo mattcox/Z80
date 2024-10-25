@@ -16,9 +16,9 @@ The memory location pointed to by the `HL` register is updated with bit 3 set to
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | Unaffected |
-| Half Carry (H) | Unaffected |
-| Add/Subtract (N) | Unaffected |
-| Parity/Overflow (PV) | Unaffected |
-| Sign (S) | Unaffected |
-| Zero (Z) | Unaffected |
+| Carry (C) | No Change. |
+| Half Carry (H) | No Change. |
+| Add/Subtract (N) | Unset as the operation is not a subtraction. |
+| Parity/Overflow (PV) | No Change. |
+| Sign (S) | Set if the result is negative. Unset otherwise. |
+| Zero (Z) | Set if the result is 0. Unset otherwise. |

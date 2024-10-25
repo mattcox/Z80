@@ -16,9 +16,9 @@ Both the `H` and `L` registers are treated as a single 16-bit value and incremen
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | Unaffected |
-| Half Carry (H) | Unaffected |
-| Add/Subtract (N) | Unaffected |
-| Parity/Overflow (PV) | Unaffected |
-| Sign (S) | Unaffected |
-| Zero (Z) | Unaffected |
+| Carry (C) | No Change. |
+| Half Carry (H) | No Change. |
+| Add/Subtract (N) | Unset as increment is an addition. |
+| Parity/Overflow (PV) | No Change. |
+| Sign (S) | No Change. |
+| Zero (Z) | No Change. |

@@ -16,9 +16,9 @@ The `SP` register is updated with the value from the memory location pointed to 
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | Unaffected |
-| Half Carry (H) | Unaffected |
-| Add/Subtract (N) | Unaffected |
-| Parity/Overflow (PV) | Unaffected |
-| Sign (S) | Unaffected |
-| Zero (Z) | Unaffected |
+| Carry (C) | No Change. |
+| Half Carry (H) | No Change. |
+| Add/Subtract (N) | No Change. |
+| Parity/Overflow (PV) | No Change. |
+| Sign (S) | No Change. |
+| Zero (Z) | No Change. |

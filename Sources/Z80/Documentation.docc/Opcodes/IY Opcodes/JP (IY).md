@@ -16,9 +16,9 @@ The program counter is set to the value of the `IY` register, causing the progra
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | Unaffected |
-| Half Carry (H) | Unaffected |
-| Add/Subtract (N) | Unaffected |
-| Parity/Overflow (PV) | Unaffected |
-| Sign (S) | Unaffected |
-| Zero (Z) | Unaffected |
+| Carry (C) | No Change. |
+| Half Carry (H) | No Change. |
+| Add/Subtract (N) | No Change. |
+| Parity/Overflow (PV) | No Change. |
+| Sign (S) | No Change. |
+| Zero (Z) | No Change. |

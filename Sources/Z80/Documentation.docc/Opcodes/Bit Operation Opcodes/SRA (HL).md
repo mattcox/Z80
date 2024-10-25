@@ -16,9 +16,9 @@ The memory location pointed to by the `HL` register is updated with the result o
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | As Defined |
-| Half Carry (H) | Reset |
-| Add/Subtract (N) | Reset |
-| Parity/Overflow (PV) | Detects Parity |
-| Sign (S) | As Defined |
-| Zero (Z) | As Defined |
+| Carry (C) | Set if the the least signficant bit before the operation is 1. Unset otherwise. |
+| Half Carry (H) | Unset. |
+| Add/Subtract (N) | Unset. |
+| Parity/Overflow (PV) | Set or unset based on the parity (even or odd number of bits set) of the result. |
+| Sign (S) | Set if the result is negative (the most significant bit is 1). Unset otherwise. |
+| Zero (Z) | Set if the result is 0. Unset otherwise. |

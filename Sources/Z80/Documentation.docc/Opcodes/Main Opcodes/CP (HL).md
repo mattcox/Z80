@@ -16,9 +16,8 @@ The comparison is performed by subtracting the value in memory from `A` and sett
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | As Defined |
-| Half Carry (H) | As Defined |
-| Add/Subtract (N) | As Defined |
-| Parity/Overflow (PV) | Detects Overflow |
-| Sign (S) | As Defined |
-| Zero (Z) | As Defined |
+| Half Carry (H) | Set if there is a borrow during the comparsion. Unset otherwise. |
+| Add/Subtract (N) | Set as comparison is a subtraction. |
+| Parity/Overflow (PV) | Set or unset based on the parity (even or odd number of bits set) of the result. |
+| Sign (S) | Set if the result of the comparison is negative (the most significant bit is 1). Unset otherwise. |
+| Zero (Z) | Set if the result of the comparison is 0, meaning the A register is equal to value being compared. |

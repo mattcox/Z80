@@ -16,9 +16,9 @@ Increments the `HL` register and decrements the `BC` register.
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | Unaffected |
-| Half Carry (H) | As Defined |
-| Add/Subtract (N) | Set |
-| Parity/Overflow (PV) | Exceptional |
-| Sign (S) | As Defined |
-| Zero (Z) | As Defined |
+| Carry (C) | No Change. |
+| Half Carry (H) | Set if there is a carry from bit 3 to bit 4 during the operation. Unset otherwise. |
+| Add/Subtract (N) | Set. |
+| Parity/Overflow (PV) | Set if the result is 0. Unset otherwise. |
+| Sign (S) | Set if the result is  negative. Unset otherwise. |
+| Zero (Z) | Set if the result is 0. Unset otherwise. |

@@ -16,9 +16,9 @@ Increments the `HL` and `DE` registers, and decrements the `BC` register. Repeat
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | Unaffected |
-| Half Carry (H) | Reset |
-| Add/Subtract (N) | Reset |
-| Parity/Overflow (PV) | Reset |
-| Sign (S) | Unaffected |
-| Zero (Z) | Unaffected |
+| Carry (C) | No Change. |
+| Half Carry (H) | No Change. |
+| Add/Subtract (N) | No Change. |
+| Parity/Overflow (PV) | Set if the result in register `BC` is 0 after decrement. Unset otherwise. |
+| Sign (S) | No Change. |
+| Zero (Z) | No Change. |

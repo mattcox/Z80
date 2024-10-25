@@ -16,9 +16,9 @@ The `A` register is updated with the value from the memory location pointed to b
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | Unaffected |
-| Half Carry (H) | Unaffected |
-| Add/Subtract (N) | Unaffected |
-| Parity/Overflow (PV) | Unaffected |
-| Sign (S) | Unaffected |
-| Zero (Z) | Unaffected |
+| Carry (C) | No Change. |
+| Half Carry (H) | No Change. |
+| Add/Subtract (N) | No Change. |
+| Parity/Overflow (PV) | Set or unset based on the parity (even or odd number of bits set) of the result. |
+| Sign (S) | Set if the result of the load is negative (the most significant bit is 1). Unset otherwise. |
+| Zero (Z) | Set if the value loaded into the register is 0. Unset otherwise. |

@@ -1,6 +1,6 @@
 # DEC H
 
-Decrement `L` by one.
+Decrement `H` by one.
 
 ## Overview
 
@@ -14,9 +14,9 @@ Decrements the value of register `H` by one.
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | Unaffected |
-| Half Carry (H) | As Defined |
-| Add/Subtract (N) | As Defined |
-| Parity/Overflow (PV) | Detects Overflow |
-| Sign (S) | As Defined |
-| Zero (Z) | As Defined |
+| Carry (C) | No Change. |
+| Half Carry (H) | Set if there is a borrow from bit 4 to bit 3 during the decrement. Unset otherwise. |
+| Add/Subtract (N) | Set as decrement is a subtraction. |
+| Parity/Overflow (PV) | Set if the decrement causes an overflow, Unset otherwise. |
+| Sign (S) | Set if the result of the decrement is negative (the most significant bit is 1). Unset otherwise. |
+| Zero (Z) | Set if the result is 0 after being decremented. Unset otherwise. |

@@ -16,9 +16,9 @@ The port address is determined by the value in register `C`.
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | Unaffected |
-| Half Carry (H) | Reset |
-| Add/Subtract (N) | Reset |
-| Parity/Overflow (PV) | Detects Parity |
-| Sign (S) | As Defined |
-| Zero (Z) | As Defined |
+| Carry (C) | No Change. |
+| Half Carry (H) | No Change. |
+| Add/Subtract (N) | Unset indicating no subtraction. |
+| Parity/Overflow (PV) | Set or unset based on the parity (even or odd number of bits set) of the result. |
+| Sign (S) | Set if the result is negative (the most significant bit is 1). Unset otherwise. |
+| Zero (Z) | Set if the result is 0. Unset otherwise. |

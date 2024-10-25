@@ -16,9 +16,9 @@ Bit 0 of the `A` register is moved to the carry flag and to bit 7 of `A`. The co
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | As Defined |
-| Half Carry (H) | Reset |
-| Add/Subtract (N) | Reset |
-| Parity/Overflow (PV) | Unaffected |
-| Sign (S) | Unaffected |
-| Zero (Z) | Unaffected |
+| Carry (C) | Set if the least signficant bit before the rotation is 1. Unset otherwise. |
+| Half Carry (H) | Unset. |
+| Add/Subtract (N) | Unset. |
+| Parity/Overflow (PV) | No Change. |
+| Sign (S) | No Change. |
+| Zero (Z) | No Change. |

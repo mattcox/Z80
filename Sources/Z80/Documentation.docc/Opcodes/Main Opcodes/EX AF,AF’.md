@@ -16,9 +16,9 @@ The value of register pair `AF` is swapped with the value of the alternate regis
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | Unaffected |
-| Half Carry (H) | Unaffected |
-| Add/Subtract (N) | Unaffected |
-| Parity/Overflow (PV) | Unaffected |
-| Sign (S) | Unaffected |
-| Zero (Z) | Unaffected |
+| Carry (C) | Swapped with alternate. |
+| Half Carry (H) | Swapped with alternate. |
+| Add/Subtract (N) | Swapped with alternate. |
+| Parity/Overflow (PV) | Swapped with alternate. |
+| Sign (S) | Swapped with alternate. |
+| Zero (Z) | Swapped with alternate. |

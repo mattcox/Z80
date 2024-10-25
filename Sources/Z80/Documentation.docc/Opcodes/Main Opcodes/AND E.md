@@ -16,9 +16,9 @@ The `A` register is updated with the result of the bitwise AND operation.
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | Reset |
-| Half Carry (H) | Set |
-| Add/Subtract (N) | Reset |
-| Parity/Overflow (PV) | Detects Parity |
-| Sign (S) | As Defined |
-| Zero (Z) | As Defined |
+| Carry (C) | Unset. |
+| Half Carry (H) | Set. |
+| Add/Subtract (N) | Unset as not a subtraction. |
+| Parity/Overflow (PV) | Set or unset based on the parity (even or odd number of bits set) of the result. |
+| Sign (S) | Set if the result of the decrement is negative (the most significant bit is 1). Unset otherwise. |
+| Zero (Z) | Set if the result of the operation is 0. Unset otherwise. |

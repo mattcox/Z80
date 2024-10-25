@@ -16,9 +16,9 @@ Each bit of the result is set to 1 if the corresponding bits of `A` and `L` are 
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | Reset |
-| Half Carry (H) | Reset |
-| Add/Subtract (N) | Reset |
-| Parity/Overflow (PV) | Detects Parity |
-| Sign (S) | As Defined |
-| Zero (Z) | As Defined |
+| Carry (C) | Unset. |
+| Half Carry (H) | Unset. |
+| Add/Subtract (N) | Unset as not a subtraction. |
+| Parity/Overflow (PV) | Set or unset based on the parity (even or odd number of bits set) of the result. |
+| Sign (S) | Set if the result of the operation is negative (the most significant bit is 1). Unset otherwise. |
+| Zero (Z) | Set if the result of the operation is 0. Unset otherwise. |

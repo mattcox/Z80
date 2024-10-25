@@ -16,9 +16,9 @@ This effectively negates the value in the `A` register.
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | As Defined |
-| Half Carry (H) | As Defined |
-| Add/Subtract (N) | As Defined |
-| Parity/Overflow (PV) | Detects Overflow |
-| Sign (S) | As Defined |
-| Zero (Z) | As Defined |
+| Carry (C) | Set indicating that a carry occurred. |
+| Half Carry (H) | Set indicating that a half-carry occurred. |
+| Add/Subtract (N) | Set indicating this a subtraction operation. |
+| Parity/Overflow (PV) | Set if the result is zero. Unset otherwise. |
+| Sign (S) | Set if the result is negative (the most significant bit is 1). Unset otherwise. |
+| Zero (Z) | Set if the result is 0. Unset otherwise. |

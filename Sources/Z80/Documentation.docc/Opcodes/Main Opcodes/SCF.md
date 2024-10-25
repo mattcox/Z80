@@ -14,9 +14,9 @@ Sets the carry flag.
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | Set |
-| Half Carry (H) | Reset |
-| Add/Subtract (N) | Reset |
-| Parity/Overflow (PV) | Unaffected |
-| Sign (S) | Unaffected |
-| Zero (Z) | Unaffected |
+| Carry (C) | Set. |
+| Half Carry (H) | Unset. |
+| Add/Subtract (N) | Unset. |
+| Parity/Overflow (PV) | No Change. |
+| Sign (S) | No Change. |
+| Zero (Z) | No Change. |

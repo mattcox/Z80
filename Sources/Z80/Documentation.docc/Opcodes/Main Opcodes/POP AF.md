@@ -16,9 +16,9 @@ The low byte is loaded into the `F` register and the high byte into the `A` regi
 
 | Flag | Effect |
 | --- | --- |
-| Carry (C) | Unaffected |
-| Half Carry (H) | Unaffected |
-| Add/Subtract (N) | Unaffected |
-| Parity/Overflow (PV) | Unaffected |
-| Sign (S) | Unaffected |
-| Zero (Z) | Unaffected |
+| Carry (C) | Set or unset based on the Flag value being popped. |
+| Half Carry (H) | Set or unset based on the Flag value being popped. |
+| Add/Subtract (N) | Set or unset based on the Flag value being popped. |
+| Parity/Overflow (PV) | Set or unset based on the Flag value being popped. |
+| Sign (S) | Set or unset based on the Flag value being popped. |
+| Zero (Z) | Set or unset based on the Flag value being popped. |
