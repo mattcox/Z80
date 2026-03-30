@@ -203,7 +203,7 @@
         "flags" : {
           "C" : "No Change.",
           "H" : "No Change.",
-          "N" : "Unset as increment is an addition.",
+          "N" : "No Change.",
           "PV" : "No Change.",
           "S" : "No Change.",
           "Z" : "No Change."
@@ -456,7 +456,7 @@
         "flags" : {
           "C" : "No Change.",
           "H" : "No Change.",
-          "N" : "Set as decrement is a subtraction.",
+          "N" : "No Change.",
           "PV" : "No Change.",
           "S" : "No Change.",
           "Z" : "No Change."
@@ -3978,7 +3978,7 @@
         "flags" : {
           "C" : "No Change.",
           "H" : "No Change.",
-          "N" : "Unset as increment is an addition.",
+          "N" : "No Change.",
           "PV" : "No Change.",
           "S" : "No Change.",
           "Z" : "No Change."
@@ -4231,7 +4231,7 @@
         "flags" : {
           "C" : "No Change.",
           "H" : "No Change.",
-          "N" : "Set as decrement is a subtraction.",
+          "N" : "No Change.",
           "PV" : "No Change.",
           "S" : "No Change.",
           "Z" : "No Change."
@@ -37186,7 +37186,7 @@
         "flags" : {
           "C" : "No Change.",
           "H" : "No Change.",
-          "N" : "Unset as increment is an addition.",
+          "N" : "No Change.",
           "PV" : "No Change.",
           "S" : "No Change.",
           "Z" : "No Change."
@@ -37493,7 +37493,7 @@
         "flags" : {
           "C" : "No Change.",
           "H" : "No Change.",
-          "N" : "Set as decrement is a subtraction.",
+          "N" : "No Change.",
           "PV" : "No Change.",
           "S" : "No Change.",
           "Z" : "No Change."
@@ -37834,7 +37834,7 @@
         "flags" : {
           "C" : "No Change.",
           "H" : "No Change.",
-          "N" : "Unset as increment is an addition.",
+          "N" : "No Change.",
           "PV" : "No Change.",
           "S" : "No Change.",
           "Z" : "No Change."
@@ -38158,7 +38158,7 @@
         "flags" : {
           "C" : "No Change.",
           "H" : "No Change.",
-          "N" : "Set as decrement is a subtraction.",
+          "N" : "No Change.",
           "PV" : "No Change.",
           "S" : "No Change.",
           "Z" : "No Change."
@@ -38520,7 +38520,7 @@
         "flags" : {
           "C" : "No Change.",
           "H" : "No Change.",
-          "N" : "Unset as increment is an addition.",
+          "N" : "No Change.",
           "PV" : "No Change.",
           "S" : "No Change.",
           "Z" : "No Change."
@@ -38861,7 +38861,7 @@
         "flags" : {
           "C" : "No Change.",
           "H" : "No Change.",
-          "N" : "Set as decrement is a subtraction.",
+          "N" : "No Change.",
           "PV" : "No Change.",
           "S" : "No Change.",
           "Z" : "No Change."
@@ -39223,7 +39223,7 @@
         "flags" : {
           "C" : "No Change.",
           "H" : "No Change.",
-          "N" : "Unset as increment is an addition.",
+          "N" : "No Change.",
           "PV" : "No Change.",
           "S" : "No Change.",
           "Z" : "No Change."
@@ -39522,9 +39522,9 @@
           "C" : "No Change.",
           "H" : "No Change.",
           "N" : "No Change.",
-          "PV" : "Set or unset based on the parity (even or odd number of bits set) of the result.",
-          "S" : "Set if the result of the load is negative (the most significant bit is 1). Unset otherwise.",
-          "Z" : "Set if the value loaded into the register is 0. Unset otherwise."
+          "PV" : "No Change.",
+          "S" : "No Change.",
+          "Z" : "No Change."
         },
         "help" : {
           "discussion" : "The `A` register is updated with the value from the memory location pointed to by the provided 16-bit address.",
@@ -39562,7 +39562,7 @@
         "flags" : {
           "C" : "No Change.",
           "H" : "No Change.",
-          "N" : "Set as decrement is a subtraction.",
+          "N" : "No Change.",
           "PV" : "No Change.",
           "S" : "No Change.",
           "Z" : "No Change."
@@ -39723,8 +39723,8 @@
         "cycles" : "4",
         "flags" : {
           "C" : "Inverted, so if it is set it will be unset, and if unset it will be set.",
-          "H" : "No Change.",
-          "N" : "No Change.",
+          "H" : "Inverted, so if it is set it will be unset, and if unset it will be set.",
+          "N" : "Unset.",
           "PV" : "No Change.",
           "S" : "No Change.",
           "Z" : "No Change."

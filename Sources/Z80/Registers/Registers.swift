@@ -16,7 +16,7 @@ import EmulatorKit
 ///
 /// The registers can only be mutated using processor instructions.
 ///
-public struct Registers: Sendable {
+public struct Registers {
 /// Program counter that point to the next instruction to be executed in
 /// memory.
 ///
@@ -312,6 +312,19 @@ public struct Registers: Sendable {
 }
 
 extension Registers {
+/// Swaps all of the specified registers.
+///
+/// This will switch the registers to their alternate versions.
+///
+/// - Parameters:
+///   - registers: The registers to swap.
+///
+	mutating func swap(_ registers: Set<Register>) {
+		for register in Register.allCases {
+			self.swap(register)
+		}
+	}
+
 /// Swaps all or the specified register values.
 ///
 /// This will switch the registers to their alternate versions.
@@ -379,4 +392,8 @@ extension Registers: Resettable {
 	public mutating func reset() {
 		self = Registers()
 	}
+}
+
+extension Registers: Sendable {
+	
 }

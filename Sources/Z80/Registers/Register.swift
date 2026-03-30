@@ -11,7 +11,7 @@ import Foundation
 /// An identifier for a specific register that hold the runtime state of the
 /// CPU.
 ///
-public enum Register: Sendable {
+public enum Register {
 /// Program counter that point to the next instruction to be executed in
 /// memory.
 ///
@@ -92,6 +92,14 @@ public enum Register: Sendable {
 	case IR
 }
 
+extension Register: CaseIterable {
+	
+}
+
 extension Register: Equatable {
 
+}
+
+extension Register: Sendable {
+	
 }

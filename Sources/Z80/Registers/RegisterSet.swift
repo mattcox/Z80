@@ -13,7 +13,7 @@ import EmulatorKit
 /// These are not accessed directly, and are instead used as an implementation
 /// of primary and secondary registers.
 ///
-struct RegisterSet: Sendable {
+struct RegisterSet {
 /// The primary 8-bit register for arithmetic and logic operations.
 ///
 /// This is the most frequently used register in the Z80 and is involved in
@@ -123,4 +123,8 @@ struct RegisterSet: Sendable {
 
 extension RegisterSet: Equatable {
 
+}
+
+extension RegisterSet: Sendable {
+	
 }
