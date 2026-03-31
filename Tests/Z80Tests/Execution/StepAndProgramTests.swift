@@ -542,6 +542,49 @@ struct StepAndProgramTests {
 		}
 	}
 
+	@Test("RLCA/RRCA/RLA/RRA preserve SZPV, reset HN, and source undocumented bits from A")
+	func accumulatorRotateInstructionsUpdateFlagsLikeHardware() throws {
+		struct Vector {
+			let opcode: UInt8
+			let initialA: UInt8
+			let initialF: UInt8
+			let expectedA: UInt8
+			let expectedCarry: Bool
+		}
+
+		let vectors: [Vector] = [
+			.init(opcode: 0x07, initialA: 0x88, initialF: 0xD6, expectedA: 0x11, expectedCarry: true), // RLCA
+			.init(opcode: 0x0F, initialA: 0x11, initialF: 0xD6, expectedA: 0x88, expectedCarry: true), // RRCA
+			.init(opcode: 0x17, initialA: 0x90, initialF: 0xD7, expectedA: 0x21, expectedCarry: true), // RLA (carry-in set)
+			.init(opcode: 0x1F, initialA: 0x01, initialF: 0xD7, expectedA: 0x80, expectedCarry: true)  // RRA (carry-in set)
+		]
+
+		for (index, vector) in vectors.enumerated() {
+			let vm = TestVirtualMachine(program: [vector.opcode])
+			vm.processor.registers.A.value = vector.initialA
+			vm.processor.registers.F = Flags(rawValue: vector.initialF)
+
+			let cycles = try vm.processor.step(using: vm)
+
+			#expect(cycles == 4, "vector \(index) cycles mismatch")
+			#expect(vm.processor.registers.A.value == vector.expectedA, "vector \(index) A mismatch")
+			#expect(vm.processor.registers.F[.carry] == vector.expectedCarry, "vector \(index) carry mismatch")
+			#expect(!vm.processor.registers.F[.halfCarry], "vector \(index) H should reset")
+			#expect(!vm.processor.registers.F[.addSubtract], "vector \(index) N should reset")
+
+			// S, Z, and P/V are preserved for these accumulator rotate instructions.
+			#expect(vm.processor.registers.F[.sign] == Flags(rawValue: vector.initialF)[.sign], "vector \(index) S mismatch")
+			#expect(vm.processor.registers.F[.zero] == Flags(rawValue: vector.initialF)[.zero], "vector \(index) Z mismatch")
+			#expect(
+				vm.processor.registers.F[.parityOverflow] == Flags(rawValue: vector.initialF)[.parityOverflow],
+				"vector \(index) P/V mismatch"
+			)
+
+			#expect(vm.processor.registers.F[.bit5] == ((vector.expectedA & 0x20) != 0), "vector \(index) F5 mismatch")
+			#expect(vm.processor.registers.F[.bit3] == ((vector.expectedA & 0x08) != 0), "vector \(index) F3 mismatch")
+		}
+	}
+
 	@Test("SCF sets carry and sources undocumented bits from accumulator")
 	func scfSetsCarryAndAccumulatorBits() throws {
 		let vm = TestVirtualMachine(program: [0x00])
@@ -1816,6 +1859,63 @@ struct StepAndProgramTests {
 		#expect(vm.processor.registers.F[.parityOverflow])
 	}
 
+	@Test("CPU state snapshot round-trips primary and alternate register state")
+	func cpuStateSnapshotRoundTripsPrimaryAndAlternateRegisters() throws {
+		let vm = TestVirtualMachine(program: [0x00])
+		vm.processor.registers.PC.value = 0x2222
+		vm.processor.registers.SP.value = 0x3333
+		vm.processor.registers.IX.value = 0x4444
+		vm.processor.registers.IY.value = 0x5555
+		vm.processor.registers.AF.value = 0x1234
+		vm.processor.registers.BC.value = 0x5678
+		vm.processor.registers.DE.value = 0x9ABC
+		vm.processor.registers.HL.value = 0xDEF0
+		vm.processor.registers.I.value = 0x11
+		vm.processor.registers.R.value = 0x22
+		vm.processor.interruptMode = .mode2
+		vm.processor.maskableInterruptsEnabled = true
+		vm.processor.maskableInterruptsShadowEnabled = false
+		vm.processor.deferredInterruptEnableSteps = 3
+		vm.processor.isHalted = true
+		vm.processor.pendingMaskableInterrupt = true
+		vm.processor.flagsModifiedByPreviousInstruction = true
+
+		vm.processor.registers.swap(.AF)
+		vm.processor.registers.AF.value = 0xAAAA
+		vm.processor.registers.swap(.AF)
+
+		let snapshot = vm.processor.makeState()
+
+		vm.processor.reset()
+		vm.processor.registers.swap(.AF)
+		vm.processor.registers.AF.value = 0x0000
+		vm.processor.registers.swap(.AF)
+
+		vm.processor.restore(state: snapshot)
+
+		#expect(vm.processor.registers.PC.value == 0x2222)
+		#expect(vm.processor.registers.SP.value == 0x3333)
+		#expect(vm.processor.registers.IX.value == 0x4444)
+		#expect(vm.processor.registers.IY.value == 0x5555)
+		#expect(vm.processor.registers.AF.value == 0x1234)
+		#expect(vm.processor.registers.BC.value == 0x5678)
+		#expect(vm.processor.registers.DE.value == 0x9ABC)
+		#expect(vm.processor.registers.HL.value == 0xDEF0)
+		#expect(vm.processor.registers.I.value == 0x11)
+		#expect(vm.processor.registers.R.value == 0x22)
+		#expect(vm.processor.interruptMode == .mode2)
+		#expect(vm.processor.maskableInterruptsEnabled)
+		#expect(!vm.processor.maskableInterruptsShadowEnabled)
+		#expect(vm.processor.deferredInterruptEnableSteps == 3)
+		#expect(vm.processor.isHalted)
+		#expect(vm.processor.pendingMaskableInterrupt)
+		#expect(vm.processor.flagsModifiedByPreviousInstruction)
+
+		vm.processor.registers.swap(.AF)
+		#expect(vm.processor.registers.AF.value == 0xAAAA)
+		vm.processor.registers.swap(.AF)
+	}
+
 	@Test("Maskable interrupt request is serviced between instructions")
 	func maskableInterruptRequestIsServicedBetweenInstructions() throws {
 		let vm = TestVirtualMachine(program: [
@@ -1859,6 +1959,54 @@ struct StepAndProgramTests {
 		#expect(returnAddress == 0x0000)
 		#expect(!vm.processor.maskableInterruptsEnabled)
 		#expect(!vm.processor.maskableInterruptsShadowEnabled)
+	}
+
+	@Test("DI cancels EI deferred-enable window and prevents servicing pending interrupts")
+	func diCancelsDeferredEnableAndBlocksPendingInterruptService() throws {
+		let vm = TestVirtualMachine(program: [
+			0xFB, // EI
+			0xF3, // DI
+			0x00  // NOP
+		])
+		vm.processor.registers.SP.value = 0xFFFE
+
+		_ = try vm.processor.step(using: vm) // EI
+		vm.processor.requestMaskableInterrupt()
+
+		let diCycles = try vm.processor.step(using: vm)  // DI
+		let nopCycles = try vm.processor.step(using: vm) // NOP (must not be interrupted)
+
+		#expect(diCycles == 4)
+		#expect(nopCycles == 4)
+		#expect(vm.processor.registers.PC.value == 0x0003)
+		#expect(vm.processor.registers.SP.value == 0xFFFE)
+		#expect(!vm.processor.maskableInterruptsEnabled)
+		#expect(!vm.processor.maskableInterruptsShadowEnabled)
+		#expect(vm.processor.deferredInterruptEnableSteps == 0)
+		#expect(vm.processor.pendingMaskableInterrupt)
+	}
+
+	@Test("Maskable interrupt service exits HALT and pushes HALT+1 return address")
+	func maskableInterruptServiceExitsHaltState() throws {
+		let vm = TestVirtualMachine(program: [
+			0x76, // HALT
+			0x00  // NOP (address that should be pushed on interrupt)
+		])
+		vm.processor.registers.SP.value = 0xFFFE
+		vm.processor.maskableInterruptsEnabled = true
+		vm.processor.maskableInterruptsShadowEnabled = true
+
+		let haltCycles = try vm.processor.step(using: vm)
+		vm.processor.requestMaskableInterrupt()
+		let interruptCycles = try vm.processor.step(using: vm)
+
+		#expect(haltCycles == 4)
+		#expect(interruptCycles == 13)
+		#expect(vm.processor.registers.PC.value == 0x0038)
+		#expect(vm.processor.registers.SP.value == 0xFFFC)
+		#expect(!vm.processor.isHalted)
+		let returnAddress: UInt16 = vm.memory.read(valueOfType: UInt16.self, from: 0xFFFC)
+		#expect(returnAddress == 0x0001)
 	}
 
 	@Test("RETN restores IFF1 from IFF2 and pops return address")
@@ -1957,6 +2105,84 @@ struct StepAndProgramTests {
 		#expect(cycles == 15)
 		#expect(vm.memory.read(0x2000) == 0x01)
 		#expect(vm.processor.registers.PC.value == 0x0002)
+	}
+
+	@Test("CB opcode semantics match rotate/bit/set/reset specification matrix")
+	func cbOpcodeSemanticsMatchSpecificationMatrix() throws {
+		let address: UInt16 = 0x5234
+
+		for byte in UInt8.min...UInt8.max {
+			let group = byte >> 6
+			let y = (byte >> 3) & 0x07
+			let z = byte & 0x07
+			let initialFlags: UInt8 = 0xA5
+			let source = byte &* 0x2B &+ 0x41
+			let vm = TestVirtualMachine(program: [0xCB, byte])
+			vm.processor.registers.B.value = 0x10
+			vm.processor.registers.C.value = 0x20
+			vm.processor.registers.D.value = 0x30
+			vm.processor.registers.E.value = 0x40
+			vm.processor.registers.A.value = 0x70
+			vm.processor.registers.HL.value = address
+			vm.processor.registers.F = Flags(rawValue: initialFlags)
+
+			if z == 0x06 {
+				vm.memory.write(address, source)
+			}
+			else {
+				setPrimaryRegister(code: z, value: source, in: vm)
+			}
+
+			let beforeRegisters = snapshotPrimaryRegisters(in: vm)
+			let beforeMemory = vm.memory.read(address)
+			let carryIn = (initialFlags & Flags.carry.rawValue) != 0
+			let expected = expectedIndexedBitResult(opcodeByte: byte, source: source, carryIn: carryIn, initialFlags: initialFlags)
+			let expectedCycles = expectedCyclesForCBOpcode(group: group, z: z)
+
+			let cycles = try vm.processor.step(using: vm)
+
+			let context = "CB opcode 0x\(String(format: "%02X", byte))"
+			#expect(cycles == expectedCycles, "\(context) cycles mismatch")
+			#expect(vm.processor.registers.PC.value == 0x0002, "\(context) PC mismatch")
+
+			switch group {
+				case 0x00, 0x02, 0x03:
+					if z == 0x06 {
+						#expect(vm.memory.read(address) == expected.result, "\(context) memory target mismatch")
+					}
+					else {
+						#expect(primaryRegister(code: z, in: vm) == expected.result, "\(context) register target mismatch")
+						#expect(vm.memory.read(address) == beforeMemory, "\(context) memory should not change")
+					}
+				case 0x01:
+					#expect(vm.memory.read(address) == beforeMemory, "\(context) memory should not change for BIT")
+					for code in [UInt8(0x00), 0x01, 0x02, 0x03, 0x04, 0x05, 0x07] {
+						#expect(primaryRegister(code: code, in: vm) == beforeRegisters[Int(code)], "\(context) register 0x\(String(format: "%02X", code)) unexpectedly changed")
+					}
+				default:
+					Issue.record("\(context) hit invalid group")
+			}
+
+			if group == 0x01 {
+				let undocumentedSource: UInt8 = (z == 0x06) ? UInt8(truncatingIfNeeded: address >> 8) : source
+				let expectedFlags = expectedBitFlags(
+					bit: y,
+					source: source,
+					undocumentedSource: undocumentedSource,
+					initialFlags: initialFlags
+				)
+				#expect(vm.processor.registers.F.rawValue == expectedFlags, "\(context) BIT flags mismatch")
+			}
+			else {
+				#expect(vm.processor.registers.F.rawValue == expected.flags, "\(context) flags mismatch")
+			}
+
+			if z != 0x06 && group != 0x01 {
+				for code in [UInt8(0x00), 0x01, 0x02, 0x03, 0x04, 0x05, 0x07] where code != z {
+					#expect(primaryRegister(code: code, in: vm) == beforeRegisters[Int(code)], "\(context) register 0x\(String(format: "%02X", code)) unexpectedly changed")
+				}
+			}
+		}
 	}
 
 	@Test("INC B sets overflow flag only on 7F->80 transition")
@@ -2318,6 +2544,122 @@ struct StepAndProgramTests {
 		}
 	}
 
+	@Test("DDCB/FDCB non-BIT indexed opcodes mirror memory result into destination register")
+	func ddcbFdcbNonBitOpcodesUpdateMemoryAndRegisterDestination() throws {
+		struct PrefixVector {
+			let prefix: UInt8
+			let name: String
+			let setIndexRegister: (TestVirtualMachine, UInt16) -> Void
+		}
+
+		let prefixes: [PrefixVector] = [
+			.init(prefix: 0xDD, name: "DDCB", setIndexRegister: { vm, value in vm.processor.registers.IX.value = value }),
+			.init(prefix: 0xFD, name: "FDCB", setIndexRegister: { vm, value in vm.processor.registers.IY.value = value })
+		]
+
+		let displacement: UInt8 = 0xF7
+		let baseAddress: UInt16 = 0x4A20
+		let address = baseAddress &+ UInt16(bitPattern: Int16(Int8(bitPattern: displacement)))
+
+		for prefix in prefixes {
+			for byte in UInt8.min...UInt8.max {
+				let group = byte >> 6
+				let z = byte & 0x07
+				guard group != 0x01, z != 0x06 else {
+					continue
+				}
+
+				let source = byte &* 0x3D &+ 0x27
+				let initialFlags: UInt8 = 0xA5
+				let vm = TestVirtualMachine(program: [prefix.prefix, 0xCB, displacement, byte])
+				prefix.setIndexRegister(vm, baseAddress)
+				vm.processor.registers.B.value = 0x11
+				vm.processor.registers.C.value = 0x22
+				vm.processor.registers.D.value = 0x33
+				vm.processor.registers.E.value = 0x44
+				vm.processor.registers.H.value = 0x55
+				vm.processor.registers.L.value = 0x66
+				vm.processor.registers.A.value = 0x77
+				vm.processor.registers.F = Flags(rawValue: initialFlags)
+				vm.memory.write(address, source)
+
+				let beforeRegisters = snapshotPrimaryRegisters(in: vm)
+				let carryIn = (initialFlags & Flags.carry.rawValue) != 0
+				let expected = expectedIndexedBitResult(opcodeByte: byte, source: source, carryIn: carryIn, initialFlags: initialFlags)
+
+				let cycles = try vm.processor.step(using: vm)
+
+				let context = "\(prefix.name) opcode 0x\(String(format: "%02X", byte))"
+				#expect(cycles == 23, "\(context) cycles mismatch")
+				#expect(vm.processor.registers.PC.value == 0x0004, "\(context) PC mismatch")
+				#expect(vm.memory.read(address) == expected.result, "\(context) memory mismatch")
+				#expect(primaryRegister(code: z, in: vm) == expected.result, "\(context) destination register mismatch")
+				#expect(vm.processor.registers.F.rawValue == expected.flags, "\(context) flags mismatch")
+
+				for code in [UInt8(0x00), 0x01, 0x02, 0x03, 0x04, 0x05, 0x07] where code != z {
+					#expect(primaryRegister(code: code, in: vm) == beforeRegisters[Int(code)], "\(context) register 0x\(String(format: "%02X", code)) unexpectedly changed")
+				}
+			}
+		}
+	}
+
+	@Test("DDCB/FDCB BIT opcodes affect only flags using indexed address bits")
+	func ddcbFdcbBitOpcodesOnlyAffectFlags() throws {
+		struct PrefixVector {
+			let prefix: UInt8
+			let name: String
+			let setIndexRegister: (TestVirtualMachine, UInt16) -> Void
+		}
+
+		let prefixes: [PrefixVector] = [
+			.init(prefix: 0xDD, name: "DDCB", setIndexRegister: { vm, value in vm.processor.registers.IX.value = value }),
+			.init(prefix: 0xFD, name: "FDCB", setIndexRegister: { vm, value in vm.processor.registers.IY.value = value })
+		]
+
+		let displacement: UInt8 = 0x92
+		let baseAddress: UInt16 = 0x6D40
+		let address = baseAddress &+ UInt16(bitPattern: Int16(Int8(bitPattern: displacement)))
+
+		for prefix in prefixes {
+			for byte in UInt8(0x40)...UInt8(0x7F) {
+				let bit = (byte >> 3) & 0x07
+				let source = byte &* 0x57 &+ 0x3A
+				let initialFlags: UInt8 = 0xA5
+				let vm = TestVirtualMachine(program: [prefix.prefix, 0xCB, displacement, byte])
+				prefix.setIndexRegister(vm, baseAddress)
+				vm.processor.registers.B.value = 0x10
+				vm.processor.registers.C.value = 0x20
+				vm.processor.registers.D.value = 0x30
+				vm.processor.registers.E.value = 0x40
+				vm.processor.registers.H.value = 0x50
+				vm.processor.registers.L.value = 0x60
+				vm.processor.registers.A.value = 0x70
+				vm.processor.registers.F = Flags(rawValue: initialFlags)
+				vm.memory.write(address, source)
+
+				let beforeRegisters = snapshotPrimaryRegisters(in: vm)
+				let expectedFlags = expectedBitFlags(
+					bit: bit,
+					source: source,
+					undocumentedSource: UInt8(truncatingIfNeeded: address >> 8),
+					initialFlags: initialFlags
+				)
+
+				let cycles = try vm.processor.step(using: vm)
+
+				let context = "\(prefix.name) BIT opcode 0x\(String(format: "%02X", byte))"
+				#expect(cycles == 20, "\(context) cycles mismatch")
+				#expect(vm.processor.registers.PC.value == 0x0004, "\(context) PC mismatch")
+				#expect(vm.memory.read(address) == source, "\(context) memory should not change")
+				#expect(vm.processor.registers.F.rawValue == expectedFlags, "\(context) flags mismatch")
+
+				for code in [UInt8(0x00), 0x01, 0x02, 0x03, 0x04, 0x05, 0x07] {
+					#expect(primaryRegister(code: code, in: vm) == beforeRegisters[Int(code)], "\(context) register 0x\(String(format: "%02X", code)) unexpectedly changed")
+				}
+			}
+		}
+	}
+
 	@Test("DD prefix falls back to base opcode for non-IX instruction")
 	func ddPrefixFallsBackToBaseOpcode() throws {
 		let vm = TestVirtualMachine(program: [0xDD, 0x3E, 0x42]) // DD + LD A,42h
@@ -2329,6 +2671,59 @@ struct StepAndProgramTests {
 		#expect(vm.processor.registers.PC.value == 0x0003)
 	}
 
+	@Test("DD indexed register and addressing instructions update state correctly")
+	func ddIndexedRegisterAndAddressingInstructionsBehaveCorrectly() throws {
+		let vm = TestVirtualMachine(program: [
+			0xDD, 0x21, 0x34, 0x12, // LD IX,1234h
+			0xDD, 0x24,             // INC IXH
+			0xDD, 0x2D,             // DEC IXL
+			0xDD, 0x74, 0x02,       // LD (IX+2),H
+			0xDD, 0x46, 0xFE,       // LD B,(IX-2)
+			0xDD, 0xE3,             // EX (SP),IX
+			0xDD, 0xE9              // JP (IX)
+		])
+		vm.processor.registers.F[.carry] = true
+		vm.processor.registers.H.value = 0xAA
+		vm.processor.registers.SP.value = 0x9000
+		vm.memory.write(value: UInt16(0xBEEF), to: 0x9000)
+
+		let ldIxCycles = try vm.processor.step(using: vm)
+		#expect(ldIxCycles == 14)
+		#expect(vm.processor.registers.IX.value == 0x1234)
+
+		let incIxhCycles = try vm.processor.step(using: vm)
+		#expect(incIxhCycles == 8)
+		#expect(vm.processor.registers.IX.value == 0x1334)
+		#expect(vm.processor.registers.F[.carry]) // preserved by INC
+		#expect(!vm.processor.registers.F[.addSubtract])
+
+		let decIxlCycles = try vm.processor.step(using: vm)
+		#expect(decIxlCycles == 8)
+		#expect(vm.processor.registers.IX.value == 0x1333)
+		#expect(vm.processor.registers.F[.carry]) // preserved by DEC
+		#expect(vm.processor.registers.F[.addSubtract])
+
+		vm.memory.write(0x1331, 0x77)
+
+		let ldIndexedFromHCycles = try vm.processor.step(using: vm)
+		#expect(ldIndexedFromHCycles == 19)
+		#expect(vm.memory.read(0x1335) == 0xAA)
+
+		let ldBIndexedCycles = try vm.processor.step(using: vm)
+		#expect(ldBIndexedCycles == 19)
+		#expect(vm.processor.registers.B.value == 0x77)
+
+		let exSpIxCycles = try vm.processor.step(using: vm)
+		#expect(exSpIxCycles == 23)
+		#expect(vm.processor.registers.IX.value == 0xBEEF)
+		let newStackValue: UInt16 = vm.memory.read(valueOfType: UInt16.self, from: 0x9000)
+		#expect(newStackValue == 0x1333)
+
+		let jpIxCycles = try vm.processor.step(using: vm)
+		#expect(jpIxCycles == 8)
+		#expect(vm.processor.registers.PC.value == 0xBEEF)
+	}
+
 	@Test("FD prefix falls back to base opcode for non-IY instruction")
 	func fdPrefixFallsBackToBaseOpcode() throws {
 		let vm = TestVirtualMachine(program: [0xFD, 0x06, 0x99]) // FD + LD B,99h
@@ -2338,6 +2733,242 @@ struct StepAndProgramTests {
 		#expect(cycles == 11)
 		#expect(vm.processor.registers.B.value == 0x99)
 		#expect(vm.processor.registers.PC.value == 0x0003)
+	}
+
+	@Test("FD indexed register and addressing instructions update state correctly")
+	func fdIndexedRegisterAndAddressingInstructionsBehaveCorrectly() throws {
+		let vm = TestVirtualMachine(program: [
+			0xFD, 0x21, 0x78, 0x56, // LD IY,5678h
+			0xFD, 0x24,             // INC IYH
+			0xFD, 0x2D,             // DEC IYL
+			0xFD, 0x75, 0x01,       // LD (IY+1),L
+			0xFD, 0x4E, 0xFF,       // LD C,(IY-1)
+			0xFD, 0xE3,             // EX (SP),IY
+			0xFD, 0xE9              // JP (IY)
+		])
+		vm.processor.registers.F[.carry] = true
+		vm.processor.registers.L.value = 0x5A
+		vm.processor.registers.SP.value = 0x9100
+		vm.memory.write(value: UInt16(0xCAFE), to: 0x9100)
+
+		let ldIyCycles = try vm.processor.step(using: vm)
+		#expect(ldIyCycles == 14)
+		#expect(vm.processor.registers.IY.value == 0x5678)
+
+		let incIyhCycles = try vm.processor.step(using: vm)
+		#expect(incIyhCycles == 8)
+		#expect(vm.processor.registers.IY.value == 0x5778)
+		#expect(vm.processor.registers.F[.carry]) // preserved by INC
+
+		let decIylCycles = try vm.processor.step(using: vm)
+		#expect(decIylCycles == 8)
+		#expect(vm.processor.registers.IY.value == 0x5777)
+		#expect(vm.processor.registers.F[.carry]) // preserved by DEC
+
+		vm.memory.write(0x5776, 0x91)
+
+		let ldIndexedFromLCycles = try vm.processor.step(using: vm)
+		#expect(ldIndexedFromLCycles == 19)
+		#expect(vm.memory.read(0x5778) == 0x5A)
+
+		let ldCIndexedCycles = try vm.processor.step(using: vm)
+		#expect(ldCIndexedCycles == 19)
+		#expect(vm.processor.registers.C.value == 0x91)
+
+		let exSpIyCycles = try vm.processor.step(using: vm)
+		#expect(exSpIyCycles == 23)
+		#expect(vm.processor.registers.IY.value == 0xCAFE)
+		let newStackValue: UInt16 = vm.memory.read(valueOfType: UInt16.self, from: 0x9100)
+		#expect(newStackValue == 0x5777)
+
+		let jpIyCycles = try vm.processor.step(using: vm)
+		#expect(jpIyCycles == 8)
+		#expect(vm.processor.registers.PC.value == 0xCAFE)
+	}
+
+	@Test("DD/FD ignored-prefix chains preserve target opcode behavior and account for prefix cycles")
+	func ignoredPrefixChainsBehaveLikeHardware() throws {
+		struct Vector {
+			let program: [UInt8]
+			let expectedCycles: Int
+			let expectedPC: UInt16
+			let expectedIX: UInt16
+			let expectedIY: UInt16
+			let halted: Bool
+		}
+
+		let vectors: [Vector] = [
+			.init(
+				program: [0xDD, 0xDD, 0x21, 0x34, 0x12], // DD (ignored), DD LD IX,nn
+				expectedCycles: 18,
+				expectedPC: 0x0005,
+				expectedIX: 0x1234,
+				expectedIY: 0x0000,
+				halted: false
+			),
+			.init(
+				program: [0xDD, 0xFD, 0x21, 0x78, 0x56], // DD (ignored), FD LD IY,nn
+				expectedCycles: 18,
+				expectedPC: 0x0005,
+				expectedIX: 0x0000,
+				expectedIY: 0x5678,
+				halted: false
+			),
+			.init(
+				program: [0xDD, 0xED, 0x44], // DD (ignored), ED 44 (NEG)
+				expectedCycles: 12,
+				expectedPC: 0x0003,
+				expectedIX: 0x0000,
+				expectedIY: 0x0000,
+				halted: false
+			),
+			.init(
+				program: [0xFD, 0xDD, 0x21, 0xAB, 0x89], // FD (ignored), DD LD IX,nn
+				expectedCycles: 18,
+				expectedPC: 0x0005,
+				expectedIX: 0x89AB,
+				expectedIY: 0x0000,
+				halted: false
+			),
+			.init(
+				program: [0xDD, 0x76], // DD HALT
+				expectedCycles: 8,
+				expectedPC: 0x0002,
+				expectedIX: 0x0000,
+				expectedIY: 0x0000,
+				halted: true
+			),
+			.init(
+				program: [0xFD, 0x76], // FD HALT
+				expectedCycles: 8,
+				expectedPC: 0x0002,
+				expectedIX: 0x0000,
+				expectedIY: 0x0000,
+				halted: true
+			)
+		]
+
+		for (index, vector) in vectors.enumerated() {
+			let vm = TestVirtualMachine(program: vector.program)
+			vm.processor.registers.A.value = 0x22
+
+			let cycles = try vm.processor.step(using: vm)
+
+			#expect(cycles == vector.expectedCycles, "vector \(index) cycles mismatch")
+			#expect(vm.processor.registers.PC.value == vector.expectedPC, "vector \(index) PC mismatch")
+			#expect(vm.processor.registers.IX.value == vector.expectedIX, "vector \(index) IX mismatch")
+			#expect(vm.processor.registers.IY.value == vector.expectedIY, "vector \(index) IY mismatch")
+			#expect(vm.processor.isHalted == vector.halted, "vector \(index) HALT mismatch")
+		}
+	}
+
+	@Test("DD/FD indexed ALU and compare instructions set flags correctly")
+	func indexedALUAndCompareInstructionsSetFlagsCorrectly() throws {
+		struct Vector {
+			let program: [UInt8]
+			let expectedCycles: Int
+			let expectedPC: UInt16
+			let expectedA: UInt8
+			let expectedFlags: UInt8
+			let expectedIX: UInt16
+			let expectedIY: UInt16
+			let configure: (TestVirtualMachine) -> Void
+		}
+
+		let vectors: [Vector] = [
+			.init(
+				program: [0xDD, 0x84], // ADD A,IXH
+				expectedCycles: 8,
+				expectedPC: 0x0002,
+				expectedA: 0x80,
+				expectedFlags: 0x94,
+				expectedIX: 0x0100,
+				expectedIY: 0x0000,
+				configure: { vm in
+					vm.processor.registers.A.value = 0x7F
+					vm.processor.registers.IX.value = 0x0100
+					vm.processor.registers.IY.value = 0x0000
+					vm.processor.registers.F = Flags(rawValue: 0x00)
+				}
+			),
+			.init(
+				program: [0xDD, 0x8E, 0xFE], // ADC A,(IX-2)
+				expectedCycles: 19,
+				expectedPC: 0x0003,
+				expectedA: 0x00,
+				expectedFlags: 0x51,
+				expectedIX: 0x2202,
+				expectedIY: 0x0000,
+				configure: { vm in
+					vm.processor.registers.A.value = 0xFF
+					vm.processor.registers.IX.value = 0x2202
+					vm.processor.registers.IY.value = 0x0000
+					vm.processor.registers.F = Flags(rawValue: 0x01) // carry set
+					vm.memory.write(0x2200, 0x00)
+				}
+			),
+			.init(
+				program: [0xDD, 0xBE, 0x01], // CP (IX+1)
+				expectedCycles: 19,
+				expectedPC: 0x0003,
+				expectedA: 0x10,
+				expectedFlags: 0xBB,
+				expectedIX: 0x3000,
+				expectedIY: 0x0000,
+				configure: { vm in
+					vm.processor.registers.A.value = 0x10
+					vm.processor.registers.IX.value = 0x3000
+					vm.processor.registers.IY.value = 0x0000
+					vm.processor.registers.F = Flags(rawValue: 0x00)
+					vm.memory.write(0x3001, 0x28)
+				}
+			),
+			.init(
+				program: [0xFD, 0x9D], // SBC A,IYL
+				expectedCycles: 8,
+				expectedPC: 0x0002,
+				expectedA: 0xFE,
+				expectedFlags: 0xBB,
+				expectedIX: 0x0000,
+				expectedIY: 0x4401,
+				configure: { vm in
+					vm.processor.registers.A.value = 0x00
+					vm.processor.registers.IX.value = 0x0000
+					vm.processor.registers.IY.value = 0x4401
+					vm.processor.registers.F = Flags(rawValue: 0x01) // carry set
+				}
+			),
+			.init(
+				program: [0xFD, 0xBE, 0xFF], // CP (IY-1)
+				expectedCycles: 19,
+				expectedPC: 0x0003,
+				expectedA: 0x10,
+				expectedFlags: 0x93,
+				expectedIX: 0x0000,
+				expectedIY: 0x4501,
+				configure: { vm in
+					vm.processor.registers.A.value = 0x10
+					vm.processor.registers.IX.value = 0x0000
+					vm.processor.registers.IY.value = 0x4501
+					vm.processor.registers.F = Flags(rawValue: 0x00)
+					vm.memory.write(0x4500, 0x11)
+				}
+			)
+		]
+
+		for (index, vector) in vectors.enumerated() {
+			let vm = TestVirtualMachine(program: vector.program)
+			vector.configure(vm)
+
+			let cycles = try vm.processor.step(using: vm)
+
+			#expect(cycles == vector.expectedCycles, "vector \(index) cycles mismatch")
+			#expect(vm.processor.registers.PC.value == vector.expectedPC, "vector \(index) PC mismatch")
+			#expect(vm.processor.registers.A.value == vector.expectedA, "vector \(index) A mismatch")
+			#expect(vm.processor.registers.F.rawValue == vector.expectedFlags, "vector \(index) F mismatch")
+			#expect(vm.processor.registers.IX.value == vector.expectedIX, "vector \(index) IX mismatch")
+			#expect(vm.processor.registers.IY.value == vector.expectedIY, "vector \(index) IY mismatch")
+		}
 	}
 
 	@Test("Disassembler returns full output for valid bytes")
@@ -2473,6 +3104,107 @@ struct StepAndProgramTests {
 		}
 	}
 
+	@Test("ED unknown opcode bytes execute as 8-cycle NOPs")
+	func edUnknownOpcodesBehaveAsNoOperation() throws {
+		let startAddress: UInt16 = 0x8200
+		var validatedCount = 0
+
+		for byte in UInt8.min...UInt8.max where isUnknownEDOpcode(byte) {
+			validatedCount += 1
+			let vm = TestVirtualMachine(program: [])
+			configureBaselineStateForOpcodeComparison(vm)
+			loadProgram([0xED, byte, 0x12, 0x34], at: startAddress, into: vm)
+
+			let beforeState = vm.processor.makeState()
+			let beforeMemoryDigest = memoryDigest(in: vm, excluding: Int(startAddress)..<(Int(startAddress) + 4))
+			let cycles = try vm.processor.step(using: vm)
+			let afterState = vm.processor.makeState()
+			let afterMemoryDigest = memoryDigest(in: vm, excluding: Int(startAddress)..<(Int(startAddress) + 4))
+
+			let context = String(format: "ED unknown 0x%02X", byte)
+			#expect(cycles == 8, "\(context) cycles mismatch")
+			#expect(afterState.registers.PC.value == beforeState.registers.PC.value &+ 2, "\(context) PC mismatch")
+			#expect(afterState.registers.R.value == refreshRegisterValue(beforeState.registers.R.value, incrementedBy: 2), "\(context) refresh register mismatch")
+			#expect(afterState.registers.A.value == beforeState.registers.A.value, "\(context) A changed")
+			#expect(afterState.registers.F.rawValue == beforeState.registers.F.rawValue, "\(context) F changed")
+			#expect(afterState.registers.BC.value == beforeState.registers.BC.value, "\(context) BC changed")
+			#expect(afterState.registers.DE.value == beforeState.registers.DE.value, "\(context) DE changed")
+			#expect(afterState.registers.HL.value == beforeState.registers.HL.value, "\(context) HL changed")
+			#expect(afterState.registers.IX.value == beforeState.registers.IX.value, "\(context) IX changed")
+			#expect(afterState.registers.IY.value == beforeState.registers.IY.value, "\(context) IY changed")
+			#expect(afterState.registers.SP.value == beforeState.registers.SP.value, "\(context) SP changed")
+			#expect(afterState.registers.I.value == beforeState.registers.I.value, "\(context) I changed")
+			#expect(afterState.interruptMode == beforeState.interruptMode, "\(context) interrupt mode changed")
+			#expect(afterState.maskableInterruptsEnabled == beforeState.maskableInterruptsEnabled, "\(context) IFF1 changed")
+			#expect(afterState.maskableInterruptsShadowEnabled == beforeState.maskableInterruptsShadowEnabled, "\(context) IFF2 changed")
+			#expect(afterState.deferredInterruptEnableSteps == beforeState.deferredInterruptEnableSteps, "\(context) EI defer window changed")
+			#expect(afterState.isHalted == beforeState.isHalted, "\(context) HALT changed")
+			#expect(afterState.pendingMaskableInterrupt == beforeState.pendingMaskableInterrupt, "\(context) pending interrupt changed")
+			#expect(afterMemoryDigest == beforeMemoryDigest, "\(context) memory changed")
+		}
+
+		#expect(validatedCount > 0, "Expected at least one unknown ED opcode")
+	}
+
+	@Test("DD/FD unknown opcode bytes match base opcode behavior with prefix cycle penalty")
+	func ddFdUnknownPrefixFallbackMatchesBaseOpcodeExecution() throws {
+		struct PrefixVector {
+			let prefix: UInt8
+			let name: String
+			let isUnknown: (UInt8) -> Bool
+		}
+
+		let startAddress: UInt16 = 0x8400
+		let prefixes: [PrefixVector] = [
+			.init(prefix: 0xDD, name: "DD", isUnknown: isUnknownIXOpcode),
+			.init(prefix: 0xFD, name: "FD", isUnknown: isUnknownIYOpcode)
+		]
+
+		for prefix in prefixes {
+			var validatedCount = 0
+			for byte in UInt8.min...UInt8.max where prefix.isUnknown(byte) {
+				validatedCount += 1
+
+				let prefixedVM = TestVirtualMachine(program: [])
+				let baseVM = TestVirtualMachine(program: [])
+				configureBaselineStateForOpcodeComparison(prefixedVM)
+				configureBaselineStateForOpcodeComparison(baseVM)
+				loadProgram([prefix.prefix, byte, 0x12, 0x34, 0x56], at: startAddress, into: prefixedVM)
+				loadProgram([prefix.prefix, byte, 0x12, 0x34, 0x56], at: startAddress, into: baseVM)
+				baseVM.processor.registers.PC.value = startAddress &+ 1
+
+				let prefixedCycles = try prefixedVM.processor.step(using: prefixedVM)
+				let baseCycles = try baseVM.processor.step(using: baseVM)
+				let prefixedState = prefixedVM.processor.makeState()
+				let baseState = baseVM.processor.makeState()
+				let prefixedMemoryDigest = memoryDigest(in: prefixedVM, excluding: 0..<0)
+				let baseMemoryDigest = memoryDigest(in: baseVM, excluding: 0..<0)
+
+				let context = String(format: "%@ unknown 0x%02X", prefix.name, byte)
+				#expect(prefixedCycles == baseCycles + 4, "\(context) cycle penalty mismatch")
+				#expect(prefixedState.registers.PC.value == baseState.registers.PC.value, "\(context) PC mismatch")
+				#expect(prefixedState.registers.A.value == baseState.registers.A.value, "\(context) A mismatch")
+				#expect(prefixedState.registers.F.rawValue == baseState.registers.F.rawValue, "\(context) F mismatch")
+				#expect(prefixedState.registers.BC.value == baseState.registers.BC.value, "\(context) BC mismatch")
+				#expect(prefixedState.registers.DE.value == baseState.registers.DE.value, "\(context) DE mismatch")
+				#expect(prefixedState.registers.HL.value == baseState.registers.HL.value, "\(context) HL mismatch")
+				#expect(prefixedState.registers.IX.value == baseState.registers.IX.value, "\(context) IX mismatch")
+				#expect(prefixedState.registers.IY.value == baseState.registers.IY.value, "\(context) IY mismatch")
+				#expect(prefixedState.registers.SP.value == baseState.registers.SP.value, "\(context) SP mismatch")
+				#expect(prefixedState.registers.I.value == baseState.registers.I.value, "\(context) I mismatch")
+				#expect(prefixedState.interruptMode == baseState.interruptMode, "\(context) interrupt mode mismatch")
+				#expect(prefixedState.maskableInterruptsEnabled == baseState.maskableInterruptsEnabled, "\(context) IFF1 mismatch")
+				#expect(prefixedState.maskableInterruptsShadowEnabled == baseState.maskableInterruptsShadowEnabled, "\(context) IFF2 mismatch")
+				#expect(prefixedState.deferredInterruptEnableSteps == baseState.deferredInterruptEnableSteps, "\(context) EI defer window mismatch")
+				#expect(prefixedState.isHalted == baseState.isHalted, "\(context) HALT mismatch")
+				#expect(prefixedState.pendingMaskableInterrupt == baseState.pendingMaskableInterrupt, "\(context) pending interrupt mismatch")
+				#expect(prefixedMemoryDigest == baseMemoryDigest, "\(context) memory mismatch")
+			}
+
+			#expect(validatedCount > 0, "\(prefix.name) unknown opcode set should not be empty")
+		}
+	}
+
 	private func stepShouldNotThrow(
 		program: [UInt8],
 		configure: ((TestVirtualMachine) -> Void)? = nil,
@@ -2488,5 +3220,208 @@ struct StepAndProgramTests {
 		catch {
 			#expect(Bool(false), "\(context) threw \(error)")
 		}
+	}
+
+	private func snapshotPrimaryRegisters(in vm: TestVirtualMachine) -> [UInt8] {
+		[
+			vm.processor.registers.B.value,
+			vm.processor.registers.C.value,
+			vm.processor.registers.D.value,
+			vm.processor.registers.E.value,
+			vm.processor.registers.H.value,
+			vm.processor.registers.L.value,
+			0x00,
+			vm.processor.registers.A.value
+		]
+	}
+
+	private func primaryRegister(code: UInt8, in vm: TestVirtualMachine) -> UInt8 {
+		switch code {
+			case 0x00: return vm.processor.registers.B.value
+			case 0x01: return vm.processor.registers.C.value
+			case 0x02: return vm.processor.registers.D.value
+			case 0x03: return vm.processor.registers.E.value
+			case 0x04: return vm.processor.registers.H.value
+			case 0x05: return vm.processor.registers.L.value
+			case 0x07: return vm.processor.registers.A.value
+			default: return 0x00
+		}
+	}
+
+	private func setPrimaryRegister(code: UInt8, value: UInt8, in vm: TestVirtualMachine) {
+		switch code {
+			case 0x00: vm.processor.registers.B.value = value
+			case 0x01: vm.processor.registers.C.value = value
+			case 0x02: vm.processor.registers.D.value = value
+			case 0x03: vm.processor.registers.E.value = value
+			case 0x04: vm.processor.registers.H.value = value
+			case 0x05: vm.processor.registers.L.value = value
+			case 0x07: vm.processor.registers.A.value = value
+			default: break
+		}
+	}
+
+	private func expectedCyclesForCBOpcode(group: UInt8, z: UInt8) -> Int {
+		switch group {
+			case 0x00:
+				return z == 0x06 ? 15 : 8
+			case 0x01:
+				return z == 0x06 ? 12 : 8
+			case 0x02, 0x03:
+				return z == 0x06 ? 15 : 8
+			default:
+				return 0
+		}
+	}
+
+	private func expectedIndexedBitResult(opcodeByte: UInt8, source: UInt8, carryIn: Bool, initialFlags: UInt8) -> (result: UInt8, flags: UInt8) {
+		let group = opcodeByte >> 6
+		let y = (opcodeByte >> 3) & 0x07
+
+		switch group {
+			case 0x00:
+				let carryOut: Bool
+				let result: UInt8
+				switch y {
+					case 0x00:
+						carryOut = (source & 0x80) != 0
+						result = (source &<< 1) | (carryOut ? 0x01 : 0x00)
+					case 0x01:
+						carryOut = (source & 0x01) != 0
+						result = (source &>> 1) | (carryOut ? 0x80 : 0x00)
+					case 0x02:
+						carryOut = (source & 0x80) != 0
+						result = (source &<< 1) | (carryIn ? 0x01 : 0x00)
+					case 0x03:
+						carryOut = (source & 0x01) != 0
+						result = (source &>> 1) | (carryIn ? 0x80 : 0x00)
+					case 0x04:
+						carryOut = (source & 0x80) != 0
+						result = source &<< 1
+					case 0x05:
+						carryOut = (source & 0x01) != 0
+						result = (source &>> 1) | (source & 0x80)
+					case 0x06:
+						carryOut = (source & 0x80) != 0
+						result = (source &<< 1) | 0x01
+					default:
+						carryOut = (source & 0x01) != 0
+						result = source &>> 1
+				}
+
+				var flags: UInt8 = 0x00
+				if (result & 0x80) != 0 { flags |= Flags.sign.rawValue }
+				if result == 0 { flags |= Flags.zero.rawValue }
+				if (result & 0x20) != 0 { flags |= Flags.bit5.rawValue }
+				if (result & 0x08) != 0 { flags |= Flags.bit3.rawValue }
+				if result.nonzeroBitCount.isMultiple(of: 2) { flags |= Flags.parityOverflow.rawValue }
+				if carryOut { flags |= Flags.carry.rawValue }
+				return (result, flags)
+
+			case 0x02:
+				let bitMask = UInt8(1 << y)
+				return (source & ~bitMask, initialFlags)
+
+			case 0x03:
+				let bitMask = UInt8(1 << y)
+				return (source | bitMask, initialFlags)
+
+			default:
+				return (source, initialFlags)
+		}
+	}
+
+	private func expectedBitFlags(bit: UInt8, source: UInt8, undocumentedSource: UInt8, initialFlags: UInt8) -> UInt8 {
+		let bitMask = UInt8(1 << bit)
+		let bitIsSet = (source & bitMask) != 0
+		let preservedCarry = initialFlags & Flags.carry.rawValue
+
+		var flags = preservedCarry
+		if bit == 7 && bitIsSet { flags |= Flags.sign.rawValue }
+		if !bitIsSet { flags |= Flags.zero.rawValue }
+		if (undocumentedSource & 0x20) != 0 { flags |= Flags.bit5.rawValue }
+		flags |= Flags.halfCarry.rawValue
+		if (undocumentedSource & 0x08) != 0 { flags |= Flags.bit3.rawValue }
+		if !bitIsSet { flags |= Flags.parityOverflow.rawValue }
+		return flags
+	}
+
+	private func configureBaselineStateForOpcodeComparison(_ vm: TestVirtualMachine) {
+		vm.processor.registers.A.value = 0x81
+		vm.processor.registers.F = Flags(rawValue: 0xA5)
+		vm.processor.registers.B.value = 0x22
+		vm.processor.registers.C.value = 0x43
+		vm.processor.registers.D.value = 0x64
+		vm.processor.registers.E.value = 0x85
+		vm.processor.registers.H.value = 0xA6
+		vm.processor.registers.L.value = 0xC7
+		vm.processor.registers.I.value = 0x3D
+		vm.processor.registers.R.value = 0x7E
+		vm.processor.registers.SP.value = 0x9100
+		vm.processor.registers.IX.value = 0x2345
+		vm.processor.registers.IY.value = 0x6789
+		vm.processor.interruptMode = .mode2
+		vm.processor.maskableInterruptsEnabled = true
+		vm.processor.maskableInterruptsShadowEnabled = true
+		vm.processor.isHalted = false
+		vm.memory.write(value: UInt16(0xBEEF), to: 0x9100)
+		vm.memory.write(0xA6C7, 0x5A)
+		vm.memory.write(0x2243, 0xC3)
+		vm.memory.write(0x6485, 0x9C)
+	}
+
+	private func loadProgram(_ bytes: [UInt8], at startAddress: UInt16, into vm: TestVirtualMachine) {
+		for (index, byte) in bytes.enumerated() {
+			vm.memory.write(startAddress &+ UInt16(index), byte)
+		}
+		vm.processor.registers.PC.value = startAddress
+	}
+
+	private func memoryDigest(in vm: TestVirtualMachine, excluding excludedRange: Range<Int>) -> UInt64 {
+		var hash: UInt64 = 0xcbf29ce484222325
+		for rawAddress in 0...Int(UInt16.max) {
+			if excludedRange.contains(rawAddress) {
+				continue
+			}
+			hash ^= UInt64(vm.memory.read(UInt16(rawAddress)))
+			hash &*= 0x100000001b3
+		}
+		return hash
+	}
+
+	private func refreshRegisterValue(_ value: UInt8, incrementedBy count: Int) -> UInt8 {
+		var current = value
+		for _ in 0..<max(count, 0) {
+			let incremented = (current &+ 1) & 0x7F
+			current = (current & 0x80) | incremented
+		}
+		return current
+	}
+
+	private func isUnknownEDOpcode(_ byte: UInt8) -> Bool {
+		var offset = 0
+		let opcode = ExtendedOpcode(from: Data([byte, 0x00, 0x00, 0x00]), offset: &offset)
+		if case .unknown(let unknownByte) = opcode {
+			return unknownByte == byte
+		}
+		return false
+	}
+
+	private func isUnknownIXOpcode(_ byte: UInt8) -> Bool {
+		var offset = 0
+		let opcode = IXOpcode(from: Data([byte, 0x00, 0x00, 0x00]), offset: &offset)
+		if case .unknown(let unknownByte) = opcode {
+			return unknownByte == byte
+		}
+		return false
+	}
+
+	private func isUnknownIYOpcode(_ byte: UInt8) -> Bool {
+		var offset = 0
+		let opcode = IYOpcode(from: Data([byte, 0x00, 0x00, 0x00]), offset: &offset)
+		if case .unknown(let unknownByte) = opcode {
+			return unknownByte == byte
+		}
+		return false
 	}
 }

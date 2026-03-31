@@ -397,3 +397,7 @@ extension Registers: Resettable {
 extension Registers: Sendable {
 	
 }
+
+extension Registers: Codable {
+
+}

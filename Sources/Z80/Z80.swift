@@ -84,6 +84,10 @@ public class Z80: Processor {
 	}
 }
 
+extension Z80.InterruptMode: Codable {
+
+}
+
 extension Z80: Resettable {
 	public func reset() {
 		registers.reset()
@@ -98,6 +102,17 @@ extension Z80: Resettable {
 }
 
 public extension Z80 {
+	struct State: Sendable, Codable {
+		let registers: Registers
+		let interruptMode: InterruptMode
+		let maskableInterruptsEnabled: Bool
+		let maskableInterruptsShadowEnabled: Bool
+		let deferredInterruptEnableSteps: Int
+		let isHalted: Bool
+		let pendingMaskableInterrupt: Bool
+		let flagsModifiedByPreviousInstruction: Bool
+	}
+
 	struct TrapContext: Sendable {
 		public let programCounter: UInt16
 		public let stackPointer: UInt16
@@ -121,6 +136,30 @@ public extension Z80 {
 			self.requestedLength = requestedLength
 			self.carrySet = carrySet
 		}
+	}
+
+	func makeState() -> State {
+		State(
+			registers: registers,
+			interruptMode: interruptMode,
+			maskableInterruptsEnabled: maskableInterruptsEnabled,
+			maskableInterruptsShadowEnabled: maskableInterruptsShadowEnabled,
+			deferredInterruptEnableSteps: deferredInterruptEnableSteps,
+			isHalted: isHalted,
+			pendingMaskableInterrupt: pendingMaskableInterrupt,
+			flagsModifiedByPreviousInstruction: flagsModifiedByPreviousInstruction
+		)
+	}
+
+	func restore(state: State) {
+		registers = state.registers
+		interruptMode = state.interruptMode
+		maskableInterruptsEnabled = state.maskableInterruptsEnabled
+		maskableInterruptsShadowEnabled = state.maskableInterruptsShadowEnabled
+		deferredInterruptEnableSteps = state.deferredInterruptEnableSteps
+		isHalted = state.isHalted
+		pendingMaskableInterrupt = state.pendingMaskableInterrupt
+		flagsModifiedByPreviousInstruction = state.flagsModifiedByPreviousInstruction
 	}
 
 	func makeTrapContext() -> TrapContext {

@@ -128,3 +128,7 @@ extension RegisterSet: Equatable {
 extension RegisterSet: Sendable {
 	
 }
+
+extension RegisterSet: Codable {
+
+}

@@ -160,3 +160,15 @@ extension Flags {
 extension Flags: Sendable {
 	
 }
+
+extension Flags: Codable {
+	public init(from decoder: any Decoder) throws {
+		let container = try decoder.singleValueContainer()
+		self.init(rawValue: try container.decode(UInt8.self))
+	}
+
+	public func encode(to encoder: any Encoder) throws {
+		var container = encoder.singleValueContainer()
+		try container.encode(rawValue)
+	}
+}

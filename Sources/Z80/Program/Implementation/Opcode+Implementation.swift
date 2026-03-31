@@ -101,6 +101,8 @@ extension Opcode {
 				virtualMachine.processor.registers.F[.carry] = modifiedRegister[0]
 				virtualMachine.processor.registers.F[.halfCarry] = false
 				virtualMachine.processor.registers.F[.addSubtract] = false
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 				
 				return 4
 				
@@ -206,6 +208,8 @@ extension Opcode {
 				virtualMachine.processor.registers.F[.carry] = modifiedRegister[7]
 				virtualMachine.processor.registers.F[.halfCarry] = false
 				virtualMachine.processor.registers.F[.addSubtract] = false
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 				
 				return 4
 			
@@ -323,6 +327,8 @@ extension Opcode {
 				virtualMachine.processor.registers.F[.carry] = originalRegister[7]
 				virtualMachine.processor.registers.F[.halfCarry] = false
 				virtualMachine.processor.registers.F[.addSubtract] = false
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 				
 				return 4
 				
@@ -438,6 +444,8 @@ extension Opcode {
 				virtualMachine.processor.registers.F[.carry] = originalRegister[0]
 				virtualMachine.processor.registers.F[.halfCarry] = false
 				virtualMachine.processor.registers.F[.addSubtract] = false
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 				
 				return 4
 				
