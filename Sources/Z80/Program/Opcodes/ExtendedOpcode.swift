@@ -1009,7 +1009,6 @@ extension ExtendedOpcode {
 			case 0xBB:
 				self = .OTDR
 			default:
-				assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}
@@ -1455,7 +1454,6 @@ extension ExtendedOpcode: Packed {
 			case 0xBB:
 				self = .OTDR
 			default:
-				assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}

@@ -3831,7 +3831,6 @@ extension BitOpcode {
 			case 0xFF:
 				self = .SET_7_A
 			default:
-				assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}
@@ -5417,7 +5416,6 @@ extension BitOpcode: Packed {
 			case 0xFF:
 				self = .SET_7_A
 			default:
-				assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}

@@ -14,15 +14,10 @@ extension BinaryInteger {
 ///
 	public var bytes: [UInt8] {
 		let count = MemoryLayout<Self>.size
-		
-		var bitMask = Self.zero
-		for i in 0..<8 {
-			bitMask |= 1 << i
-		}
-		
+
 		var bytes: [UInt8] = []
 		for i in 0..<count {
-			bytes.append(UInt8((self >> (i * 8)) & bitMask))
+			bytes.append(UInt8(truncatingIfNeeded: self >> (i * 8)))
 		}
 		
 		return bytes

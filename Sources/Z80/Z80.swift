@@ -14,6 +14,12 @@ import Foundation
 /// It provides software emulation of all Z80 instructions and behaviours.
 ///
 public class Z80: Processor {
+	public enum InterruptMode: UInt8, Sendable {
+		case mode0 = 0
+		case mode1 = 1
+		case mode2 = 2
+	}
+
 /// The maximum clock rate of the CPU.
 ///
 /// 1 Hz is equal to one tick per second, and one tick is equal to one cycle
@@ -28,6 +34,27 @@ public class Z80: Processor {
 ///
 	public internal(set) var registers: Registers
 
+/// Current CPU interrupt mode.
+	public internal(set) var interruptMode: InterruptMode
+
+/// Current value of IFF1.
+	public internal(set) var maskableInterruptsEnabled: Bool
+
+/// Current value of IFF2.
+	public internal(set) var maskableInterruptsShadowEnabled: Bool
+
+/// Countdown for deferred interrupt-enable semantics after EI.
+	public internal(set) var deferredInterruptEnableSteps: Int
+
+/// True while CPU is halted and waiting for an interrupt source.
+	public internal(set) var isHalted: Bool
+
+/// A latched maskable interrupt request sampled between instructions.
+	public internal(set) var pendingMaskableInterrupt: Bool
+
+/// Indicates whether the previous instruction modified flags.
+	public internal(set) var flagsModifiedByPreviousInstruction: Bool
+
 /// Initialize a new CPU for executing instructions.
 ///
 /// - Parameters:
@@ -35,6 +62,13 @@ public class Z80: Processor {
 ///
 	public init(clockRate: Measurement<UnitFrequency> = Measurement<UnitFrequency>(value: 3.5, unit: .megahertz)) {
 		self.registers = Registers()
+		self.interruptMode = .mode0
+		self.maskableInterruptsEnabled = false
+		self.maskableInterruptsShadowEnabled = false
+		self.deferredInterruptEnableSteps = 0
+		self.isHalted = false
+		self.pendingMaskableInterrupt = false
+		self.flagsModifiedByPreviousInstruction = false
 		self.clockRate = {
 			let clockRateInMHz = clockRate.converted(to: .megahertz)
 			if clockRateInMHz.value < 2.5 {
@@ -53,5 +87,169 @@ public class Z80: Processor {
 extension Z80: Resettable {
 	public func reset() {
 		registers.reset()
+		interruptMode = .mode0
+		maskableInterruptsEnabled = false
+		maskableInterruptsShadowEnabled = false
+		deferredInterruptEnableSteps = 0
+		isHalted = false
+		pendingMaskableInterrupt = false
+		flagsModifiedByPreviousInstruction = false
+	}
+}
+
+public extension Z80 {
+	struct TrapContext: Sendable {
+		public let programCounter: UInt16
+		public let stackPointer: UInt16
+		public let expectedFlag: UInt8
+		public let destinationAddress: UInt16
+		public let requestedLength: UInt16
+		public let carrySet: Bool
+
+		public init(
+			programCounter: UInt16,
+			stackPointer: UInt16,
+			expectedFlag: UInt8,
+			destinationAddress: UInt16,
+			requestedLength: UInt16,
+			carrySet: Bool
+		) {
+			self.programCounter = programCounter
+			self.stackPointer = stackPointer
+			self.expectedFlag = expectedFlag
+			self.destinationAddress = destinationAddress
+			self.requestedLength = requestedLength
+			self.carrySet = carrySet
+		}
+	}
+
+	func makeTrapContext() -> TrapContext {
+		TrapContext(
+			programCounter: registers.PC.value,
+			stackPointer: registers.SP.value,
+			expectedFlag: registers.A.value,
+			destinationAddress: registers.IX.value,
+			requestedLength: registers.DE.value,
+			carrySet: registers.F[.carry]
+		)
+	}
+
+	func installTrapContext(_ context: TrapContext) {
+		registers.PC.value = context.programCounter
+		registers.SP.value = context.stackPointer
+		registers.A.value = context.expectedFlag
+		registers.IX.value = context.destinationAddress
+		registers.DE.value = context.requestedLength
+		registers.F[.carry] = context.carrySet
+	}
+
+	func applyFastTapeLoadTrapResult(success: Bool, bytesTransferred: UInt16, returnAddress: UInt16) {
+		registers.IX.value &+= bytesTransferred
+		registers.DE.value = registers.DE.value &- bytesTransferred
+		registers.SP.value &+= 2
+		registers.PC.value = returnAddress
+		registers.A.value = success ? 0x00 : 0xFF
+		registers.F[.carry] = success
+		registers.F[.zero] = !success
+		registers.F[.addSubtract] = false
+		isHalted = false
+	}
+
+	func requestMaskableInterrupt() {
+		pendingMaskableInterrupt = true
+	}
+
+	func clearMaskableInterruptRequest() {
+		pendingMaskableInterrupt = false
+	}
+
+/// Executes one instruction using the provided virtual machine and returns
+/// the number of cycles consumed by that instruction.
+	func step(using virtualMachine: any Z80CompatibleVirtualMachine) throws -> Int {
+		if deferredInterruptEnableSteps > 0 {
+			deferredInterruptEnableSteps -= 1
+			if deferredInterruptEnableSteps == 0 {
+				maskableInterruptsEnabled = true
+				maskableInterruptsShadowEnabled = true
+			}
+		}
+
+		if pendingMaskableInterrupt && maskableInterruptsEnabled {
+			incrementRefreshRegister()
+			pendingMaskableInterrupt = false
+			flagsModifiedByPreviousInstruction = false
+			return serviceMaskableInterrupt(using: virtualMachine)
+		}
+
+		if isHalted {
+			incrementRefreshRegister()
+			flagsModifiedByPreviousInstruction = false
+			return 4
+		}
+
+		let pc = virtualMachine.processor.registers.PC.value
+		
+		var offset = 0
+		let opcode = Opcode(from: opcodeWindow(from: virtualMachine.memory, at: pc), offset: &offset)
+		incrementRefreshRegister(times: refreshIncrementCount(for: opcode))
+		if case .unknown(let byte) = opcode {
+			throw Z80ExecutionError.invalidOpcode(byte: byte, programCounter: pc)
+		}
+		
+		virtualMachine.processor.registers.PC.value &+= UInt16(offset)
+		let flagsBefore = virtualMachine.processor.registers.F.rawValue
+		let cycles = try opcode.execute(using: virtualMachine)
+		let flagsAfter = virtualMachine.processor.registers.F.rawValue
+		flagsModifiedByPreviousInstruction = flagsAfter != flagsBefore
+		return cycles
+	}
+	
+	private func opcodeWindow(from memory: any Z80CompatibleMemoryBus, at address: UInt16, byteCount: Int = 4) -> Data {
+		var bytes: [UInt8] = []
+		bytes.reserveCapacity(byteCount)
+		
+		for i in 0..<byteCount {
+			bytes.append(memory.read(address &+ UInt16(i)))
+		}
+		
+		return Data(bytes)
+	}
+
+	private func serviceMaskableInterrupt(using virtualMachine: any Z80CompatibleVirtualMachine) -> Int {
+		maskableInterruptsEnabled = false
+		maskableInterruptsShadowEnabled = false
+		isHalted = false
+
+		let returnAddress = virtualMachine.processor.registers.PC.value
+		virtualMachine.processor.registers.SP.value &-= 2
+		virtualMachine.memory.write(value: returnAddress, to: virtualMachine.processor.registers.SP.value)
+
+		switch interruptMode {
+			case .mode0, .mode1:
+				virtualMachine.processor.registers.PC.value = 0x0038
+				return 13
+			case .mode2:
+				let vectorAddress = (UInt16(virtualMachine.processor.registers.I.value) << 8) | 0x00FF
+				let target: UInt16 = virtualMachine.memory.read(valueOfType: UInt16.self, from: vectorAddress)
+				virtualMachine.processor.registers.PC.value = target
+				return 19
+		}
+	}
+
+	private func refreshIncrementCount(for opcode: Opcode) -> Int {
+		switch opcode {
+			case .CB, .ED, .DD, .FD:
+				return 2
+			default:
+				return 1
+		}
+	}
+
+	private func incrementRefreshRegister(times: Int = 1) {
+		for _ in 0..<max(times, 0) {
+			let current = registers.R.value
+			let incremented = (current &+ 1) & 0x7F
+			registers.R.value = (current & 0x80) | incremented
+		}
 	}
 }

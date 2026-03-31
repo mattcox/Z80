@@ -12,410 +12,69 @@ extension IXBitOpcode {
 /// The function should return the number of CPU cycles needed to execute
 /// the instruction.
 ///
-	func execute(using virtualMachine: Z80CompatibleVirtualMachine) -> Int {
-		switch self {
-			case .RLC_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .RLC_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .RLC_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .RLC_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .RLC_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .RLC_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .RLC_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .RLC_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .RRC_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .RRC_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .RRC_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .RRC_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .RRC_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .RRC_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .RRC_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .RRC_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .RL_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .RL_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .RL_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .RL_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .RL_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .RL_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .RL_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .RL_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .RR_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .RR_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .RR_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .RR_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .RR_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .RR_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .RR_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .RR_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .SLA_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .SLA_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .SLA_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .SLA_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .SLA_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .SLA_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .SLA_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .SLA_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .SRA_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .SRA_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .SRA_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .SRA_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .SRA_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .SRA_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .SRA_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .SRA_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .SLL_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .SLL_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .SLL_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .SLL_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .SLL_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .SLL_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .SLL_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .SLL_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .SRL_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .SRL_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .SRL_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .SRL_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .SRL_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .SRL_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .SRL_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .SRL_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .BIT_0_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .BIT_1_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .BIT_2_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .BIT_3_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .BIT_4_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .BIT_5_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .BIT_6_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .BIT_7_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .RES_0_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .RES_0_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .RES_0_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .RES_0_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .RES_0_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .RES_0_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .RES_0_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .RES_0_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .RES_1_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .RES_1_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .RES_1_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .RES_1_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .RES_1_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .RES_1_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .RES_1_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .RES_1_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .RES_2_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .RES_2_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .RES_2_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .RES_2_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .RES_2_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .RES_2_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .RES_2_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .RES_2_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .RES_3_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .RES_3_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .RES_3_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .RES_3_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .RES_3_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .RES_3_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .RES_3_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .RES_3_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .RES_4_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .RES_4_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .RES_4_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .RES_4_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .RES_4_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .RES_4_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .RES_4_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .RES_4_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .RES_5_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .RES_5_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .RES_5_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .RES_5_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .RES_5_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .RES_5_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .RES_5_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .RES_5_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .RES_6_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .RES_6_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .RES_6_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .RES_6_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .RES_6_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .RES_6_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .RES_6_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .RES_6_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .RES_7_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .RES_7_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .RES_7_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .RES_7_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .RES_7_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .RES_7_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .RES_7_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .RES_7_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .SET_0_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .SET_0_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .SET_0_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .SET_0_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .SET_0_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .SET_0_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .SET_0_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .SET_0_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .SET_1_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .SET_1_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .SET_1_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .SET_1_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .SET_1_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .SET_1_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .SET_1_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .SET_1_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .SET_2_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .SET_2_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .SET_2_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .SET_2_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .SET_2_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .SET_2_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .SET_2_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .SET_2_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .SET_3_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .SET_3_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .SET_3_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .SET_3_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .SET_3_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .SET_3_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .SET_3_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .SET_3_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .SET_4_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .SET_4_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .SET_4_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .SET_4_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .SET_4_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .SET_4_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .SET_4_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .SET_4_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .SET_5_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .SET_5_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .SET_5_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .SET_5_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .SET_5_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .SET_5_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .SET_5_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .SET_5_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .SET_6_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .SET_6_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .SET_6_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .SET_6_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .SET_6_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .SET_6_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .SET_6_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .SET_6_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .SET_7_$IX_d_B(let displacement):
-				fatalError("Not Implemented")
-			case .SET_7_$IX_d_C(let displacement):
-				fatalError("Not Implemented")
-			case .SET_7_$IX_d_D(let displacement):
-				fatalError("Not Implemented")
-			case .SET_7_$IX_d_E(let displacement):
-				fatalError("Not Implemented")
-			case .SET_7_$IX_d_H(let displacement):
-				fatalError("Not Implemented")
-			case .SET_7_$IX_d_L(let displacement):
-				fatalError("Not Implemented")
-			case .SET_7_$IX_d(let displacement):
-				fatalError("Not Implemented")
-			case .SET_7_$IX_d_A(let displacement):
-				fatalError("Not Implemented")
-			case .unknown:
-				fatalError("Not Implemented")
+	func execute(using virtualMachine: Z80CompatibleVirtualMachine) throws -> Int {
+		if case .unknown(displacement: _, byte: _) = self {
+			throw Z80ExecutionError.unimplementedOpcode(opcode: "\(self)", programCounter: virtualMachine.processor.registers.PC.value)
 		}
+
+		let encoded = bytes
+		guard encoded.count == 2 else {
+			throw Z80ExecutionError.invalidOpcode(byte: 0x00, programCounter: virtualMachine.processor.registers.PC.value)
+		}
+
+		let displacement = Int8(bitPattern: encoded[0])
+		let opcodeByte = encoded[1]
+		let group = BitOperationSupport.group(for: opcodeByte)
+		let y = BitOperationSupport.operationY(for: opcodeByte)
+		let z = BitOperationSupport.targetZ(for: opcodeByte)
+		let address = indexedAddress(base: virtualMachine.processor.registers.IX.value, displacement: displacement)
+
+		switch group {
+			case 0x00:
+				let value = virtualMachine.memory.read(address)
+				let result = BitOperationSupport.applyRotateShiftOperation(y, value: value, using: virtualMachine)
+				virtualMachine.memory.write(address, result)
+				writeIndexedRegisterTarget(z: z, value: result, using: virtualMachine)
+				return 23
+
+			case 0x01:
+				let value = virtualMachine.memory.read(address)
+				let undocumentedSource = UInt8(truncatingIfNeeded: address >> 8)
+				BitOperationSupport.applyBitTest(
+					bit: y,
+					value: value,
+					using: virtualMachine,
+					undocumentedSource: undocumentedSource
+				)
+				return 20
+
+			case 0x02:
+				let value = virtualMachine.memory.read(address)
+				let result = BitOperationSupport.applyReset(bit: y, value: value)
+				virtualMachine.memory.write(address, result)
+				writeIndexedRegisterTarget(z: z, value: result, using: virtualMachine)
+				return 23
+
+			case 0x03:
+				let value = virtualMachine.memory.read(address)
+				let result = BitOperationSupport.applySet(bit: y, value: value)
+				virtualMachine.memory.write(address, result)
+				writeIndexedRegisterTarget(z: z, value: result, using: virtualMachine)
+				return 23
+
+			default:
+				throw Z80ExecutionError.invalidOpcode(byte: opcodeByte, programCounter: virtualMachine.processor.registers.PC.value)
+		}
+	}
+
+	private func indexedAddress(base: UInt16, displacement: Int8) -> UInt16 {
+		base &+ UInt16(bitPattern: Int16(displacement))
+	}
+
+	private func writeIndexedRegisterTarget(z: UInt8, value: UInt8, using virtualMachine: any Z80CompatibleVirtualMachine) {
+		if z == 0x06 {
+			return
+		}
+		BitOperationSupport.writeRegister(code: z, value: value, using: virtualMachine)
 	}
 }

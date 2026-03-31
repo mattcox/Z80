@@ -24,24 +24,16 @@ extension Data {
 ///
 /// - Returns: The value read from the `Data` object.
 ///
-	public func read<T: BinaryInteger>(_ offset: Int) -> T {
-		// The size of the object being read in bytes.
-		//
+	public func read<T: FixedWidthInteger>(_ offset: Int) -> T {
 		let size = MemoryLayout<T>.size
-		
-		// Read each byte, shift left and OR with the previous byte.
-		//
-		var value = T.zero
-		var shift = size * 8
-		for byteIndex in (0..<size).reversed() {
-			let byte = UInt8(self[offset + byteIndex])
-			for bitIndex in (0..<8).reversed() {
-				shift -= 1
-				value |= T(((byte >> bitIndex) & 0x01) != 0x0 ? 0x01 : 0x0) << shift
-			}
+		precondition(size <= MemoryLayout<UInt64>.size, "Unsupported integer width: \(size) bytes")
+
+		var raw: UInt64 = 0
+		for byteIndex in 0..<size {
+			raw |= UInt64(self[offset + byteIndex]) << (byteIndex * 8)
 		}
-		
-		return value
+
+		return T(truncatingIfNeeded: raw)
 	}
 	
 /// Reads a integer of an arbitrary size from the `Data` object, at the
@@ -64,7 +56,7 @@ extension Data {
 ///
 /// - Returns: The value read from the `Data` object.
 ///
-	public func read<T: BinaryInteger>(_ offset: inout Int) -> T {
+	public func read<T: FixedWidthInteger>(_ offset: inout Int) -> T {
 		let offsetValue = offset
 		let value: T = self.read(offsetValue)
 		offset += MemoryLayout<T>.size

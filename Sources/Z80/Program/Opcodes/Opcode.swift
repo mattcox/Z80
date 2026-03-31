@@ -3843,7 +3843,6 @@ extension Opcode {
 			case 0xFF:
 				self = .RST_38H
 			default:
-				assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}
@@ -5429,7 +5428,6 @@ extension Opcode: Packed {
 			case 0xFF:
 				self = .RST_38H
 			default:
-				assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}

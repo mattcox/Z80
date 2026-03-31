@@ -4096,7 +4096,6 @@ extension IYBitOpcode {
 			case 0xFF:
 				self = .SET_7_$IY_d_A(displacement)
 			default:
-				assertionFailure("Unexpected byte")
 				self = .unknown(displacement: displacement, byte: byte)
 		}
 	}
@@ -5459,7 +5458,6 @@ extension IYBitOpcode: Packed {
 			case 0xFF:
 				self = .SET_7_$IY_d_A(displacement)
 			default:
-				assertionFailure("Unexpected byte")
 				self = .unknown(displacement: displacement, byte: byte)
 		}
 	}

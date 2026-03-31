@@ -14,7 +14,7 @@ extension Opcode {
 /// The function should return the number of CPU cycles needed to execute
 /// the instruction.
 ///
-	func execute(using virtualMachine: Z80CompatibleVirtualMachine) -> Int {
+	func execute(using virtualMachine: Z80CompatibleVirtualMachine) throws -> Int {
 		switch self {
 			case .NOP:
 				// This opcode does nothing. It just spins the CPU for 4
@@ -25,7 +25,7 @@ extension Opcode {
 			case .LD_BC_nn(let immediate):
 				// Loads a 16-bit immediate value into the BC register.
 				//
-				//virtualMachine.processor.registers.BC.value = immediate
+				virtualMachine.processor.registers.BC.value = immediate
 				return 10
 				
 			case .LD_$BC_A:
@@ -55,9 +55,11 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[4] == false && modifiedRegister[4] == true
 				virtualMachine.processor.registers.F[.addSubtract] = false
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 
 				return 4
 				
@@ -73,9 +75,11 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[3] == false && modifiedRegister[3] == true
 				virtualMachine.processor.registers.F[.addSubtract] = true
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedRegister == UInt8.max)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x80)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 
 				return 4
 
@@ -111,17 +115,20 @@ extension Opcode {
 				// register, updating the HL register with the result of the
 				// addition.
 				//
-				let originalRegisterBC = virtualMachine.processor.registers.BC
-				let originalRegisterHL = virtualMachine.processor.registers.HL
-				let modifiedRegisterHL = originalRegisterHL &+ originalRegisterBC
-				
-				virtualMachine.processor.registers.HL = modifiedRegisterHL
-				
-				// Update the flags.
+				let rhs = virtualMachine.processor.registers.BC.value
+				let lhs = virtualMachine.processor.registers.HL.value
+				let sum = UInt32(lhs) + UInt32(rhs)
+				let result = UInt16(truncatingIfNeeded: sum)
+
+				virtualMachine.processor.registers.HL.value = result
+
+				// Update the flags. `ADD HL,rr` affects H, N and C.
 				//
-				virtualMachine.processor.registers.F[.carry] = modifiedRegisterHL < originalRegisterHL || modifiedRegisterHL < originalRegisterBC
-				virtualMachine.processor.registers.F[.halfCarry] = ((originalRegisterHL[11] && originalRegisterBC[11]) || ((modifiedRegisterHL[11] || originalRegisterBC[11]) && modifiedRegisterHL[12]))
+				virtualMachine.processor.registers.F[.carry] = sum > 0xFFFF
+				virtualMachine.processor.registers.F[.halfCarry] = ((lhs & 0x0FFF) + (rhs & 0x0FFF)) > 0x0FFF
 				virtualMachine.processor.registers.F[.addSubtract] = false
+				virtualMachine.processor.registers.F[.bit5] = (result & 0x2000) != 0
+				virtualMachine.processor.registers.F[.bit3] = (result & 0x0800) != 0
 				
 				return 11
 				
@@ -153,9 +160,11 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[4] == false && modifiedRegister[4] == true
 				virtualMachine.processor.registers.F[.addSubtract] = false
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 				
 				return 4
 				
@@ -171,9 +180,11 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[3] == false && modifiedRegister[3] == true
 				virtualMachine.processor.registers.F[.addSubtract] = true
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedRegister == UInt8.max)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x80)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 
 				return 4
 
@@ -207,7 +218,7 @@ extension Opcode {
 				
 				virtualMachine.processor.registers.B = modifiedRegister
 				
-				if modifiedRegister == 0 && displacement != 0 {
+				if modifiedRegister == 0 {
 					// If register is equal to 0, then return early. As the jump
 					// isn't performed, the number of cycles is lower than if
 					// the jump is performed.
@@ -228,7 +239,6 @@ extension Opcode {
 					
 					return 13
 				}
-				return 0
 				
 			case .LD_DE_nn(let immediate):
 				// Loads a 16-bit immediate value into the DE register.
@@ -263,9 +273,11 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[4] == false && modifiedRegister[4] == true
 				virtualMachine.processor.registers.F[.addSubtract] = false
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 
 				return 4
 
@@ -281,9 +293,11 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[3] == false && modifiedRegister[3] == true
 				virtualMachine.processor.registers.F[.addSubtract] = true
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedRegister == UInt8.max)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x80)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 
 				return 4
 				
@@ -329,17 +343,20 @@ extension Opcode {
 				// register, updating the HL register with the result of the
 				// addition.
 				//
-				let originalRegisterDE = virtualMachine.processor.registers.DE
-				let originalRegisterHL = virtualMachine.processor.registers.HL
-				let modifiedRegisterHL = originalRegisterHL &+ originalRegisterDE
-				
-				virtualMachine.processor.registers.HL = modifiedRegisterHL
-				
-				// Update the flags.
+				let rhs = virtualMachine.processor.registers.DE.value
+				let lhs = virtualMachine.processor.registers.HL.value
+				let sum = UInt32(lhs) + UInt32(rhs)
+				let result = UInt16(truncatingIfNeeded: sum)
+
+				virtualMachine.processor.registers.HL.value = result
+
+				// Update the flags. `ADD HL,rr` affects H, N and C.
 				//
-				virtualMachine.processor.registers.F[.carry] = modifiedRegisterHL < originalRegisterHL || modifiedRegisterHL < originalRegisterDE
-				virtualMachine.processor.registers.F[.halfCarry] = ((originalRegisterHL[11] && originalRegisterDE[11]) || ((modifiedRegisterHL[11] || originalRegisterDE[11]) && modifiedRegisterHL[12]))
+				virtualMachine.processor.registers.F[.carry] = sum > 0xFFFF
+				virtualMachine.processor.registers.F[.halfCarry] = ((lhs & 0x0FFF) + (rhs & 0x0FFF)) > 0x0FFF
 				virtualMachine.processor.registers.F[.addSubtract] = false
+				virtualMachine.processor.registers.F[.bit5] = (result & 0x2000) != 0
+				virtualMachine.processor.registers.F[.bit3] = (result & 0x0800) != 0
 				
 				return 11
 				
@@ -371,9 +388,11 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[4] == false && modifiedRegister[4] == true
 				virtualMachine.processor.registers.F[.addSubtract] = false
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 
 				return 4
 
@@ -389,9 +408,11 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[3] == false && modifiedRegister[3] == true
 				virtualMachine.processor.registers.F[.addSubtract] = true
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedRegister == UInt8.max)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x80)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 
 				return 4
 				
@@ -467,9 +488,11 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[4] == false && modifiedRegister[4] == true
 				virtualMachine.processor.registers.F[.addSubtract] = false
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 
 				return 4
 
@@ -485,9 +508,11 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[3] == false && modifiedRegister[3] == true
 				virtualMachine.processor.registers.F[.addSubtract] = true
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedRegister == UInt8.max)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x80)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 
 				return 4
 
@@ -500,32 +525,44 @@ extension Opcode {
 			case .DAA:
 				// Decimal adjust the A register.
 				//
-				var adjustment: UInt8 = 0
+				let original = virtualMachine.processor.registers.A.value
 				let addSubtractFlag = virtualMachine.processor.registers.F[.addSubtract]
-				var register = virtualMachine.processor.registers.A
-				
-				if virtualMachine.processor.registers.F[.halfCarry] || (addSubtractFlag == false && (register & 0x0F) > 0x09) {
-					adjustment |= 0x06
+				let halfCarryIn = virtualMachine.processor.registers.F[.halfCarry]
+				let carryIn = virtualMachine.processor.registers.F[.carry]
+				var adjustment: UInt8 = 0
+				var carryOut = carryIn
+
+				if addSubtractFlag == false {
+					if carryIn || original > 0x99 {
+						adjustment |= 0x60
+						carryOut = true
+					}
+					if halfCarryIn || (original & 0x0F) > 0x09 {
+						adjustment |= 0x06
+					}
+					virtualMachine.processor.registers.A.value &+= adjustment
 				}
-				
-				if virtualMachine.processor.registers.F[.carry] || (addSubtractFlag == false && register > 0x99) {
-					adjustment |= 0x60
+				else {
+					if carryIn || original > 0x99 {
+						adjustment |= 0x60
+						carryOut = true
+					}
+					if halfCarryIn || (original & 0x0F) > 0x09 {
+						adjustment |= 0x06
+					}
+					virtualMachine.processor.registers.A.value &-= adjustment
 				}
-				
-				if addSubtractFlag {
-					register.value &-= adjustment
-				} else {
-					register.value &+= adjustment
-				}
-				
-				virtualMachine.processor.registers.A = register
-				
-				// Update the flags.
-				//
-				virtualMachine.processor.registers.F[.carry] = (adjustment & 0x60) != 0
-				virtualMachine.processor.registers.F[.parityOverflow] = register.hasParity
-				virtualMachine.processor.registers.F[.sign] = register[7]
-				virtualMachine.processor.registers.F[.zero] = register == 0
+
+				let result = virtualMachine.processor.registers.A.value
+
+				// Update affected flags; N is preserved.
+				virtualMachine.processor.registers.F[.sign] = (result & 0x80) != 0
+				virtualMachine.processor.registers.F[.zero] = result == 0
+				virtualMachine.processor.registers.F[.bit5] = (result & 0x20) != 0
+				virtualMachine.processor.registers.F[.halfCarry] = ((original ^ result) & 0x10) != 0
+				virtualMachine.processor.registers.F[.bit3] = (result & 0x08) != 0
+				virtualMachine.processor.registers.F[.parityOverflow] = result.nonzeroBitCount.isMultiple(of: 2)
+				virtualMachine.processor.registers.F[.carry] = carryOut
 				
 				return 4
 				
@@ -550,16 +587,20 @@ extension Opcode {
 				// register, updating the HL register with the result of the
 				// addition.
 				//
-				let originalRegisterHL = virtualMachine.processor.registers.HL
-				let modifiedRegisterHL = originalRegisterHL &+ originalRegisterHL
-				
-				virtualMachine.processor.registers.HL = modifiedRegisterHL
-				
-				// Update the flags.
+				let rhs = virtualMachine.processor.registers.HL.value
+				let lhs = virtualMachine.processor.registers.HL.value
+				let sum = UInt32(lhs) + UInt32(rhs)
+				let result = UInt16(truncatingIfNeeded: sum)
+
+				virtualMachine.processor.registers.HL.value = result
+
+				// Update the flags. `ADD HL,rr` affects H, N and C.
 				//
-				virtualMachine.processor.registers.F[.carry] = modifiedRegisterHL < originalRegisterHL
-				virtualMachine.processor.registers.F[.halfCarry] = (((modifiedRegisterHL[11] || originalRegisterHL[11]) && modifiedRegisterHL[12]))
+				virtualMachine.processor.registers.F[.carry] = sum > 0xFFFF
+				virtualMachine.processor.registers.F[.halfCarry] = ((lhs & 0x0FFF) + (rhs & 0x0FFF)) > 0x0FFF
 				virtualMachine.processor.registers.F[.addSubtract] = false
+				virtualMachine.processor.registers.F[.bit5] = (result & 0x2000) != 0
+				virtualMachine.processor.registers.F[.bit3] = (result & 0x0800) != 0
 				
 				return 11
 				
@@ -589,9 +630,11 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[4] == false && modifiedRegister[4] == true
 				virtualMachine.processor.registers.F[.addSubtract] = false
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 
 				return 4
 
@@ -607,9 +650,11 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[3] == false && modifiedRegister[3] == true
 				virtualMachine.processor.registers.F[.addSubtract] = true
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedRegister == UInt8.max)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x80)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 
 				return 4
 
@@ -629,6 +674,8 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = true
 				virtualMachine.processor.registers.F[.addSubtract] = true
+				virtualMachine.processor.registers.F[.bit5] = virtualMachine.processor.registers.A[5]
+				virtualMachine.processor.registers.F[.bit3] = virtualMachine.processor.registers.A[3]
 				
 				return 4
 				
@@ -682,9 +729,11 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalValue[4] == false && modifiedValue[4] == true
 				virtualMachine.processor.registers.F[.addSubtract] = false
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedValue == 0)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalValue == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedValue[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedValue == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedValue[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedValue[3]
 
 				return 11
 				
@@ -696,14 +745,17 @@ extension Opcode {
 				
 				let originalValue = BitSet<UInt8>(virtualMachine.memory.read(address.value))
 				let modifiedValue = originalValue &- 1
+				virtualMachine.memory.write(value: modifiedValue.value, to: address.value)
 				
 				// Update the flags.
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalValue[3] == false && modifiedValue[3] == true
 				virtualMachine.processor.registers.F[.addSubtract] = true
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedValue == UInt8.max)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalValue == 0x80)
 				virtualMachine.processor.registers.F[.sign] = modifiedValue[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedValue == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedValue[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedValue[3]
 
 				return 11
 
@@ -722,6 +774,14 @@ extension Opcode {
 				virtualMachine.processor.registers.F[.carry] = true
 				virtualMachine.processor.registers.F[.halfCarry] = false
 				virtualMachine.processor.registers.F[.addSubtract] = false
+				if virtualMachine.processor.flagsModifiedByPreviousInstruction {
+					virtualMachine.processor.registers.F[.bit5] = virtualMachine.processor.registers.A[5]
+					virtualMachine.processor.registers.F[.bit3] = virtualMachine.processor.registers.A[3]
+				}
+				else {
+					virtualMachine.processor.registers.F[.bit5] = virtualMachine.processor.registers.F[.bit5] || virtualMachine.processor.registers.A[5]
+					virtualMachine.processor.registers.F[.bit3] = virtualMachine.processor.registers.F[.bit3] || virtualMachine.processor.registers.A[3]
+				}
 				
 				return 4
 				
@@ -746,17 +806,20 @@ extension Opcode {
 				// register, updating the HL register with the result of the
 				// addition.
 				//
-				let originalRegisterSP = virtualMachine.processor.registers.SP
-				let originalRegisterHL = virtualMachine.processor.registers.HL
-				let modifiedRegisterHL = originalRegisterHL &+ originalRegisterSP
-				
-				virtualMachine.processor.registers.HL = modifiedRegisterHL
-				
-				// Update the flags.
+				let rhs = virtualMachine.processor.registers.SP.value
+				let lhs = virtualMachine.processor.registers.HL.value
+				let sum = UInt32(lhs) + UInt32(rhs)
+				let result = UInt16(truncatingIfNeeded: sum)
+
+				virtualMachine.processor.registers.HL.value = result
+
+				// Update the flags. `ADD HL,rr` affects H, N and C.
 				//
-				virtualMachine.processor.registers.F[.carry] = modifiedRegisterHL < originalRegisterHL || modifiedRegisterHL < originalRegisterSP
-				virtualMachine.processor.registers.F[.halfCarry] = ((originalRegisterHL[11] && originalRegisterSP[11]) || ((modifiedRegisterHL[11] || originalRegisterSP[11]) && modifiedRegisterHL[12]))
+				virtualMachine.processor.registers.F[.carry] = sum > 0xFFFF
+				virtualMachine.processor.registers.F[.halfCarry] = ((lhs & 0x0FFF) + (rhs & 0x0FFF)) > 0x0FFF
 				virtualMachine.processor.registers.F[.addSubtract] = false
+				virtualMachine.processor.registers.F[.bit5] = (result & 0x2000) != 0
+				virtualMachine.processor.registers.F[.bit3] = (result & 0x0800) != 0
 				
 				return 11
 
@@ -786,9 +849,11 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[4] == false && modifiedRegister[4] == true
 				virtualMachine.processor.registers.F[.addSubtract] = false
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 
 				return 4
 				
@@ -804,9 +869,11 @@ extension Opcode {
 				//
 				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[3] == false && modifiedRegister[3] == true
 				virtualMachine.processor.registers.F[.addSubtract] = true
-				virtualMachine.processor.registers.F[.parityOverflow] = (modifiedRegister == UInt8.max)
+				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x80)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
 				virtualMachine.processor.registers.F[.zero] = (modifiedRegister == 0)
+				virtualMachine.processor.registers.F[.bit5] = modifiedRegister[5]
+				virtualMachine.processor.registers.F[.bit3] = modifiedRegister[3]
 
 				return 4
 				
@@ -819,9 +886,18 @@ extension Opcode {
 			case .CCF:
 				// Complements the carry flag.
 				//
-				virtualMachine.processor.registers.F[.carry] = (virtualMachine.processor.registers.F[.carry] == false)
-				virtualMachine.processor.registers.F[.halfCarry] = (virtualMachine.processor.registers.F[.halfCarry] == false)
+				let oldCarry = virtualMachine.processor.registers.F[.carry]
+				virtualMachine.processor.registers.F[.carry] = (oldCarry == false)
+				virtualMachine.processor.registers.F[.halfCarry] = oldCarry
 				virtualMachine.processor.registers.F[.addSubtract] = false
+				if virtualMachine.processor.flagsModifiedByPreviousInstruction {
+					virtualMachine.processor.registers.F[.bit5] = virtualMachine.processor.registers.A[5]
+					virtualMachine.processor.registers.F[.bit3] = virtualMachine.processor.registers.A[3]
+				}
+				else {
+					virtualMachine.processor.registers.F[.bit5] = virtualMachine.processor.registers.F[.bit5] || virtualMachine.processor.registers.A[5]
+					virtualMachine.processor.registers.F[.bit3] = virtualMachine.processor.registers.F[.bit3] || virtualMachine.processor.registers.A[3]
+				}
 				
 				return 4
 				
@@ -1174,7 +1250,8 @@ extension Opcode {
 				return 7
 
 			case .HALT:
-				fatalError("Not Implemented")
+				virtualMachine.processor.isHalted = true
+				return 4
 			case .LD_$HL_A:
 				// Treats the value stored in the HL register as a memory
 				// address, and loads the value of the A register into the
@@ -1234,140 +1311,212 @@ extension Opcode {
 				return 4
 				
 			case .ADD_A_B:
-				fatalError("Not Implemented")
+				executeAddA(operand: virtualMachine.processor.registers.B.value, carryIn: false, using: virtualMachine)
+				return 4
 			case .ADD_A_C:
-				fatalError("Not Implemented")
+				executeAddA(operand: virtualMachine.processor.registers.C.value, carryIn: false, using: virtualMachine)
+				return 4
 			case .ADD_A_D:
-				fatalError("Not Implemented")
+				executeAddA(operand: virtualMachine.processor.registers.D.value, carryIn: false, using: virtualMachine)
+				return 4
 			case .ADD_A_E:
-				fatalError("Not Implemented")
+				executeAddA(operand: virtualMachine.processor.registers.E.value, carryIn: false, using: virtualMachine)
+				return 4
 			case .ADD_A_H:
-				fatalError("Not Implemented")
+				executeAddA(operand: virtualMachine.processor.registers.H.value, carryIn: false, using: virtualMachine)
+				return 4
 			case .ADD_A_L:
-				fatalError("Not Implemented")
+				executeAddA(operand: virtualMachine.processor.registers.L.value, carryIn: false, using: virtualMachine)
+				return 4
 			case .ADD_A_$HL:
-				fatalError("Not Implemented")
+				let operand = virtualMachine.memory.read(virtualMachine.processor.registers.HL.value)
+				executeAddA(operand: operand, carryIn: false, using: virtualMachine)
+				return 7
 			case .ADD_A_A:
-				fatalError("Not Implemented")
+				executeAddA(operand: virtualMachine.processor.registers.A.value, carryIn: false, using: virtualMachine)
+				return 4
 			case .ADC_A_B:
-				fatalError("Not Implemented")
+				executeAddA(operand: virtualMachine.processor.registers.B.value, carryIn: true, using: virtualMachine)
+				return 4
 			case .ADC_A_C:
-				fatalError("Not Implemented")
+				executeAddA(operand: virtualMachine.processor.registers.C.value, carryIn: true, using: virtualMachine)
+				return 4
 			case .ADC_A_D:
-				fatalError("Not Implemented")
+				executeAddA(operand: virtualMachine.processor.registers.D.value, carryIn: true, using: virtualMachine)
+				return 4
 			case .ADC_A_E:
-				fatalError("Not Implemented")
+				executeAddA(operand: virtualMachine.processor.registers.E.value, carryIn: true, using: virtualMachine)
+				return 4
 			case .ADC_A_H:
-				fatalError("Not Implemented")
+				executeAddA(operand: virtualMachine.processor.registers.H.value, carryIn: true, using: virtualMachine)
+				return 4
 			case .ADC_A_L:
-				fatalError("Not Implemented")
+				executeAddA(operand: virtualMachine.processor.registers.L.value, carryIn: true, using: virtualMachine)
+				return 4
 			case .ADC_A_$HL:
-				fatalError("Not Implemented")
+				let operand = virtualMachine.memory.read(virtualMachine.processor.registers.HL.value)
+				executeAddA(operand: operand, carryIn: true, using: virtualMachine)
+				return 7
 			case .ADC_A_A:
-				fatalError("Not Implemented")
+				executeAddA(operand: virtualMachine.processor.registers.A.value, carryIn: true, using: virtualMachine)
+				return 4
 			case .SUB_B:
-				fatalError("Not Implemented")
+				executeSubA(operand: virtualMachine.processor.registers.B.value, borrowIn: false, using: virtualMachine)
+				return 4
 			case .SUB_C:
-				fatalError("Not Implemented")
+				executeSubA(operand: virtualMachine.processor.registers.C.value, borrowIn: false, using: virtualMachine)
+				return 4
 			case .SUB_D:
-				fatalError("Not Implemented")
+				executeSubA(operand: virtualMachine.processor.registers.D.value, borrowIn: false, using: virtualMachine)
+				return 4
 			case .SUB_E:
-				fatalError("Not Implemented")
+				executeSubA(operand: virtualMachine.processor.registers.E.value, borrowIn: false, using: virtualMachine)
+				return 4
 			case .SUB_H:
-				fatalError("Not Implemented")
+				executeSubA(operand: virtualMachine.processor.registers.H.value, borrowIn: false, using: virtualMachine)
+				return 4
 			case .SUB_L:
-				fatalError("Not Implemented")
+				executeSubA(operand: virtualMachine.processor.registers.L.value, borrowIn: false, using: virtualMachine)
+				return 4
 			case .SUB_$HL:
-				fatalError("Not Implemented")
+				let operand = virtualMachine.memory.read(virtualMachine.processor.registers.HL.value)
+				executeSubA(operand: operand, borrowIn: false, using: virtualMachine)
+				return 7
 			case .SUB_A:
-				fatalError("Not Implemented")
+				executeSubA(operand: virtualMachine.processor.registers.A.value, borrowIn: false, using: virtualMachine)
+				return 4
 			case .SBC_A_B:
-				fatalError("Not Implemented")
+				executeSubA(operand: virtualMachine.processor.registers.B.value, borrowIn: true, using: virtualMachine)
+				return 4
 			case .SBC_A_C:
-				fatalError("Not Implemented")
+				executeSubA(operand: virtualMachine.processor.registers.C.value, borrowIn: true, using: virtualMachine)
+				return 4
 			case .SBC_A_D:
-				fatalError("Not Implemented")
+				executeSubA(operand: virtualMachine.processor.registers.D.value, borrowIn: true, using: virtualMachine)
+				return 4
 			case .SBC_A_E:
-				fatalError("Not Implemented")
+				executeSubA(operand: virtualMachine.processor.registers.E.value, borrowIn: true, using: virtualMachine)
+				return 4
 			case .SBC_A_H:
-				fatalError("Not Implemented")
+				executeSubA(operand: virtualMachine.processor.registers.H.value, borrowIn: true, using: virtualMachine)
+				return 4
 			case .SBC_A_L:
-				fatalError("Not Implemented")
+				executeSubA(operand: virtualMachine.processor.registers.L.value, borrowIn: true, using: virtualMachine)
+				return 4
 			case .SBC_A_$HL:
-				fatalError("Not Implemented")
+				let operand = virtualMachine.memory.read(virtualMachine.processor.registers.HL.value)
+				executeSubA(operand: operand, borrowIn: true, using: virtualMachine)
+				return 7
 			case .SBC_A_A:
-				fatalError("Not Implemented")
+				executeSubA(operand: virtualMachine.processor.registers.A.value, borrowIn: true, using: virtualMachine)
+				return 4
 			case .AND_B:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value & virtualMachine.processor.registers.B.value, halfCarry: true, using: virtualMachine)
+				return 4
 			case .AND_C:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value & virtualMachine.processor.registers.C.value, halfCarry: true, using: virtualMachine)
+				return 4
 			case .AND_D:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value & virtualMachine.processor.registers.D.value, halfCarry: true, using: virtualMachine)
+				return 4
 			case .AND_E:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value & virtualMachine.processor.registers.E.value, halfCarry: true, using: virtualMachine)
+				return 4
 			case .AND_H:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value & virtualMachine.processor.registers.H.value, halfCarry: true, using: virtualMachine)
+				return 4
 			case .AND_L:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value & virtualMachine.processor.registers.L.value, halfCarry: true, using: virtualMachine)
+				return 4
 			case .AND_$HL:
-				fatalError("Not Implemented")
+				let operand = virtualMachine.memory.read(virtualMachine.processor.registers.HL.value)
+				executeLogicalA(result: virtualMachine.processor.registers.A.value & operand, halfCarry: true, using: virtualMachine)
+				return 7
 			case .AND_A:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value & virtualMachine.processor.registers.A.value, halfCarry: true, using: virtualMachine)
+				return 4
 			case .XOR_B:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value ^ virtualMachine.processor.registers.B.value, halfCarry: false, using: virtualMachine)
+				return 4
 			case .XOR_C:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value ^ virtualMachine.processor.registers.C.value, halfCarry: false, using: virtualMachine)
+				return 4
 			case .XOR_D:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value ^ virtualMachine.processor.registers.D.value, halfCarry: false, using: virtualMachine)
+				return 4
 			case .XOR_E:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value ^ virtualMachine.processor.registers.E.value, halfCarry: false, using: virtualMachine)
+				return 4
 			case .XOR_H:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value ^ virtualMachine.processor.registers.H.value, halfCarry: false, using: virtualMachine)
+				return 4
 			case .XOR_L:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value ^ virtualMachine.processor.registers.L.value, halfCarry: false, using: virtualMachine)
+				return 4
 			case .XOR_$HL:
-				fatalError("Not Implemented")
+				let operand = virtualMachine.memory.read(virtualMachine.processor.registers.HL.value)
+				executeLogicalA(result: virtualMachine.processor.registers.A.value ^ operand, halfCarry: false, using: virtualMachine)
+				return 7
 			case .XOR_A:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value ^ virtualMachine.processor.registers.A.value, halfCarry: false, using: virtualMachine)
+				return 4
 			case .OR_B:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value | virtualMachine.processor.registers.B.value, halfCarry: false, using: virtualMachine)
+				return 4
 			case .OR_C:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value | virtualMachine.processor.registers.C.value, halfCarry: false, using: virtualMachine)
+				return 4
 			case .OR_D:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value | virtualMachine.processor.registers.D.value, halfCarry: false, using: virtualMachine)
+				return 4
 			case .OR_E:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value | virtualMachine.processor.registers.E.value, halfCarry: false, using: virtualMachine)
+				return 4
 			case .OR_H:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value | virtualMachine.processor.registers.H.value, halfCarry: false, using: virtualMachine)
+				return 4
 			case .OR_L:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value | virtualMachine.processor.registers.L.value, halfCarry: false, using: virtualMachine)
+				return 4
 			case .OR_$HL:
-				fatalError("Not Implemented")
+				let operand = virtualMachine.memory.read(virtualMachine.processor.registers.HL.value)
+				executeLogicalA(result: virtualMachine.processor.registers.A.value | operand, halfCarry: false, using: virtualMachine)
+				return 7
 			case .OR_A:
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value | virtualMachine.processor.registers.A.value, halfCarry: false, using: virtualMachine)
+				return 4
 			case .CP_B:
-				fatalError("Not Implemented")
+				executeCompareA(operand: virtualMachine.processor.registers.B.value, using: virtualMachine)
+				return 4
 			case .CP_C:
-				fatalError("Not Implemented")
+				executeCompareA(operand: virtualMachine.processor.registers.C.value, using: virtualMachine)
+				return 4
 			case .CP_D:
-				fatalError("Not Implemented")
+				executeCompareA(operand: virtualMachine.processor.registers.D.value, using: virtualMachine)
+				return 4
 			case .CP_E:
-				fatalError("Not Implemented")
+				executeCompareA(operand: virtualMachine.processor.registers.E.value, using: virtualMachine)
+				return 4
 			case .CP_H:
-				fatalError("Not Implemented")
+				executeCompareA(operand: virtualMachine.processor.registers.H.value, using: virtualMachine)
+				return 4
 			case .CP_L:
-				fatalError("Not Implemented")
+				executeCompareA(operand: virtualMachine.processor.registers.L.value, using: virtualMachine)
+				return 4
 			case .CP_$HL:
-				fatalError("Not Implemented")
+				let operand = virtualMachine.memory.read(virtualMachine.processor.registers.HL.value)
+				executeCompareA(operand: operand, using: virtualMachine)
+				return 7
 			case .CP_A:
-				fatalError("Not Implemented")
+				executeCompareA(operand: virtualMachine.processor.registers.A.value, using: virtualMachine)
+				return 4
 			case .RET_NZ:
 				// If the zero flag is not set, load the value at the top of
 				// the stack into the program counter, effectively returning
 				// from a subroutine.
 				//
 				if virtualMachine.processor.registers.F[.zero] == false {
-					virtualMachine.processor.registers.PC = virtualMachine.processor.registers.SP
+					virtualMachine.processor.registers.PC.value = popStack16(from: virtualMachine)
 					return 11
 				}
 				
@@ -1377,8 +1526,7 @@ extension Opcode {
 				// Pops the values from the stack into the BC register, and
 				// increments the stack pointer by two.
 				//
-				virtualMachine.processor.registers.BC = virtualMachine.processor.registers.BC
-				virtualMachine.processor.registers.SP.value += 2
+				virtualMachine.processor.registers.BC.value = popStack16(from: virtualMachine)
 				
 				return 10
 				
@@ -1405,8 +1553,8 @@ extension Opcode {
 				// stack.
 				//
 				if virtualMachine.processor.registers.F[.zero] == false {
+					pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 					virtualMachine.processor.registers.PC.value = immediate
-					virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
 					
 					return 17
 				}
@@ -1416,16 +1564,17 @@ extension Opcode {
 			case .PUSH_BC:
 				// Push the value of the BC register onto the stack.
 				//
-				virtualMachine.processor.registers.SP = virtualMachine.processor.registers.BC
+				pushStack16(virtualMachine.processor.registers.BC.value, onto: virtualMachine)
 				return 11
 			
 			case .ADD_A_n(let immediate):
-				fatalError("Not Implemented")
+				executeAddA(operand: immediate, carryIn: false, using: virtualMachine)
+				return 7
 			case .RST_00H:
 				// Pushes the program counter onto the stack, and excution is
 				// transferred to 0x00.
 				//
-				virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
+				pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 				virtualMachine.processor.registers.PC = 0x00
 				return 11
 			
@@ -1435,7 +1584,7 @@ extension Opcode {
 				// subroutine.
 				//
 				if virtualMachine.processor.registers.F[.zero] {
-					virtualMachine.processor.registers.PC = virtualMachine.processor.registers.SP
+					virtualMachine.processor.registers.PC.value = popStack16(from: virtualMachine)
 					return 11
 				}
 				
@@ -1445,7 +1594,7 @@ extension Opcode {
 				// Load the value at the top of the stack into the program
 				// counter, effectively returning from a subroutine.
 				//
-				virtualMachine.processor.registers.PC = virtualMachine.processor.registers.SP
+				virtualMachine.processor.registers.PC.value = popStack16(from: virtualMachine)
 				return 11
 				
 			case .JP_Z_nn(let immediate):
@@ -1459,14 +1608,14 @@ extension Opcode {
 				return 10
 
 			case .CB(let opcodes):
-				return opcodes.execute(using: virtualMachine)
+				return try opcodes.execute(using: virtualMachine)
 			case .CALL_Z_nn(let immediate):
 				// If the zero flag is set, load the immediate value into the
 				// program counter, and push the program counter onto the stack.
 				//
 				if virtualMachine.processor.registers.F[.zero] {
+					pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 					virtualMachine.processor.registers.PC.value = immediate
-					virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
 					
 					return 17
 				}
@@ -1477,18 +1626,19 @@ extension Opcode {
 				// Load the immediate value into the program counter, and push
 				// the program counter onto the stack.
 				//
+				pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 				virtualMachine.processor.registers.PC.value = immediate
-				virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
 					
 				return 17
 				
 			case .ADC_A_n(let immediate):
-				fatalError("Not Implemented")
+				executeAddA(operand: immediate, carryIn: true, using: virtualMachine)
+				return 7
 			case .RST_08H:
 				// Pushes the program counter onto the stack, and excution is
 				// transferred to 0x08.
 				//
-				virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
+				pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 				virtualMachine.processor.registers.PC = 0x08
 				return 11
 
@@ -1498,7 +1648,7 @@ extension Opcode {
 				// from a subroutine.
 				//
 				if virtualMachine.processor.registers.F[.carry] == false {
-					virtualMachine.processor.registers.PC = virtualMachine.processor.registers.SP
+					virtualMachine.processor.registers.PC.value = popStack16(from: virtualMachine)
 					return 11
 				}
 				
@@ -1508,8 +1658,7 @@ extension Opcode {
 				// Pops the values from the stack into the DE register, and
 				// increments the stack pointer by two.
 				//
-				virtualMachine.processor.registers.DE = virtualMachine.processor.registers.SP
-				virtualMachine.processor.registers.SP.value += 2
+				virtualMachine.processor.registers.DE.value = popStack16(from: virtualMachine)
 				
 				return 10
 				
@@ -1524,15 +1673,17 @@ extension Opcode {
 				return 10
 
 			case .OUT_$n_A(let port):
-				fatalError("Not Implemented")
+				let address = (UInt16(virtualMachine.processor.registers.A.value) << 8) | UInt16(port)
+				virtualMachine.ports.write(address, virtualMachine.processor.registers.A.value)
+				return 11
 			case .CALL_NC_nn(let immediate):
 				// If the carry flag is not set, load the immediate value into
 				// the program counter, and push the program counter onto the
 				// stack.
 				//
 				if virtualMachine.processor.registers.F[.carry] == false {
+					pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 					virtualMachine.processor.registers.PC.value = immediate
-					virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
 					
 					return 17
 				}
@@ -1540,14 +1691,16 @@ extension Opcode {
 				return 10
 				
 			case .PUSH_DE:
-				fatalError("Not Implemented")
+				pushStack16(virtualMachine.processor.registers.DE.value, onto: virtualMachine)
+				return 11
 			case .SUB_n(let immediate):
-				fatalError("Not Implemented")
+				executeSubA(operand: immediate, borrowIn: false, using: virtualMachine)
+				return 7
 			case .RST_10H:
 				// Pushes the program counter onto the stack, and excution is
 				// transferred to 0x10.
 				//
-				virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
+				pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 				virtualMachine.processor.registers.PC = 0x10
 				return 11
 
@@ -1557,7 +1710,7 @@ extension Opcode {
 				// a subroutine.
 				//
 				if virtualMachine.processor.registers.F[.carry] {
-					virtualMachine.processor.registers.PC = virtualMachine.processor.registers.SP
+					virtualMachine.processor.registers.PC.value = popStack16(from: virtualMachine)
 					return 11
 				}
 				
@@ -1581,28 +1734,31 @@ extension Opcode {
 				return 10
 
 			case .IN_A_$n(let port):
-				fatalError("Not Implemented")
+				let address = (UInt16(virtualMachine.processor.registers.A.value) << 8) | UInt16(port)
+				virtualMachine.processor.registers.A.value = virtualMachine.ports.read(address)
+				return 11
 			case .CALL_C_nn(let immediate):
 				// If the carry flag is set, load the immediate value into the
 				// program counter, and push the program counter onto the stack.
 				//
 				if virtualMachine.processor.registers.F[.carry] {
+					pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 					virtualMachine.processor.registers.PC.value = immediate
-					virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
 					
 					return 17
 				}
 				
 				return 10
 			case .DD(let opcodes):
-				return opcodes.execute(using: virtualMachine)
+				return try opcodes.execute(using: virtualMachine)
 			case .SBC_A_n(let immediate):
-				fatalError("Not Implemented")
+				executeSubA(operand: immediate, borrowIn: true, using: virtualMachine)
+				return 7
 			case .RST_18H:
 				// Pushes the program counter onto the stack, and excution is
 				// transferred to 0x18.
 				//
-				virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
+				pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 				virtualMachine.processor.registers.PC = 0x18
 				return 11
 			
@@ -1612,7 +1768,7 @@ extension Opcode {
 				// returning from a subroutine.
 				//
 				if virtualMachine.processor.registers.F[.parityOverflow] == false {
-					virtualMachine.processor.registers.PC = virtualMachine.processor.registers.SP
+					virtualMachine.processor.registers.PC.value = popStack16(from: virtualMachine)
 					return 11
 				}
 				
@@ -1622,8 +1778,7 @@ extension Opcode {
 				// Pops the values from the stack into the HL register, and
 				// increments the stack pointer by two.
 				//
-				virtualMachine.processor.registers.HL = virtualMachine.processor.registers.SP
-				virtualMachine.processor.registers.SP.value += 2
+				virtualMachine.processor.registers.HL.value = popStack16(from: virtualMachine)
 				
 				return 10
 				
@@ -1644,7 +1799,7 @@ extension Opcode {
 				let address: UInt16 = virtualMachine.processor.registers.SP.value
 				let value: UInt16 = virtualMachine.memory.read(valueOfType: UInt16.self, from: address)
 				
-				virtualMachine.processor.registers.SP = virtualMachine.processor.registers.HL
+				virtualMachine.memory.write(value: virtualMachine.processor.registers.HL.value, to: address)
 				virtualMachine.processor.registers.HL.value = value
 				
 				return 19
@@ -1655,8 +1810,8 @@ extension Opcode {
 				// onto the stack.
 				//
 				if virtualMachine.processor.registers.F[.parityOverflow] == false {
+					pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 					virtualMachine.processor.registers.PC.value = immediate
-					virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
 					
 					return 17
 				}
@@ -1666,16 +1821,17 @@ extension Opcode {
 			case .PUSH_HL:
 				// Push the value of the HL register onto the stack.
 				//
-				virtualMachine.processor.registers.SP = virtualMachine.processor.registers.HL
+				pushStack16(virtualMachine.processor.registers.HL.value, onto: virtualMachine)
 				return 11
 			
 			case .AND_n(let immediate):
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value & immediate, halfCarry: true, using: virtualMachine)
+				return 7
 			case .RST_20H:
 				// Pushes the program counter onto the stack, and excution is
 				// transferred to 0x20.
 				//
-				virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
+				pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 				virtualMachine.processor.registers.PC = 0x20
 				return 11
 
@@ -1685,7 +1841,7 @@ extension Opcode {
 				// from a subroutine.
 				//
 				if virtualMachine.processor.registers.F[.parityOverflow] {
-					virtualMachine.processor.registers.PC = virtualMachine.processor.registers.SP
+					virtualMachine.processor.registers.PC.value = popStack16(from: virtualMachine)
 					return 11
 				}
 				
@@ -1694,7 +1850,8 @@ extension Opcode {
 			case .JP_$HL:
 				// Jump the value stored in the HL register.
 				//
-				virtualMachine.processor.registers.PC = virtualMachine.processor.registers.HL
+				let target = virtualMachine.processor.registers.HL.value
+				virtualMachine.processor.registers.PC.value = target
 				return 4
 				
 			case .JP_PE_nn(let immediate):
@@ -1710,7 +1867,10 @@ extension Opcode {
 			case .EX_DE_HL:
 				// Exchange the DE register with the the HL register.
 				//
-				swap(&virtualMachine.processor.registers.DE, &virtualMachine.processor.registers.HL)
+				let de = virtualMachine.processor.registers.DE.value
+				let hl = virtualMachine.processor.registers.HL.value
+				virtualMachine.processor.registers.DE.value = hl
+				virtualMachine.processor.registers.HL.value = de
 				return 4
 
 			case .CALL_PE_nn(let immediate):
@@ -1719,8 +1879,8 @@ extension Opcode {
 				// the stack.
 				//
 				if virtualMachine.processor.registers.F[.parityOverflow] {
+					pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 					virtualMachine.processor.registers.PC.value = immediate
-					virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
 					
 					return 17
 				}
@@ -1728,14 +1888,15 @@ extension Opcode {
 				return 10
 				
 			case .ED(let opcodes):
-				return opcodes.execute(using: virtualMachine)
+				return try opcodes.execute(using: virtualMachine)
 			case .XOR_n(let immediate):
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value ^ immediate, halfCarry: false, using: virtualMachine)
+				return 7
 			case .RST_28H:
 				// Pushes the program counter onto the stack, and excution is
 				// transferred to 0x28.
 				//
-				virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
+				pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 				virtualMachine.processor.registers.PC = 0x28
 				return 11
 
@@ -1745,7 +1906,7 @@ extension Opcode {
 				// subroutine.
 				//
 				if virtualMachine.processor.registers.F[.sign] == false {
-					virtualMachine.processor.registers.PC = virtualMachine.processor.registers.SP
+					virtualMachine.processor.registers.PC.value = popStack16(from: virtualMachine)
 					return 11
 				}
 				
@@ -1755,8 +1916,7 @@ extension Opcode {
 				// Pops the values from the stack into the AF register, and
 				// increments the stack pointer by two.
 				//
-				virtualMachine.processor.registers.AF = virtualMachine.processor.registers.SP
-				virtualMachine.processor.registers.SP.value += 2
+				virtualMachine.processor.registers.AF.value = popStack16(from: virtualMachine)
 				
 				return 10
 				
@@ -1770,15 +1930,18 @@ extension Opcode {
 
 				return 10
 			case .DI:
-				fatalError("Not Implemented")
+				virtualMachine.processor.maskableInterruptsEnabled = false
+				virtualMachine.processor.maskableInterruptsShadowEnabled = false
+				virtualMachine.processor.deferredInterruptEnableSteps = 0
+				return 4
 			case .CALL_P_nn(let immediate):
 				// If the sign flag is not set, load the immediate value into
 				// the program counter, and push the program counter onto the
 				// stack.
 				//
 				if virtualMachine.processor.registers.F[.sign] == false {
+					pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 					virtualMachine.processor.registers.PC.value = immediate
-					virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
 					
 					return 17
 				}
@@ -1788,16 +1951,17 @@ extension Opcode {
 			case .PUSH_AF:
 				// Push the value of the AF register onto the stack.
 				//
-				virtualMachine.processor.registers.SP = virtualMachine.processor.registers.AF
+				pushStack16(virtualMachine.processor.registers.AF.value, onto: virtualMachine)
 				return 11
 			
 			case .OR_n(let immediate):
-				fatalError("Not Implemented")
+				executeLogicalA(result: virtualMachine.processor.registers.A.value | immediate, halfCarry: false, using: virtualMachine)
+				return 7
 			case .RST_30H:
 				// Pushes the program counter onto the stack, and excution is
 				// transferred to 0x30.
 				//
-				virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
+				pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 				virtualMachine.processor.registers.PC = 0x30
 				return 11
 
@@ -1807,7 +1971,7 @@ extension Opcode {
 				// subroutine.
 				//
 				if virtualMachine.processor.registers.F[.sign] {
-					virtualMachine.processor.registers.PC = virtualMachine.processor.registers.SP
+					virtualMachine.processor.registers.PC.value = popStack16(from: virtualMachine)
 					return 11
 				}
 				
@@ -1816,27 +1980,29 @@ extension Opcode {
 			case .LD_SP_HL:
 				// Copies the HL register into the SP register.
 				//
-				virtualMachine.processor.registers.SP = virtualMachine.processor.registers.HL
+				let hl = virtualMachine.processor.registers.HL.value
+				virtualMachine.processor.registers.SP.value = hl
 				return 6
 
 			case .JP_M_nn(let immediate):
 				// If the zero flag is set, set the program counter to the
 				// immediate value, effectively performing a jump.
 				//
-				if virtualMachine.processor.registers.F[.zero] {
+				if virtualMachine.processor.registers.F[.sign] {
 					virtualMachine.processor.registers.PC.value = immediate
 				}
 
 				return 10
 			case .EI:
-				fatalError("Not Implemented")
+				virtualMachine.processor.deferredInterruptEnableSteps = 2
+				return 4
 			case .CALL_M_nn(let immediate):
 				// If the sign flag is set, load the immediate value into the
 				// program counter, and push the program counter onto the stack.
 				//
 				if virtualMachine.processor.registers.F[.sign] {
+					pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 					virtualMachine.processor.registers.PC.value = immediate
-					virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
 					
 					return 17
 				}
@@ -1844,14 +2010,15 @@ extension Opcode {
 				return 10
 				
 			case .FD(let opcodes):
-				return opcodes.execute(using: virtualMachine)
+				return try opcodes.execute(using: virtualMachine)
 			case .CP_n(let immediate):
-				fatalError("Not Implemented")
+				executeCompareA(operand: immediate, using: virtualMachine)
+				return 7
 			case .RST_38H:
 				// Pushes the program counter onto the stack, and excution is
 				// transferred to 0x38.
 				//
-				virtualMachine.processor.registers.SP = virtualMachine.processor.registers.PC
+				pushStack16(virtualMachine.processor.registers.PC.value, onto: virtualMachine)
 				virtualMachine.processor.registers.PC = 0x38
 				return 11
 
@@ -1861,5 +2028,75 @@ extension Opcode {
 				//
 				return 4
 		}
+	}
+
+	private func pushStack16(_ value: UInt16, onto virtualMachine: any Z80CompatibleVirtualMachine) {
+		virtualMachine.processor.registers.SP.value &-= 2
+		virtualMachine.memory.write(value: value, to: virtualMachine.processor.registers.SP.value)
+	}
+
+	private func popStack16(from virtualMachine: any Z80CompatibleVirtualMachine) -> UInt16 {
+		let value: UInt16 = virtualMachine.memory.read(valueOfType: UInt16.self, from: virtualMachine.processor.registers.SP.value)
+		virtualMachine.processor.registers.SP.value &+= 2
+		return value
+	}
+
+	private func executeAddA(operand: UInt8, carryIn: Bool, using virtualMachine: any Z80CompatibleVirtualMachine) {
+		let accumulator = virtualMachine.processor.registers.A.value
+		let carry = carryIn && virtualMachine.processor.registers.F[.carry] ? UInt16(1) : UInt16(0)
+		let sum = UInt16(accumulator) + UInt16(operand) + carry
+		let result = UInt8(truncatingIfNeeded: sum)
+
+		virtualMachine.processor.registers.A.value = result
+		virtualMachine.processor.registers.F[.sign] = (result & 0x80) != 0
+		virtualMachine.processor.registers.F[.zero] = result == 0
+		virtualMachine.processor.registers.F[.bit5] = (result & 0x20) != 0
+		virtualMachine.processor.registers.F[.halfCarry] = ((accumulator & 0x0F) + (operand & 0x0F) + UInt8(carry)) > 0x0F
+		virtualMachine.processor.registers.F[.bit3] = (result & 0x08) != 0
+		virtualMachine.processor.registers.F[.parityOverflow] = ((~(accumulator ^ operand) & (accumulator ^ result)) & 0x80) != 0
+		virtualMachine.processor.registers.F[.addSubtract] = false
+		virtualMachine.processor.registers.F[.carry] = sum > 0xFF
+	}
+
+	private func executeSubA(operand: UInt8, borrowIn: Bool, using virtualMachine: any Z80CompatibleVirtualMachine) {
+		let accumulator = virtualMachine.processor.registers.A.value
+		let borrow = borrowIn && virtualMachine.processor.registers.F[.carry] ? UInt8(1) : UInt8(0)
+		let result = accumulator &- operand &- borrow
+
+		virtualMachine.processor.registers.A.value = result
+		virtualMachine.processor.registers.F[.sign] = (result & 0x80) != 0
+		virtualMachine.processor.registers.F[.zero] = result == 0
+		virtualMachine.processor.registers.F[.bit5] = (result & 0x20) != 0
+		virtualMachine.processor.registers.F[.halfCarry] = (accumulator & 0x0F) < ((operand & 0x0F) &+ borrow)
+		virtualMachine.processor.registers.F[.bit3] = (result & 0x08) != 0
+		virtualMachine.processor.registers.F[.parityOverflow] = (((accumulator ^ operand) & (accumulator ^ result)) & 0x80) != 0
+		virtualMachine.processor.registers.F[.addSubtract] = true
+		virtualMachine.processor.registers.F[.carry] = UInt16(accumulator) < (UInt16(operand) + UInt16(borrow))
+	}
+
+	private func executeLogicalA(result: UInt8, halfCarry: Bool, using virtualMachine: any Z80CompatibleVirtualMachine) {
+		virtualMachine.processor.registers.A.value = result
+		virtualMachine.processor.registers.F[.sign] = (result & 0x80) != 0
+		virtualMachine.processor.registers.F[.zero] = result == 0
+		virtualMachine.processor.registers.F[.bit5] = (result & 0x20) != 0
+		virtualMachine.processor.registers.F[.halfCarry] = halfCarry
+		virtualMachine.processor.registers.F[.bit3] = (result & 0x08) != 0
+		virtualMachine.processor.registers.F[.parityOverflow] = result.nonzeroBitCount.isMultiple(of: 2)
+		virtualMachine.processor.registers.F[.addSubtract] = false
+		virtualMachine.processor.registers.F[.carry] = false
+	}
+
+	private func executeCompareA(operand: UInt8, using virtualMachine: any Z80CompatibleVirtualMachine) {
+		let accumulator = virtualMachine.processor.registers.A.value
+		let result = accumulator &- operand
+
+		virtualMachine.processor.registers.F[.sign] = (result & 0x80) != 0
+		virtualMachine.processor.registers.F[.zero] = result == 0
+		virtualMachine.processor.registers.F[.bit5] = (operand & 0x20) != 0
+		virtualMachine.processor.registers.F[.halfCarry] = (accumulator & 0x0F) < (operand & 0x0F)
+		virtualMachine.processor.registers.F[.bit3] = (operand & 0x08) != 0
+		virtualMachine.processor.registers.F[.parityOverflow] = (((accumulator ^ operand) & (accumulator ^ result)) & 0x80) != 0
+		virtualMachine.processor.registers.F[.addSubtract] = true
+		virtualMachine.processor.registers.F[.carry] = accumulator < operand
 	}
 }

@@ -1399,7 +1399,6 @@ extension IXOpcode {
 			case 0xF9:
 				self = .LD_SP_IX
 			default:
-				assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}
@@ -1965,7 +1964,6 @@ extension IXOpcode: Packed {
 			case 0xF9:
 				self = .LD_SP_IX
 			default:
-				assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}

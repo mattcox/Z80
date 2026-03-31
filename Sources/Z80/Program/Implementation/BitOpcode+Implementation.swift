@@ -12,522 +12,76 @@ extension BitOpcode {
 /// The function should return the number of CPU cycles needed to execute
 /// the instruction.
 ///
-	func execute(using virtualMachine: Z80CompatibleVirtualMachine) -> Int {
-		switch self {
-			case .RLC_B:
-				fatalError("Not Implemented")
-			case .RLC_C:
-				fatalError("Not Implemented")
-			case .RLC_D:
-				fatalError("Not Implemented")
-			case .RLC_E:
-				fatalError("Not Implemented")
-			case .RLC_H:
-				fatalError("Not Implemented")
-			case .RLC_L:
-				fatalError("Not Implemented")
-			case .RLC_$HL:
-				fatalError("Not Implemented")
-			case .RLC_A:
-				fatalError("Not Implemented")
-			case .RRC_B:
-				fatalError("Not Implemented")
-			case .RRC_C:
-				fatalError("Not Implemented")
-			case .RRC_D:
-				fatalError("Not Implemented")
-			case .RRC_E:
-				fatalError("Not Implemented")
-			case .RRC_H:
-				fatalError("Not Implemented")
-			case .RRC_L:
-				fatalError("Not Implemented")
-			case .RRC_$HL:
-				fatalError("Not Implemented")
-			case .RRC_A:
-				fatalError("Not Implemented")
-			case .RL_B:
-				fatalError("Not Implemented")
-			case .RL_C:
-				fatalError("Not Implemented")
-			case .RL_D:
-				fatalError("Not Implemented")
-			case .RL_E:
-				fatalError("Not Implemented")
-			case .RL_H:
-				fatalError("Not Implemented")
-			case .RL_L:
-				fatalError("Not Implemented")
-			case .RL_$HL:
-				fatalError("Not Implemented")
-			case .RL_A:
-				fatalError("Not Implemented")
-			case .RR_B:
-				fatalError("Not Implemented")
-			case .RR_C:
-				fatalError("Not Implemented")
-			case .RR_D:
-				fatalError("Not Implemented")
-			case .RR_E:
-				fatalError("Not Implemented")
-			case .RR_H:
-				fatalError("Not Implemented")
-			case .RR_L:
-				fatalError("Not Implemented")
-			case .RR_$HL:
-				fatalError("Not Implemented")
-			case .RR_A:
-				fatalError("Not Implemented")
-			case .SLA_B:
-				fatalError("Not Implemented")
-			case .SLA_C:
-				fatalError("Not Implemented")
-			case .SLA_D:
-				fatalError("Not Implemented")
-			case .SLA_E:
-				fatalError("Not Implemented")
-			case .SLA_H:
-				fatalError("Not Implemented")
-			case .SLA_L:
-				fatalError("Not Implemented")
-			case .SLA_$HL:
-				fatalError("Not Implemented")
-			case .SLA_A:
-				fatalError("Not Implemented")
-			case .SRA_B:
-				fatalError("Not Implemented")
-			case .SRA_C:
-				fatalError("Not Implemented")
-			case .SRA_D:
-				fatalError("Not Implemented")
-			case .SRA_E:
-				fatalError("Not Implemented")
-			case .SRA_H:
-				fatalError("Not Implemented")
-			case .SRA_L:
-				fatalError("Not Implemented")
-			case .SRA_$HL:
-				fatalError("Not Implemented")
-			case .SRA_A:
-				fatalError("Not Implemented")
-			case .SLL_B:
-				fatalError("Not Implemented")
-			case .SLL_C:
-				fatalError("Not Implemented")
-			case .SLL_D:
-				fatalError("Not Implemented")
-			case .SLL_E:
-				fatalError("Not Implemented")
-			case .SLL_H:
-				fatalError("Not Implemented")
-			case .SLL_L:
-				fatalError("Not Implemented")
-			case .SLL_$HL:
-				fatalError("Not Implemented")
-			case .SLL_A:
-				fatalError("Not Implemented")
-			case .SRL_B:
-				fatalError("Not Implemented")
-			case .SRL_C:
-				fatalError("Not Implemented")
-			case .SRL_D:
-				fatalError("Not Implemented")
-			case .SRL_E:
-				fatalError("Not Implemented")
-			case .SRL_H:
-				fatalError("Not Implemented")
-			case .SRL_L:
-				fatalError("Not Implemented")
-			case .SRL_$HL:
-				fatalError("Not Implemented")
-			case .SRL_A:
-				fatalError("Not Implemented")
-			case .BIT_0_B:
-				fatalError("Not Implemented")
-			case .BIT_0_C:
-				fatalError("Not Implemented")
-			case .BIT_0_D:
-				fatalError("Not Implemented")
-			case .BIT_0_E:
-				fatalError("Not Implemented")
-			case .BIT_0_H:
-				fatalError("Not Implemented")
-			case .BIT_0_L:
-				fatalError("Not Implemented")
-			case .BIT_0_$HL:
-				fatalError("Not Implemented")
-			case .BIT_0_A:
-				fatalError("Not Implemented")
-			case .BIT_1_B:
-				fatalError("Not Implemented")
-			case .BIT_1_C:
-				fatalError("Not Implemented")
-			case .BIT_1_D:
-				fatalError("Not Implemented")
-			case .BIT_1_E:
-				fatalError("Not Implemented")
-			case .BIT_1_H:
-				fatalError("Not Implemented")
-			case .BIT_1_L:
-				fatalError("Not Implemented")
-			case .BIT_1_$HL:
-				fatalError("Not Implemented")
-			case .BIT_1_A:
-				fatalError("Not Implemented")
-			case .BIT_2_B:
-				fatalError("Not Implemented")
-			case .BIT_2_C:
-				fatalError("Not Implemented")
-			case .BIT_2_D:
-				fatalError("Not Implemented")
-			case .BIT_2_E:
-				fatalError("Not Implemented")
-			case .BIT_2_H:
-				fatalError("Not Implemented")
-			case .BIT_2_L:
-				fatalError("Not Implemented")
-			case .BIT_2_$HL:
-				fatalError("Not Implemented")
-			case .BIT_2_A:
-				fatalError("Not Implemented")
-			case .BIT_3_B:
-				fatalError("Not Implemented")
-			case .BIT_3_C:
-				fatalError("Not Implemented")
-			case .BIT_3_D:
-				fatalError("Not Implemented")
-			case .BIT_3_E:
-				fatalError("Not Implemented")
-			case .BIT_3_H:
-				fatalError("Not Implemented")
-			case .BIT_3_L:
-				fatalError("Not Implemented")
-			case .BIT_3_$HL:
-				fatalError("Not Implemented")
-			case .BIT_3_A:
-				fatalError("Not Implemented")
-			case .BIT_4_B:
-				fatalError("Not Implemented")
-			case .BIT_4_C:
-				fatalError("Not Implemented")
-			case .BIT_4_D:
-				fatalError("Not Implemented")
-			case .BIT_4_E:
-				fatalError("Not Implemented")
-			case .BIT_4_H:
-				fatalError("Not Implemented")
-			case .BIT_4_L:
-				fatalError("Not Implemented")
-			case .BIT_4_$HL:
-				fatalError("Not Implemented")
-			case .BIT_4_A:
-				fatalError("Not Implemented")
-			case .BIT_5_B:
-				fatalError("Not Implemented")
-			case .BIT_5_C:
-				fatalError("Not Implemented")
-			case .BIT_5_D:
-				fatalError("Not Implemented")
-			case .BIT_5_E:
-				fatalError("Not Implemented")
-			case .BIT_5_H:
-				fatalError("Not Implemented")
-			case .BIT_5_L:
-				fatalError("Not Implemented")
-			case .BIT_5_$HL:
-				fatalError("Not Implemented")
-			case .BIT_5_A:
-				fatalError("Not Implemented")
-			case .BIT_6_B:
-				fatalError("Not Implemented")
-			case .BIT_6_C:
-				fatalError("Not Implemented")
-			case .BIT_6_D:
-				fatalError("Not Implemented")
-			case .BIT_6_E:
-				fatalError("Not Implemented")
-			case .BIT_6_H:
-				fatalError("Not Implemented")
-			case .BIT_6_L:
-				fatalError("Not Implemented")
-			case .BIT_6_$HL:
-				fatalError("Not Implemented")
-			case .BIT_6_A:
-				fatalError("Not Implemented")
-			case .BIT_7_B:
-				fatalError("Not Implemented")
-			case .BIT_7_C:
-				fatalError("Not Implemented")
-			case .BIT_7_D:
-				fatalError("Not Implemented")
-			case .BIT_7_E:
-				fatalError("Not Implemented")
-			case .BIT_7_H:
-				fatalError("Not Implemented")
-			case .BIT_7_L:
-				fatalError("Not Implemented")
-			case .BIT_7_$HL:
-				fatalError("Not Implemented")
-			case .BIT_7_A:
-				fatalError("Not Implemented")
-			case .RES_0_B:
-				fatalError("Not Implemented")
-			case .RES_0_C:
-				fatalError("Not Implemented")
-			case .RES_0_D:
-				fatalError("Not Implemented")
-			case .RES_0_E:
-				fatalError("Not Implemented")
-			case .RES_0_H:
-				fatalError("Not Implemented")
-			case .RES_0_L:
-				fatalError("Not Implemented")
-			case .RES_0_$HL:
-				fatalError("Not Implemented")
-			case .RES_0_A:
-				fatalError("Not Implemented")
-			case .RES_1_B:
-				fatalError("Not Implemented")
-			case .RES_1_C:
-				fatalError("Not Implemented")
-			case .RES_1_D:
-				fatalError("Not Implemented")
-			case .RES_1_E:
-				fatalError("Not Implemented")
-			case .RES_1_H:
-				fatalError("Not Implemented")
-			case .RES_1_L:
-				fatalError("Not Implemented")
-			case .RES_1_$HL:
-				fatalError("Not Implemented")
-			case .RES_1_A:
-				fatalError("Not Implemented")
-			case .RES_2_B:
-				fatalError("Not Implemented")
-			case .RES_2_C:
-				fatalError("Not Implemented")
-			case .RES_2_D:
-				fatalError("Not Implemented")
-			case .RES_2_E:
-				fatalError("Not Implemented")
-			case .RES_2_H:
-				fatalError("Not Implemented")
-			case .RES_2_L:
-				fatalError("Not Implemented")
-			case .RES_2_$HL:
-				fatalError("Not Implemented")
-			case .RES_2_A:
-				fatalError("Not Implemented")
-			case .RES_3_B:
-				fatalError("Not Implemented")
-			case .RES_3_C:
-				fatalError("Not Implemented")
-			case .RES_3_D:
-				fatalError("Not Implemented")
-			case .RES_3_E:
-				fatalError("Not Implemented")
-			case .RES_3_H:
-				fatalError("Not Implemented")
-			case .RES_3_L:
-				fatalError("Not Implemented")
-			case .RES_3_$HL:
-				fatalError("Not Implemented")
-			case .RES_3_A:
-				fatalError("Not Implemented")
-			case .RES_4_B:
-				fatalError("Not Implemented")
-			case .RES_4_C:
-				fatalError("Not Implemented")
-			case .RES_4_D:
-				fatalError("Not Implemented")
-			case .RES_4_E:
-				fatalError("Not Implemented")
-			case .RES_4_H:
-				fatalError("Not Implemented")
-			case .RES_4_L:
-				fatalError("Not Implemented")
-			case .RES_4_$HL:
-				fatalError("Not Implemented")
-			case .RES_4_A:
-				fatalError("Not Implemented")
-			case .RES_5_B:
-				fatalError("Not Implemented")
-			case .RES_5_C:
-				fatalError("Not Implemented")
-			case .RES_5_D:
-				fatalError("Not Implemented")
-			case .RES_5_E:
-				fatalError("Not Implemented")
-			case .RES_5_H:
-				fatalError("Not Implemented")
-			case .RES_5_L:
-				fatalError("Not Implemented")
-			case .RES_5_$HL:
-				fatalError("Not Implemented")
-			case .RES_5_A:
-				fatalError("Not Implemented")
-			case .RES_6_B:
-				fatalError("Not Implemented")
-			case .RES_6_C:
-				fatalError("Not Implemented")
-			case .RES_6_D:
-				fatalError("Not Implemented")
-			case .RES_6_E:
-				fatalError("Not Implemented")
-			case .RES_6_H:
-				fatalError("Not Implemented")
-			case .RES_6_L:
-				fatalError("Not Implemented")
-			case .RES_6_$HL:
-				fatalError("Not Implemented")
-			case .RES_6_A:
-				fatalError("Not Implemented")
-			case .RES_7_B:
-				fatalError("Not Implemented")
-			case .RES_7_C:
-				fatalError("Not Implemented")
-			case .RES_7_D:
-				fatalError("Not Implemented")
-			case .RES_7_E:
-				fatalError("Not Implemented")
-			case .RES_7_H:
-				fatalError("Not Implemented")
-			case .RES_7_L:
-				fatalError("Not Implemented")
-			case .RES_7_$HL:
-				fatalError("Not Implemented")
-			case .RES_7_A:
-				fatalError("Not Implemented")
-			case .SET_0_B:
-				fatalError("Not Implemented")
-			case .SET_0_C:
-				fatalError("Not Implemented")
-			case .SET_0_D:
-				fatalError("Not Implemented")
-			case .SET_0_E:
-				fatalError("Not Implemented")
-			case .SET_0_H:
-				fatalError("Not Implemented")
-			case .SET_0_L:
-				fatalError("Not Implemented")
-			case .SET_0_$HL:
-				fatalError("Not Implemented")
-			case .SET_0_A:
-				fatalError("Not Implemented")
-			case .SET_1_B:
-				fatalError("Not Implemented")
-			case .SET_1_C:
-				fatalError("Not Implemented")
-			case .SET_1_D:
-				fatalError("Not Implemented")
-			case .SET_1_E:
-				fatalError("Not Implemented")
-			case .SET_1_H:
-				fatalError("Not Implemented")
-			case .SET_1_L:
-				fatalError("Not Implemented")
-			case .SET_1_$HL:
-				fatalError("Not Implemented")
-			case .SET_1_A:
-				fatalError("Not Implemented")
-			case .SET_2_B:
-				fatalError("Not Implemented")
-			case .SET_2_C:
-				fatalError("Not Implemented")
-			case .SET_2_D:
-				fatalError("Not Implemented")
-			case .SET_2_E:
-				fatalError("Not Implemented")
-			case .SET_2_H:
-				fatalError("Not Implemented")
-			case .SET_2_L:
-				fatalError("Not Implemented")
-			case .SET_2_$HL:
-				fatalError("Not Implemented")
-			case .SET_2_A:
-				fatalError("Not Implemented")
-			case .SET_3_B:
-				fatalError("Not Implemented")
-			case .SET_3_C:
-				fatalError("Not Implemented")
-			case .SET_3_D:
-				fatalError("Not Implemented")
-			case .SET_3_E:
-				fatalError("Not Implemented")
-			case .SET_3_H:
-				fatalError("Not Implemented")
-			case .SET_3_L:
-				fatalError("Not Implemented")
-			case .SET_3_$HL:
-				fatalError("Not Implemented")
-			case .SET_3_A:
-				fatalError("Not Implemented")
-			case .SET_4_B:
-				fatalError("Not Implemented")
-			case .SET_4_C:
-				fatalError("Not Implemented")
-			case .SET_4_D:
-				fatalError("Not Implemented")
-			case .SET_4_E:
-				fatalError("Not Implemented")
-			case .SET_4_H:
-				fatalError("Not Implemented")
-			case .SET_4_L:
-				fatalError("Not Implemented")
-			case .SET_4_$HL:
-				fatalError("Not Implemented")
-			case .SET_4_A:
-				fatalError("Not Implemented")
-			case .SET_5_B:
-				fatalError("Not Implemented")
-			case .SET_5_C:
-				fatalError("Not Implemented")
-			case .SET_5_D:
-				fatalError("Not Implemented")
-			case .SET_5_E:
-				fatalError("Not Implemented")
-			case .SET_5_H:
-				fatalError("Not Implemented")
-			case .SET_5_L:
-				fatalError("Not Implemented")
-			case .SET_5_$HL:
-				fatalError("Not Implemented")
-			case .SET_5_A:
-				fatalError("Not Implemented")
-			case .SET_6_B:
-				fatalError("Not Implemented")
-			case .SET_6_C:
-				fatalError("Not Implemented")
-			case .SET_6_D:
-				fatalError("Not Implemented")
-			case .SET_6_E:
-				fatalError("Not Implemented")
-			case .SET_6_H:
-				fatalError("Not Implemented")
-			case .SET_6_L:
-				fatalError("Not Implemented")
-			case .SET_6_$HL:
-				fatalError("Not Implemented")
-			case .SET_6_A:
-				fatalError("Not Implemented")
-			case .SET_7_B:
-				fatalError("Not Implemented")
-			case .SET_7_C:
-				fatalError("Not Implemented")
-			case .SET_7_D:
-				fatalError("Not Implemented")
-			case .SET_7_E:
-				fatalError("Not Implemented")
-			case .SET_7_H:
-				fatalError("Not Implemented")
-			case .SET_7_L:
-				fatalError("Not Implemented")
-			case .SET_7_$HL:
-				fatalError("Not Implemented")
-			case .SET_7_A:
-				fatalError("Not Implemented")
-			case .unknown:
-				fatalError("Not Implemented")
+	func execute(using virtualMachine: Z80CompatibleVirtualMachine) throws -> Int {
+		if case .unknown(byte: _) = self {
+			throw Z80ExecutionError.unimplementedOpcode(opcode: "\(self)", programCounter: virtualMachine.processor.registers.PC.value)
+		}
+
+		guard let opcodeByte = bytes.first else {
+			throw Z80ExecutionError.invalidOpcode(byte: 0x00, programCounter: virtualMachine.processor.registers.PC.value)
+		}
+
+		let group = BitOperationSupport.group(for: opcodeByte)
+		let y = BitOperationSupport.operationY(for: opcodeByte)
+		let z = BitOperationSupport.targetZ(for: opcodeByte)
+		let target = BitOperationSupport.target(from: z)
+
+		switch group {
+			case 0x00:
+				let value = readValue(from: target, using: virtualMachine)
+				let result = BitOperationSupport.applyRotateShiftOperation(y, value: value, using: virtualMachine)
+				writeValue(result, to: target, using: virtualMachine)
+				return target == .memory ? 15 : 8
+
+			case 0x01:
+				let value = readValue(from: target, using: virtualMachine)
+				let undocumentedSource: UInt8
+				switch target {
+					case .memory:
+						undocumentedSource = UInt8(truncatingIfNeeded: virtualMachine.processor.registers.HL.value >> 8)
+					case .register:
+						undocumentedSource = value
+				}
+				BitOperationSupport.applyBitTest(
+					bit: y,
+					value: value,
+					using: virtualMachine,
+					undocumentedSource: undocumentedSource
+				)
+				return target == .memory ? 12 : 8
+
+			case 0x02:
+				let value = readValue(from: target, using: virtualMachine)
+				let result = BitOperationSupport.applyReset(bit: y, value: value)
+				writeValue(result, to: target, using: virtualMachine)
+				return target == .memory ? 15 : 8
+
+			case 0x03:
+				let value = readValue(from: target, using: virtualMachine)
+				let result = BitOperationSupport.applySet(bit: y, value: value)
+				writeValue(result, to: target, using: virtualMachine)
+				return target == .memory ? 15 : 8
+
+			default:
+				throw Z80ExecutionError.invalidOpcode(byte: opcodeByte, programCounter: virtualMachine.processor.registers.PC.value)
+		}
+	}
+
+	private func readValue(from target: BitOperationTarget, using virtualMachine: any Z80CompatibleVirtualMachine) -> UInt8 {
+		switch target {
+			case .memory:
+				return virtualMachine.memory.read(virtualMachine.processor.registers.HL.value)
+			case .register(let code):
+				return BitOperationSupport.readRegister(code: code, using: virtualMachine)
+		}
+	}
+
+	private func writeValue(_ value: UInt8, to target: BitOperationTarget, using virtualMachine: any Z80CompatibleVirtualMachine) {
+		switch target {
+			case .memory:
+				virtualMachine.memory.write(virtualMachine.processor.registers.HL.value, value)
+			case .register(let code):
+				BitOperationSupport.writeRegister(code: code, value: value, using: virtualMachine)
 		}
 	}
 }

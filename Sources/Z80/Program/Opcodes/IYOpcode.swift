@@ -1399,7 +1399,6 @@ extension IYOpcode {
 			case 0xF9:
 				self = .LD_SP_IY
 			default:
-				assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}
@@ -1965,7 +1964,6 @@ extension IYOpcode: Packed {
 			case 0xF9:
 				self = .LD_SP_IY
 			default:
-				assertionFailure("Unexpected byte")
 				self = .unknown(byte: byte)
 		}
 	}

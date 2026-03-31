@@ -34,8 +34,7 @@ let package = Package(
 	],
 	dependencies: [
 		.package(
-			url: "https://github.com/mattcox/EmulatorKit",
-			branch: "main"
+			path: "../EmulatorKit"
 		),
 		.package(
 			url: "https://github.com/mattcox/Pack",
