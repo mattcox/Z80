@@ -102,4 +102,61 @@ struct RegisterTests {
 		registers.R = 0b01010101
 		#expect(registers.IR.rawValue == 0b1111000001010101)
 	}
+
+	@Test("Swap subset only exchanges requested alternate register pairs")
+	func swapSubsetOnlyExchangesRequestedAlternateRegisterPairs() async throws {
+		var registers = Registers()
+		registers.BC = 0x1122
+		registers.DE = 0x3344
+		registers.HL = 0x5566
+		registers.A = 0x77
+		registers.F = [.carry]
+
+		// Move the first values into the alternate set.
+		registers.swap([.BC, .DE, .HL])
+		registers.BC = 0xA1A2
+		registers.DE = 0xB1B2
+		registers.HL = 0xC1C2
+
+		// Only BC/DE/HL should swap with alternates.
+		registers.swap([.BC, .DE, .HL])
+		#expect(registers.BC.rawValue == 0x1122)
+		#expect(registers.DE.rawValue == 0x3344)
+		#expect(registers.HL.rawValue == 0x5566)
+		#expect(registers.A.rawValue == 0x77)
+		#expect(registers.F[.carry])
+
+		// And swapping again should restore the newer primary values.
+		registers.swap([.BC, .DE, .HL])
+		#expect(registers.BC.rawValue == 0xA1A2)
+		#expect(registers.DE.rawValue == 0xB1B2)
+		#expect(registers.HL.rawValue == 0xC1C2)
+	}
+
+	@Test("Swap all exchanges complete primary and alternate banks")
+	func swapAllExchangesCompletePrimaryAndAlternateBanks() async throws {
+		var registers = Registers()
+		registers.AF = 0x1234
+		registers.BC = 0x2345
+		registers.DE = 0x3456
+		registers.HL = 0x4567
+		registers.I = 0xAB
+		registers.R = 0xCD
+
+		registers.swapAll()
+		registers.AF = 0x9ABC
+		registers.BC = 0xBCDE
+		registers.DE = 0xCDEF
+		registers.HL = 0xDEF0
+		registers.I = 0x12
+		registers.R = 0x34
+
+		registers.swapAll()
+		#expect(registers.AF.rawValue == 0x1234)
+		#expect(registers.BC.rawValue == 0x2345)
+		#expect(registers.DE.rawValue == 0x3456)
+		#expect(registers.HL.rawValue == 0x4567)
+		#expect(registers.I.rawValue == 0xAB)
+		#expect(registers.R.rawValue == 0xCD)
+	}
 }

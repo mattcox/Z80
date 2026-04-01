@@ -131,6 +131,36 @@ struct StepAndProgramTests {
 		#expect(vm.processor.registers.PC.value == 0x0002)
 	}
 
+	@Test("EXX swaps BC/DE/HL with alternate set")
+	func exxSwapsPrimaryAndAlternateBCDEHL() throws {
+		let vm = TestVirtualMachine(program: [
+			0xD9, // EXX
+			0xD9  // EXX
+		])
+
+		vm.processor.registers.BC.value = 0x1122
+		vm.processor.registers.DE.value = 0x3344
+		vm.processor.registers.HL.value = 0x5566
+
+		// Seed alternate BC/DE/HL using a direct swap, then set the new primary values.
+		vm.processor.registers.swap([.BC, .DE, .HL])
+		vm.processor.registers.BC.value = 0xA1A2
+		vm.processor.registers.DE.value = 0xB1B2
+		vm.processor.registers.HL.value = 0xC1C2
+
+		let firstCycles = try vm.processor.step(using: vm)
+		#expect(firstCycles == 4)
+		#expect(vm.processor.registers.BC.value == 0x1122)
+		#expect(vm.processor.registers.DE.value == 0x3344)
+		#expect(vm.processor.registers.HL.value == 0x5566)
+
+		let secondCycles = try vm.processor.step(using: vm)
+		#expect(secondCycles == 4)
+		#expect(vm.processor.registers.BC.value == 0xA1A2)
+		#expect(vm.processor.registers.DE.value == 0xB1B2)
+		#expect(vm.processor.registers.HL.value == 0xC1C2)
+	}
+
 	@Test("Unknown ED opcode variant executes as NOP")
 	func unknownEDOpcodeVariantExecutesAsNOP() throws {
 		let vm = TestVirtualMachine(program: [0x00])

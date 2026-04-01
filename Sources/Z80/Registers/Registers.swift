@@ -320,9 +320,17 @@ extension Registers {
 ///   - registers: The registers to swap.
 ///
 	mutating func swap(_ registers: Set<Register>) {
-		for register in Register.allCases {
+		for register in registers {
 			self.swap(register)
 		}
+	}
+
+/// Swaps all swappable primary/alternate register values.
+///
+/// This is an explicit helper for full-bank swaps and avoids relying on the
+/// optional overload default.
+	mutating func swapAll() {
+		swap(nil)
 	}
 
 /// Swaps all or the specified register values.
