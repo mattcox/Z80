@@ -13,7 +13,7 @@ import Foundation
 ///
 /// It provides software emulation of all Z80 instructions and behaviours.
 ///
-public class Z80: Processor {
+public final class Z80: Processor {
 	public enum InterruptMode: UInt8, Sendable {
 		case mode0 = 0
 		case mode1 = 1
@@ -243,15 +243,14 @@ public extension Z80 {
 		return cycles
 	}
 	
-	private func opcodeWindow(from memory: any Z80CompatibleMemoryBus, at address: UInt16, byteCount: Int = 4) -> Data {
-		var bytes: [UInt8] = []
-		bytes.reserveCapacity(byteCount)
-		
-		for i in 0..<byteCount {
-			bytes.append(memory.read(address &+ UInt16(i)))
-		}
-		
-		return Data(bytes)
+	/// The four bytes at `address`: enough to decode any Z80 instruction.
+	private func opcodeWindow(from memory: any Z80CompatibleMemoryBus, at address: UInt16) -> OpcodeWindow {
+		OpcodeWindow(
+			memory.read(address),
+			memory.read(address &+ 1),
+			memory.read(address &+ 2),
+			memory.read(address &+ 3)
+		)
 	}
 
 	private func serviceMaskableInterrupt(using virtualMachine: any Z80CompatibleVirtualMachine) -> Int {
@@ -284,11 +283,14 @@ public extension Z80 {
 		}
 	}
 
+	/// Advances the 7-bit refresh counter in R, leaving bit 7 alone (only
+	/// `LD R,A` changes bit 7).
 	private func incrementRefreshRegister(times: Int = 1) {
-		for _ in 0..<max(times, 0) {
-			let current = registers.R.value
-			let incremented = (current &+ 1) & 0x7F
-			registers.R.value = (current & 0x80) | incremented
+		guard times > 0 else {
+			return
 		}
+		let current = registers.R.value
+		let incremented = (current &+ UInt8(truncatingIfNeeded: times)) & 0x7F
+		registers.R.value = (current & 0x80) | incremented
 	}
 }

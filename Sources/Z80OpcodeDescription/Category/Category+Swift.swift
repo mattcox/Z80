@@ -221,7 +221,8 @@ extension Category {
 			"extension \(self.name) {"
 			
 			"""
-			/// Decodes the opcode and parameters from a Data object.
+			/// Decodes the opcode and parameters from a byte source: `Data` for the
+			/// disassembler, or the CPU's allocation-free `OpcodeWindow`.
 			///
 			/// The offset to read from is provided, which is updated as bytes are read
 			/// from the data object.
@@ -233,7 +234,7 @@ extension Category {
 			"""
 			
 			String(indentation: .tab) {
-				"init(from data: Data, offset: inout Int) {"
+				"init<Bytes: OpcodeByteSource>(from data: Bytes, offset: inout Int) {"
 				
 				String(indentation: .tab) {
 					// If the displacement byte is included for this category,

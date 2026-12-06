@@ -316,14 +316,16 @@ extension IYOpcode {
 	}
 
 	private func executeIgnoredPrefixOpcode(byte: UInt8, using virtualMachine: any Z80CompatibleVirtualMachine) throws -> Int {
-		var bytes: [UInt8] = [byte]
 		let nextAddress = virtualMachine.processor.registers.PC.value
-		for i in 0..<3 {
-			bytes.append(virtualMachine.memory.read(nextAddress &+ UInt16(i)))
-		}
+		let window = OpcodeWindow(
+			byte,
+			virtualMachine.memory.read(nextAddress),
+			virtualMachine.memory.read(nextAddress &+ 1),
+			virtualMachine.memory.read(nextAddress &+ 2)
+		)
 
 		var offset = 0
-		let opcode = Opcode(from: Data(bytes), offset: &offset)
+		let opcode = Opcode(from: window, offset: &offset)
 		if case .unknown(let unknownByte) = opcode {
 			throw Z80ExecutionError.invalidOpcode(byte: unknownByte, programCounter: nextAddress &- 1)
 		}

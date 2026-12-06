@@ -3317,7 +3317,8 @@ enum Opcode {
 }
 
 extension Opcode {
-/// Decodes the opcode and parameters from a Data object.
+/// Decodes the opcode and parameters from a byte source: `Data` for the
+/// disassembler, or the CPU's allocation-free `OpcodeWindow`.
 ///
 /// The offset to read from is provided, which is updated as bytes are read
 /// from the data object.
@@ -3326,7 +3327,7 @@ extension Opcode {
 ///   - data: The data object containing the opcode to decode.
 ///   - offset: The offset in the data object to read from.
 ///
-	init(from data: Data, offset: inout Int) {
+	init<Bytes: OpcodeByteSource>(from data: Bytes, offset: inout Int) {
 		let byte: UInt8 = data.read(&offset)
 		
 		switch byte {
