@@ -53,7 +53,7 @@ extension Opcode {
 				
 				// Update the flags.
 				//
-				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[4] == false && modifiedRegister[4] == true
+				virtualMachine.processor.registers.F[.halfCarry] = (originalRegister.value & 0x0F) == 0x0F // carry out of bit 3
 				virtualMachine.processor.registers.F[.addSubtract] = false
 				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
@@ -160,7 +160,7 @@ extension Opcode {
 				
 				// Update the flags.
 				//
-				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[4] == false && modifiedRegister[4] == true
+				virtualMachine.processor.registers.F[.halfCarry] = (originalRegister.value & 0x0F) == 0x0F // carry out of bit 3
 				virtualMachine.processor.registers.F[.addSubtract] = false
 				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
@@ -275,7 +275,7 @@ extension Opcode {
 				
 				// Update the flags.
 				//
-				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[4] == false && modifiedRegister[4] == true
+				virtualMachine.processor.registers.F[.halfCarry] = (originalRegister.value & 0x0F) == 0x0F // carry out of bit 3
 				virtualMachine.processor.registers.F[.addSubtract] = false
 				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
@@ -392,7 +392,7 @@ extension Opcode {
 				
 				// Update the flags.
 				//
-				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[4] == false && modifiedRegister[4] == true
+				virtualMachine.processor.registers.F[.halfCarry] = (originalRegister.value & 0x0F) == 0x0F // carry out of bit 3
 				virtualMachine.processor.registers.F[.addSubtract] = false
 				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
@@ -476,7 +476,7 @@ extension Opcode {
 				// provided address.
 				//
 				virtualMachine.memory.write(value: virtualMachine.processor.registers.HL.value, to: address)
-				return 20
+				return 16
 				
 			case .INC_HL:
 				// Increments the value of the 16-bit HL register by one.
@@ -494,7 +494,7 @@ extension Opcode {
 				
 				// Update the flags.
 				//
-				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[4] == false && modifiedRegister[4] == true
+				virtualMachine.processor.registers.F[.halfCarry] = (originalRegister.value & 0x0F) == 0x0F // carry out of bit 3
 				virtualMachine.processor.registers.F[.addSubtract] = false
 				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
@@ -618,7 +618,7 @@ extension Opcode {
 				//
 				let value: UInt16 = virtualMachine.memory.read(valueOfType: UInt16.self, from: address)
 				virtualMachine.processor.registers.HL.value = value
-				return 20
+				return 16
 				
 			case .DEC_HL:
 				// Decrement the value of the 16-bit HL register by one.
@@ -636,7 +636,7 @@ extension Opcode {
 				
 				// Update the flags.
 				//
-				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[4] == false && modifiedRegister[4] == true
+				virtualMachine.processor.registers.F[.halfCarry] = (originalRegister.value & 0x0F) == 0x0F // carry out of bit 3
 				virtualMachine.processor.registers.F[.addSubtract] = false
 				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
@@ -735,7 +735,7 @@ extension Opcode {
 				
 				// Update the flags.
 				//
-				virtualMachine.processor.registers.F[.halfCarry] = originalValue[4] == false && modifiedValue[4] == true
+				virtualMachine.processor.registers.F[.halfCarry] = (originalValue.value & 0x0F) == 0x0F // carry out of bit 3
 				virtualMachine.processor.registers.F[.addSubtract] = false
 				virtualMachine.processor.registers.F[.parityOverflow] = (originalValue == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedValue[7]
@@ -855,7 +855,7 @@ extension Opcode {
 				
 				// Update the flags.
 				//
-				virtualMachine.processor.registers.F[.halfCarry] = originalRegister[4] == false && modifiedRegister[4] == true
+				virtualMachine.processor.registers.F[.halfCarry] = (originalRegister.value & 0x0F) == 0x0F // carry out of bit 3
 				virtualMachine.processor.registers.F[.addSubtract] = false
 				virtualMachine.processor.registers.F[.parityOverflow] = (originalRegister == 0x7F)
 				virtualMachine.processor.registers.F[.sign] = modifiedRegister[7]
@@ -1603,7 +1603,7 @@ extension Opcode {
 				// counter, effectively returning from a subroutine.
 				//
 				virtualMachine.processor.registers.PC.value = popStack16(from: virtualMachine)
-				return 11
+				return 10
 				
 			case .JP_Z_nn(let immediate):
 				// If the zero flag is set, set the program counter to the

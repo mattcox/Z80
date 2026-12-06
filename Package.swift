@@ -77,6 +77,9 @@ let package = Package(
 			name: "Z80Tests",
 			dependencies: [
 				"Z80"
+			],
+			resources: [
+				.copy("Resources")
 			]
 		)
 	]

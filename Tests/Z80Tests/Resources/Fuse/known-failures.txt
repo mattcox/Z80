@@ -1,0 +1,30 @@
+# Fuse cases the current Z80 core gets wrong (2026-12-06: 1336/1356 pass,
+# after fixing INC half-carry and LD (nn),HL / LD HL,(nn) / RET timing).
+# FuseTests fails if any other case fails, or if one of these starts passing.
+# Regenerate with: FUSE_LIST_FAILURES=1 swift test --filter FuseTests
+
+# Undocumented flags 3 and 5 of BIT n,(HL) come from MEMPTR, which isn't modelled
+cb46
+cb46_1
+cb46_2
+cb46_3
+cb46_4
+cb4e
+cb56
+cb5e
+cb66
+cb6e
+cb76
+cb7e
+
+# Undocumented flags of repeating block I/O and compare instructions when they repeat
+edb2_1    # INIR
+edb3_1    # OTIR
+edb9_2    # CPDR
+edbb_1    # OTDR
+
+# Conventions and edge cases
+76        # HALT: Fuse leaves PC on the HALT opcode; this core moves past it
+fb        # EI: IFF1/IFF2 should be set straight away (only interrupt acceptance is delayed)
+ed6e      # ED 6E (undocumented IM): should select IM 0
+ddfd00    # Chained DD/FD prefixes: R should count every prefix byte
