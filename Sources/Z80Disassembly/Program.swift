@@ -1,6 +1,6 @@
 //
 //  Program.swift
-//  Z80
+//  Z80Disassembly
 //
 //  Created by Matt Cox on 02/10/2024.
 //  Copyright © 2024 Matt Cox. All rights reserved.
@@ -8,6 +8,7 @@
 
 import EmulatorKit
 import Foundation
+import Z80
 
 /// Errors that can occur while parsing/disassembling a program.
 public enum ProgramError: Error {
@@ -24,7 +25,7 @@ extension ProgramError: Sendable {
 
 }
 
-/// A program that can be executed on the Z80 CPU.
+/// A block of Z80 machine code that can be disassembled into assembly text.
 ///
 public struct Program {
 /// The program data.
@@ -59,13 +60,17 @@ extension Program: Disassembled {
 				let remainingByteCount = data.count - instructionOffset
 				let byteCount = min(4, remainingByteCount)
 				
-				var bytes = Array(data[instructionOffset..<(instructionOffset + byteCount)])
-				if bytes.count < 4 {
-					bytes.append(contentsOf: repeatElement(0, count: 4 - bytes.count))
+				// Decode from the same 4-byte window the CPU uses, padding past
+				// the end with zeros; the size check below catches an
+				// instruction that runs off the end.
+				func byte(_ index: Int) -> UInt8 {
+					index < byteCount ? data[data.startIndex + instructionOffset + index] : 0
 				}
-				
 				var localOffset = 0
-				let opcode = Opcode(from: Data(bytes), offset: &localOffset)
+				let opcode = Opcode(
+					from: OpcodeWindow(byte(0), byte(1), byte(2), byte(3)),
+					offset: &localOffset
+				)
 				if let byte = unknownByte(in: opcode) {
 					throw ProgramError.invalidOpcode(byte: byte, offset: instructionOffset)
 				}

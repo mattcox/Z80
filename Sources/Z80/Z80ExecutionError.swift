@@ -5,7 +5,6 @@
 //  Created by Codex on 2026-03-30.
 //
 
-import Foundation
 
 /// Runtime errors that can occur while executing Z80 instructions.
 public enum Z80ExecutionError: Error {

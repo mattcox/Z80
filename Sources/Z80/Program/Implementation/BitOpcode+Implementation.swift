@@ -17,10 +17,7 @@ extension BitOpcode {
 			throw Z80ExecutionError.unimplementedOpcode(opcode: "\(self)", programCounter: virtualMachine.processor.registers.PC.value)
 		}
 
-		guard let opcodeByte = bytes.first else {
-			throw Z80ExecutionError.invalidOpcode(byte: 0x00, programCounter: virtualMachine.processor.registers.PC.value)
-		}
-
+		let opcodeByte = self.opcodeByte
 		let group = BitOperationSupport.group(for: opcodeByte)
 		let y = BitOperationSupport.operationY(for: opcodeByte)
 		let z = BitOperationSupport.targetZ(for: opcodeByte)

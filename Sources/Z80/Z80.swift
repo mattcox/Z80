@@ -7,7 +7,7 @@
 //
 
 import EmulatorKit
-import Foundation
+import Foundation // Measurement, for clockRate. The Phase 4 core takes a plain frequency.
 
 /// A software implementation of the Z80 CPU.
 ///

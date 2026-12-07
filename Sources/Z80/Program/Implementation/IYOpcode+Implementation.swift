@@ -6,7 +6,6 @@
 //  Copyright © 2024 Matt Cox. All rights reserved.
 //
 
-import Foundation
 
 extension IYOpcode {
 /// Executes the opcode on the provided system.

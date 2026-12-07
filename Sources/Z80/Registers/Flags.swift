@@ -6,7 +6,6 @@
 //  Copyright © 2024 Matt Cox. All rights reserved.
 //
 
-import Foundation
 
 /// A set of flags that customizing operations on the CPU.
 ///

@@ -20,6 +20,12 @@ let package = Package(
 			]
 		),
 		.library(
+			name: "Z80Disassembly",
+			targets: [
+				"Z80Disassembly"
+			]
+		),
+		.library(
 			name: "Z80OpcodeDescription",
 			targets: [
 				"Z80OpcodeDescription"
@@ -53,9 +59,15 @@ let package = Package(
 		.target(
 			name: "Z80",
 			dependencies: [
+				"EmulatorKit"
+			]
+		),
+		.target(
+			name: "Z80Disassembly",
+			dependencies: [
 				"EmulatorKit",
 				"Pack",
-				"Z80OpcodeDescription"
+				"Z80"
 			]
 		),
 		.target(
@@ -71,6 +83,12 @@ let package = Package(
 			dependencies: [
 				.product(name: "ArgumentParser", package: "swift-argument-parser"),
 				.target(name: "Z80OpcodeDescription")
+			]
+		),
+		.testTarget(
+			name: "Z80DisassemblyTests",
+			dependencies: [
+				"Z80Disassembly"
 			]
 		),
 		.testTarget(

@@ -6,7 +6,6 @@
 //  Copyright © 2024 Matt Cox. All rights reserved.
 //
 
-import Foundation
 
 /// An identifier for a specific flag used for customizing operations on the
 /// CPU.

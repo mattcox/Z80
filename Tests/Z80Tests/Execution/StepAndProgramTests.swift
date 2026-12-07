@@ -3001,64 +3001,6 @@ struct StepAndProgramTests {
 		}
 	}
 
-	@Test("Disassembler returns full output for valid bytes")
-	func disassemblerReturnsFullOutputForValidBytes() throws {
-		let program = Program(data: Data([0x00, 0x00]))
-		let output = try program.disassembled
-
-		#expect(output == "NOP\nNOP")
-	}
-
-	@Test("Disassembler throws on truncated instruction")
-	func disassemblerThrowsOnTruncatedInstruction() throws {
-		let program = Program(data: Data([0x01, 0x34]))
-		var receivedUnexpectedEndOfProgram = false
-
-		do {
-			_ = try program.disassembled
-			Issue.record("Expected disassembler to throw")
-		}
-		catch let error as ProgramError {
-			switch error {
-				case .unexpectedEndOfProgram:
-					receivedUnexpectedEndOfProgram = true
-				default:
-					Issue.record("Expected unexpectedEndOfProgram, got \(error)")
-			}
-		}
-		catch {
-			Issue.record("Unexpected error: \(error)")
-		}
-
-		#expect(receivedUnexpectedEndOfProgram)
-	}
-
-	@Test("Disassembler throws invalidOpcode for unknown ED-prefixed opcode")
-	func disassemblerThrowsInvalidOpcodeForUnknownEDPrefixedOpcode() throws {
-		let program = Program(data: Data([0xED, 0x00]))
-		var receivedInvalidOpcode = false
-
-		do {
-			_ = try program.disassembled
-			Issue.record("Expected disassembler to throw")
-		}
-		catch let error as ProgramError {
-			switch error {
-				case .invalidOpcode(let byte, let offset):
-					receivedInvalidOpcode = true
-					#expect(byte == 0x00)
-					#expect(offset == 0)
-				default:
-					Issue.record("Expected invalidOpcode, got \(error)")
-			}
-		}
-		catch {
-			Issue.record("Unexpected error: \(error)")
-		}
-
-		#expect(receivedInvalidOpcode)
-	}
-
 	@Test("Primary opcode table single-steps without throwing")
 	func primaryOpcodeTableSingleStepsWithoutThrowing() throws {
 		for byte in UInt8.min...UInt8.max {
@@ -3430,7 +3372,7 @@ struct StepAndProgramTests {
 
 	private func isUnknownEDOpcode(_ byte: UInt8) -> Bool {
 		var offset = 0
-		let opcode = ExtendedOpcode(from: Data([byte, 0x00, 0x00, 0x00]), offset: &offset)
+		let opcode = ExtendedOpcode(from: OpcodeWindow(byte, 0x00, 0x00, 0x00), offset: &offset)
 		if case .unknown(let unknownByte) = opcode {
 			return unknownByte == byte
 		}
@@ -3439,7 +3381,7 @@ struct StepAndProgramTests {
 
 	private func isUnknownIXOpcode(_ byte: UInt8) -> Bool {
 		var offset = 0
-		let opcode = IXOpcode(from: Data([byte, 0x00, 0x00, 0x00]), offset: &offset)
+		let opcode = IXOpcode(from: OpcodeWindow(byte, 0x00, 0x00, 0x00), offset: &offset)
 		if case .unknown(let unknownByte) = opcode {
 			return unknownByte == byte
 		}
@@ -3448,7 +3390,7 @@ struct StepAndProgramTests {
 
 	private func isUnknownIYOpcode(_ byte: UInt8) -> Bool {
 		var offset = 0
-		let opcode = IYOpcode(from: Data([byte, 0x00, 0x00, 0x00]), offset: &offset)
+		let opcode = IYOpcode(from: OpcodeWindow(byte, 0x00, 0x00, 0x00), offset: &offset)
 		if case .unknown(let unknownByte) = opcode {
 			return unknownByte == byte
 		}

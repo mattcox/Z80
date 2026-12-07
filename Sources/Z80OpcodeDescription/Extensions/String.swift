@@ -59,14 +59,24 @@ enum Indentation {
 }
 
 extension String {
-/// Convert a ``Category`` into a string containing swift source code
-/// describing the category.
+/// Convert a ``Category`` into a string containing the swift source code
+/// for the `Z80` module: the opcode enum and its decoder.
 ///
 /// - Parameters:
 ///   - category: The category to convert into swift source code.
 ///
 	public init(syntaxFor category: Category) {
-		self = category.swift
+		self = category.coreSwift
+	}
+
+/// Convert a ``Category`` into a string containing the swift source code
+/// for its desktop-only disassembly extensions.
+///
+/// - Parameters:
+///   - category: The category to convert.
+///
+	public init(disassemblySyntaxFor category: Category) {
+		self = category.disassemblySwift
 	}
 
 /// Convert a ``Category`` into a string containing documentation in docc

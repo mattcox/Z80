@@ -23,7 +23,10 @@ struct Application: AsyncParsableCommand {
 	@Option(name: .shortAndLong, help: "An optional path to a directory to write the output files. If this is not defined, the current directory will be used.", transform: URL.init(fileURLWithPath:))
 	var output: URL?
 	
-	@Flag(name: .shortAndLong, help: "Output swift source files for the opcode definitions.")
+	@Option(help: "An optional directory for the desktop-only disassembly source files (Sources/Z80Disassembly/Opcodes). If this is not defined, the output directory is used.", transform: URL.init(fileURLWithPath:))
+	var disassemblyOutput: URL?
+	
+	@Flag(name: .shortAndLong, help: "Output swift source files for the opcode definitions: the core decoder for the Z80 module, and the disassembly extensions for Z80Disassembly.")
 	var swift: Bool = false
 	
 	@Flag(name: .shortAndLong, help: "Output documentation files for each opcode definition.")
@@ -34,10 +37,10 @@ struct Application: AsyncParsableCommand {
 			throw ApplicationError.fileNotFound(at: input)
 		}
 		
-		if let output {
+		for directory in [output, disassemblyOutput].compactMap({ $0 }) {
 			var isDirectory: ObjCBool = ObjCBool(false)
-			guard FileManager.default.fileExists(atPath: output.path(), isDirectory: &isDirectory), isDirectory.boolValue else {
-				throw ApplicationError.notADirectory(output)
+			guard FileManager.default.fileExists(atPath: directory.path(), isDirectory: &isDirectory), isDirectory.boolValue else {
+				throw ApplicationError.notADirectory(directory)
 			}
 		}
 	}
@@ -62,9 +65,13 @@ struct Application: AsyncParsableCommand {
 		// each category.
 		//
 		if swift {
+			let disassemblyOutput = disassemblyOutput ?? output
 			for category in categories {
-				let url = output.appending(component: category.name).appendingPathExtension("swift")
+				let url = output.appending(component: category.coreFileName)
 				try String(syntaxFor: category).write(to: url, atomically: true, encoding: .utf8)
+				
+				let disassemblyURL = disassemblyOutput.appending(component: category.disassemblyFileName)
+				try String(disassemblySyntaxFor: category).write(to: disassemblyURL, atomically: true, encoding: .utf8)
 			}
 		}
 		

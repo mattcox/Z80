@@ -17,13 +17,7 @@ extension IYBitOpcode {
 			throw Z80ExecutionError.unimplementedOpcode(opcode: "\(self)", programCounter: virtualMachine.processor.registers.PC.value)
 		}
 
-		let encoded = bytes
-		guard encoded.count == 2 else {
-			throw Z80ExecutionError.invalidOpcode(byte: 0x00, programCounter: virtualMachine.processor.registers.PC.value)
-		}
-
-		let displacement = Int8(bitPattern: encoded[0])
-		let opcodeByte = encoded[1]
+		let opcodeByte = self.opcodeByte
 		let group = BitOperationSupport.group(for: opcodeByte)
 		let y = BitOperationSupport.operationY(for: opcodeByte)
 		let z = BitOperationSupport.targetZ(for: opcodeByte)

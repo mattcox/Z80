@@ -6,7 +6,6 @@
 //  Copyright © 2024 Matt Cox. All rights reserved.
 //
 
-import Foundation
 
 /// An identifier for a specific register that hold the runtime state of the
 /// CPU.
