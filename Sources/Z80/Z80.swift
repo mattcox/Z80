@@ -13,7 +13,7 @@ import Foundation
 ///
 /// It provides software emulation of all Z80 instructions and behaviours.
 ///
-public final class Z80: Processor {
+public final class Z80 {
 	public enum InterruptMode: UInt8, Sendable {
 		case mode0 = 0
 		case mode1 = 1

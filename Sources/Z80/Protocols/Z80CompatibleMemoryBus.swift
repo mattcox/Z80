@@ -10,7 +10,7 @@ import EmulatorKit
 
 /// A memory bus configured for use with the Z80 CPU.
 ///
-public protocol Z80CompatibleMemoryBus: MemoryBus where Address == UInt16, Value == UInt8 {
+public protocol Z80CompatibleMemoryBus: Bus where Address == UInt16, Value == UInt8 {
 	
 }
 
