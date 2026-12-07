@@ -16,20 +16,37 @@ import Z80Core
 /// cycle, which is what exact Spectrum contention depends on.
 @Suite("Z80CPU Fuse conformance")
 struct CoreFuseTests {
+	/// Cases that stop while a block instruction repeats. Fuse predates the
+	/// 2018 findings on the real chip, which Z80Core follows: a repeat takes
+	/// bits 3 and 5 from PC, and block I/O also changes H and P/V. The
+	/// SingleStepTests vectors in ``CoreStepTests`` check those flags.
+	static let repeatingBlockCases: Set<String> = ["edb2_1", "edb3_1", "edb9_2", "edbb_1"]
+
 	@Test("Every Fuse case matches, including bus events and MEMPTR")
 	func allCasesMatch() throws {
 		let cases = try FuseCase.loadAll()
 		#expect(cases.count > 1_000, "Expected over a thousand Fuse cases, found \(cases.count)")
 
 		var failures: [String] = []
+		var repeatingFlagCases: [String] = []
 		for testCase in cases {
 			let mismatches = testCase.run()
-			if !mismatches.isEmpty {
-				failures.append("\(testCase.name): \(mismatches.joined(separator: ", "))")
+			if mismatches.isEmpty {
+				continue
 			}
+			if Self.repeatingBlockCases.contains(testCase.name),
+			   mismatches == ["F differs only in bits 3, 5, H and P/V"] {
+				repeatingFlagCases.append(testCase.name)
+				continue
+			}
+			failures.append("\(testCase.name): \(mismatches.joined(separator: ", "))")
 		}
+		#expect(
+			repeatingFlagCases.count == Self.repeatingBlockCases.count,
+			"Expected the flags of \(Self.repeatingBlockCases.sorted()) to differ from Fuse, got \(repeatingFlagCases)"
+		)
 
-		print("Z80CPU Fuse: \(cases.count - failures.count)/\(cases.count) cases pass")
+		print("Z80CPU Fuse: \(cases.count - failures.count - repeatingFlagCases.count)/\(cases.count) cases match exactly, \(repeatingFlagCases.count) differ only in a repeating block instruction's flags")
 		#expect(failures.isEmpty, "\(failures.count) Fuse case(s) failed:\n\(failures.joined(separator: "\n"))")
 	}
 }
@@ -78,7 +95,14 @@ extension FuseCase {
 			}
 		}
 
-		check("AF", cpu.af, expected.af)
+		let repeatFlags = Z80CPU.Flag.bits3And5 | Z80CPU.Flag.halfCarry | Z80CPU.Flag.parityOverflow
+		let flagDifference = UInt8(truncatingIfNeeded: cpu.af ^ expected.af)
+		if cpu.af >> 8 == expected.af >> 8 && flagDifference != 0 && flagDifference & ~repeatFlags == 0 {
+			mismatches.append("F differs only in bits 3, 5, H and P/V")
+		}
+		else {
+			check("AF", cpu.af, expected.af)
+		}
 		check("BC", cpu.bc, expected.bc)
 		check("DE", cpu.de, expected.de)
 		check("HL", cpu.hl, expected.hl)

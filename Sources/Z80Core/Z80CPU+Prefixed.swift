@@ -54,6 +54,7 @@ extension Z80CPU {
 				let value = input(bc, &bus)
 				wz = bc &+ 1
 				f = (f & Flag.carry) | Self.signZeroBitsParity(value)
+				nextQ = f
 				if y != 6 {
 					setRegister(y, value)
 				}
@@ -104,10 +105,12 @@ extension Z80CPU {
 				internalCycles(1, at: ir, &bus)
 				a = i
 				f = (f & Flag.carry) | Self.signZeroBits(a) | (iff2 ? Flag.parityOverflow : 0)
+				nextQ = f
 			case 0x5F: // LD A,R
 				internalCycles(1, at: ir, &bus)
 				a = r
 				f = (f & Flag.carry) | Self.signZeroBits(a) | (iff2 ? Flag.parityOverflow : 0)
+				nextQ = f
 			case 0x67, 0x6F: // RRD, RLD                     hl:3 hl:1 x4 hl:3
 				rotateDigits(left: opcode == 0x6F, &bus)
 			case 0xA0, 0xA8, 0xB0, 0xB8: // LDI, LDD, LDIR, LDDR
@@ -137,6 +140,7 @@ extension Z80CPU {
 			a = (a & 0xF0) | (value & 0x0F)
 		}
 		f = (f & Flag.carry) | Self.signZeroBitsParity(a)
+		nextQ = f
 		wz = hl &+ 1
 	}
 
@@ -159,6 +163,7 @@ extension Z80CPU {
 			| (bc != 0 ? Flag.parityOverflow : 0)
 			| (undocumented & Flag.bit3)
 			| ((undocumented & 0x02) << 4)
+		nextQ = f
 
 		if repeats && bc != 0 {
 			internalCycles(5, at: destination, &bus)
@@ -189,6 +194,7 @@ extension Z80CPU {
 			| (result & Flag.sign)
 			| (undocumented & Flag.bit3)
 			| ((undocumented & 0x02) << 4)
+		nextQ = f
 
 		if repeats && bc != 0 && result != 0 {
 			internalCycles(5, at: address, &bus)
@@ -214,6 +220,7 @@ extension Z80CPU {
 		if repeats && b != 0 {
 			internalCycles(5, at: address, &bus)
 			repeatBlockInstruction()
+			adjustRepeatingInputOutputFlags(value)
 		}
 	}
 
@@ -233,6 +240,7 @@ extension Z80CPU {
 		if repeats && b != 0 {
 			internalCycles(5, at: bc, &bus)
 			repeatBlockInstruction()
+			adjustRepeatingInputOutputFlags(value)
 		}
 	}
 
@@ -244,11 +252,38 @@ extension Z80CPU {
 			| (value & 0x80 != 0 ? Flag.subtract : 0)
 			| (sum > 0xFF ? Flag.halfCarry | Flag.carry : 0)
 			| Self.parity(UInt8(truncatingIfNeeded: sum) & 0x07 ^ b)
+		nextQ = f
 	}
 
 /// Rewinds PC to run a repeating block instruction again.
+///
+/// While it repeats, the CPU computes PC - 2 + 1 for the next fetch, and
+/// that leaks into bits 3 and 5, which come from bits 11 and 13 of PC.
 	@inlinable
 	mutating func repeatBlockInstruction() {
 		pc &-= 2
+		f = (f & ~Flag.bits3And5) | (UInt8(truncatingIfNeeded: pc >> 8) & Flag.bits3And5)
+		nextQ = f
+	}
+
+/// The extra flag changes of `INIR`, `INDR`, `OTIR` and `OTDR` when they
+/// repeat: the same address arithmetic also changes H and P/V, depending on
+/// B, the carry and the byte moved.
+	@inlinable
+	mutating func adjustRepeatingInputOutputFlags(_ value: UInt8) {
+		var adjusted = f
+		if f & Flag.carry != 0 {
+			adjusted &= ~Flag.halfCarry
+			let counted = value & 0x80 != 0 ? b &- 1 : b &+ 1
+			adjusted ^= (Self.parity(counted & 0x07) ^ Flag.parityOverflow) & Flag.parityOverflow
+			if value & 0x80 != 0 ? b & 0x0F == 0x00 : b & 0x0F == 0x0F {
+				adjusted |= Flag.halfCarry
+			}
+		}
+		else {
+			adjusted ^= (Self.parity(b & 0x07) ^ Flag.parityOverflow) & Flag.parityOverflow
+		}
+		f = adjusted
+		nextQ = f
 	}
 }

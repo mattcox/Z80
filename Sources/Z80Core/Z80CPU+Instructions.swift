@@ -94,14 +94,17 @@ extension Z80CPU {
 				a = ~a
 				f = (f & (Flag.carry | Flag.parityOverflow | Flag.zero | Flag.sign))
 					| (a & Flag.bits3And5) | Flag.subtract | Flag.halfCarry
-			case 0x37: // SCF (bits 3 and 5 from A | F, as Fuse models them)
+				nextQ = f
+			case 0x37: // SCF (bits 3 and 5 from A, and from F unless Q holds it)
 				f = (f & (Flag.parityOverflow | Flag.zero | Flag.sign))
-					| ((a | f) & Flag.bits3And5)
+					| (((q ^ f) | a) & Flag.bits3And5)
 					| Flag.carry
-			case 0x3F: // CCF
+				nextQ = f
+			case 0x3F: // CCF (bits 3 and 5 as for SCF)
 				f = (f & (Flag.parityOverflow | Flag.zero | Flag.sign))
 					| (f & Flag.carry != 0 ? Flag.halfCarry : Flag.carry)
-					| ((a | f) & Flag.bits3And5)
+					| (((q ^ f) | a) & Flag.bits3And5)
+				nextQ = f
 			case 0x08: // EX AF,AF'
 				(af, afAlternate) = (afAlternate, af)
 			case 0x10: // DJNZ e                              pc:4 ir:1 pc+1:3 [pc+1:1 x5]

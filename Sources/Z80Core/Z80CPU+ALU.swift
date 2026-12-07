@@ -44,12 +44,15 @@ extension Z80CPU {
 			case 4:
 				a &= value
 				f = Self.signZeroBitsParity(a) | Flag.halfCarry
+				nextQ = f
 			case 5:
 				a ^= value
 				f = Self.signZeroBitsParity(a)
+				nextQ = f
 			case 6:
 				a |= value
 				f = Self.signZeroBitsParity(a)
+				nextQ = f
 			default:
 				compare(value)
 		}
@@ -63,6 +66,7 @@ extension Z80CPU {
 			| (sum > 0xFF ? Flag.carry : 0)
 			| ((a ^ value ^ result) & Flag.halfCarry)
 			| (((a ^ ~value) & (a ^ result) & 0x80) >> 5)
+		nextQ = f
 		a = result
 	}
 
@@ -81,6 +85,7 @@ extension Z80CPU {
 			| (difference < 0 ? Flag.carry : 0)
 			| ((a ^ value ^ result) & Flag.halfCarry)
 			| (((a ^ value) & (a ^ result) & 0x80) >> 5)
+		nextQ = f
 		return result
 	}
 
@@ -90,6 +95,7 @@ extension Z80CPU {
 	mutating func compare(_ value: UInt8) {
 		_ = difference(value, carry: 0)
 		f = (f & ~Flag.bits3And5) | (value & Flag.bits3And5)
+		nextQ = f
 	}
 
 	@inlinable
@@ -99,6 +105,7 @@ extension Z80CPU {
 			| Self.signZeroBits(result)
 			| (result == 0x80 ? Flag.parityOverflow : 0)
 			| (result & 0x0F == 0 ? Flag.halfCarry : 0)
+		nextQ = f
 		return result
 	}
 
@@ -110,6 +117,7 @@ extension Z80CPU {
 			| Self.signZeroBits(result)
 			| (value == 0x80 ? Flag.parityOverflow : 0)
 			| (value & 0x0F == 0 ? Flag.halfCarry : 0)
+		nextQ = f
 		return result
 	}
 
@@ -133,6 +141,7 @@ extension Z80CPU {
 			add(correction, carry: 0)
 		}
 		f = (f & ~(Flag.carry | Flag.parityOverflow)) | carry | Self.parity(a)
+		nextQ = f
 	}
 
 	// MARK: 16-bit arithmetic
@@ -146,6 +155,7 @@ extension Z80CPU {
 			| (UInt8(truncatingIfNeeded: result >> 8) & Flag.bits3And5)
 			| (sum > 0xFFFF ? Flag.carry : 0)
 			| (UInt8(truncatingIfNeeded: (left ^ right ^ result) >> 8) & Flag.halfCarry)
+		nextQ = f
 		wz = left &+ 1
 		return result
 	}
@@ -160,6 +170,7 @@ extension Z80CPU {
 			| (sum > 0xFFFF ? Flag.carry : 0)
 			| (UInt8(truncatingIfNeeded: (left ^ right ^ result) >> 8) & Flag.halfCarry)
 			| UInt8(truncatingIfNeeded: ((left ^ ~right) & (left ^ result) & 0x8000) >> 13)
+		nextQ = f
 		wz = left &+ 1
 		return result
 	}
@@ -175,6 +186,7 @@ extension Z80CPU {
 			| (difference < 0 ? Flag.carry : 0)
 			| (UInt8(truncatingIfNeeded: (left ^ right ^ result) >> 8) & Flag.halfCarry)
 			| UInt8(truncatingIfNeeded: ((left ^ right) & (left ^ result) & 0x8000) >> 13)
+		nextQ = f
 		wz = left &+ 1
 		return result
 	}
@@ -214,6 +226,7 @@ extension Z80CPU {
 				result = value >> 1
 		}
 		f = Self.signZeroBitsParity(result) | carry
+		nextQ = f
 		return result
 	}
 
@@ -224,6 +237,7 @@ extension Z80CPU {
 		let preserved = f & (Flag.sign | Flag.zero | Flag.parityOverflow)
 		a = rotateOrShift(operation, a)
 		f = preserved | (f & Flag.carry) | (a & Flag.bits3And5)
+		nextQ = f
 	}
 
 /// `BIT n,value`. Bits 3 and 5 come from `undocumentedSource`: the value
@@ -236,6 +250,7 @@ extension Z80CPU {
 			| (undocumentedSource & Flag.bits3And5)
 			| (isSet ? 0 : Flag.zero | Flag.parityOverflow)
 			| (bit == 7 && isSet ? Flag.sign : 0)
+		nextQ = f
 	}
 
 /// The `CB` operations an opcode's top two bits name, applied to a value:

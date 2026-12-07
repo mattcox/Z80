@@ -12,11 +12,6 @@ import Z80Core
 
 private typealias Flag = Z80CPU.Flag
 
-/// Z80Core follows Fuse, which sets the flags of a block instruction that
-/// repeats as if it had stopped. A real Z80 changes them when it repeats:
-/// bits 3 and 5 come from PC's high byte, and `INIR`, `INDR`, `OTIR` and
-/// `OTDR` change H and P/V too.
-private let repeatPathFlags: ConditionTrait = .disabled("Z80Core doesn't model the flags of a repeating block instruction")
 
 /// 64 KiB of RAM and a latch for each of the 65,536 ports, with no wait
 /// states: a bare Z80 for checking single instructions.
@@ -670,29 +665,62 @@ struct CoreStepTests {
 
 	@Test("CCF matches hardware vectors (subset)")
 	func ccfMatchesHardwareVectorSubset() throws {
-		// Subset sourced from SingleStepTests/z80 v1/3f.json, taking only the
-		// vectors where Q (the flags the previous instruction set) is 0. Z80Core
-		// follows Fuse, which doesn't model Q, so it gets the others wrong:
-		// there, bits 3 and 5 come from A alone rather than from A | F.
-		let vectors: [(initialA: UInt8, initialF: UInt8, finalA: UInt8, finalF: UInt8)] = [
-			(158, 252, 158, 237),
-			(247, 106, 247, 105),
-			(14, 12, 14, 13),
-			(117, 49, 117, 48),
-			(176, 176, 176, 161),
-			(199, 62, 199, 45)
+		// Subset sourced from SingleStepTests/z80 v1/3f.json. Q is the flags
+		// the previous instruction set, or 0 if it set none.
+		let vectors: [(initialA: UInt8, initialF: UInt8, initialQ: UInt8, finalA: UInt8, finalF: UInt8)] = [
+			(151, 244, 244, 151, 197),
+			(158, 252, 0, 158, 237),
+			(247, 22, 22, 247, 37),
+			(247, 106, 0, 247, 105),
+			(144, 15, 15, 144, 20),
+			(69, 40, 40, 69, 1),
+			(14, 12, 0, 14, 13),
+			(197, 191, 191, 197, 148),
+			(68, 234, 234, 68, 193),
+			(117, 49, 0, 117, 48),
+			(176, 176, 0, 176, 161),
+			(199, 62, 0, 199, 45)
 		]
 
 		for (index, vector) in vectors.enumerated() {
 			var vm = StepMachine(program: [0x00])
 			vm.cpu.a = vector.initialA
 			vm.cpu.f = vector.initialF
+			vm.cpu.q = vector.initialQ
 
 			_ = vm.execute([0x3F]) // CCF
 
 			#expect(vm.cpu.a == vector.finalA, "vector \(index) A mismatch")
 			#expect(vm.cpu.f == vector.finalF, "vector \(index) F mismatch")
+			#expect(vm.cpu.q == vector.finalF, "vector \(index) Q mismatch")
 		}
+	}
+
+	@Test("Q follows the flags: set by flag-setting instructions, cleared by others")
+	func qFollowsTheFlags() throws {
+		var vm = StepMachine(program: [
+			0xB7,       // OR A: sets the flags, so Q = F
+			0x37,       // SCF: bits 3 and 5 from A alone
+			0x00,       // NOP: Q = 0
+			0x37        // SCF: bits 3 and 5 from A | F
+		])
+		vm.cpu.a = 0x00
+
+		_ = vm.step()
+		#expect(vm.cpu.q == vm.cpu.f)
+		vm.cpu.f |= Flag.bits3And5
+		vm.cpu.q = vm.cpu.f
+
+		_ = vm.step()
+		#expect(vm.cpu.f & Flag.bits3And5 == 0, "SCF after a flag-setting instruction ignores F")
+		#expect(vm.cpu.q == vm.cpu.f)
+
+		vm.cpu.f |= Flag.bits3And5
+		_ = vm.step()
+		#expect(vm.cpu.q == 0)
+
+		_ = vm.step()
+		#expect(vm.cpu.f & Flag.bits3And5 == Flag.bits3And5, "SCF after NOP keeps F's bits 3 and 5")
 	}
 
 	@Test("CPL complements accumulator and updates undocumented bits from result")
@@ -890,7 +918,7 @@ struct CoreStepTests {
 		}
 	}
 
-	@Test("CPIR matches hardware vectors for repeat and terminate paths (subset)", repeatPathFlags)
+	@Test("CPIR matches hardware vectors for repeat and terminate paths (subset)")
 	func cpirMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed b1.json.
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, a: UInt8, f: UInt8, hl: UInt16, bc: UInt16, mem: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16, repeats: Bool)] = [
@@ -952,7 +980,7 @@ struct CoreStepTests {
 		}
 	}
 
-	@Test("CPDR matches hardware vectors (subset)", repeatPathFlags)
+	@Test("CPDR matches hardware vectors (subset)")
 	func cpdrMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed b9.json.
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, a: UInt8, f: UInt8, hl: UInt16, bc: UInt16, mem: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16)] = [
@@ -1051,7 +1079,7 @@ struct CoreStepTests {
 		}
 	}
 
-	@Test("LDIR matches hardware vectors (subset)", repeatPathFlags)
+	@Test("LDIR matches hardware vectors (subset)")
 	func ldirMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed b0.json.
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, a: UInt8, f: UInt8, hl: UInt16, de: UInt16, bc: UInt16, src: UInt8, finalF: UInt8, finalHL: UInt16, finalDE: UInt16, finalBC: UInt16)] = [
@@ -1085,7 +1113,7 @@ struct CoreStepTests {
 		}
 	}
 
-	@Test("LDDR matches hardware vectors (subset)", repeatPathFlags)
+	@Test("LDDR matches hardware vectors (subset)")
 	func lddrMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed b8.json.
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, a: UInt8, f: UInt8, hl: UInt16, de: UInt16, bc: UInt16, src: UInt8, finalF: UInt8, finalHL: UInt16, finalDE: UInt16, finalBC: UInt16)] = [
@@ -1243,7 +1271,7 @@ struct CoreStepTests {
 		}
 	}
 
-	@Test("INIR repeat path matches hardware vectors (subset)", repeatPathFlags)
+	@Test("INIR repeat path matches hardware vectors (subset)")
 	func inirRepeatPathMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed b2.json (repeat cases).
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, hl: UInt16, bc: UInt16, inputValue: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16, portAddress: UInt16)] = [
@@ -1273,7 +1301,7 @@ struct CoreStepTests {
 		}
 	}
 
-	@Test("INDR repeat path matches hardware vectors (subset)", repeatPathFlags)
+	@Test("INDR repeat path matches hardware vectors (subset)")
 	func indrRepeatPathMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed ba.json (repeat cases).
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, hl: UInt16, bc: UInt16, inputValue: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16, portAddress: UInt16)] = [
@@ -1303,7 +1331,7 @@ struct CoreStepTests {
 		}
 	}
 
-	@Test("OTIR repeat path matches hardware vectors (subset)", repeatPathFlags)
+	@Test("OTIR repeat path matches hardware vectors (subset)")
 	func otirRepeatPathMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed b3.json (repeat cases).
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, hl: UInt16, bc: UInt16, sourceValue: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16, portAddress: UInt16)] = [
@@ -1333,7 +1361,7 @@ struct CoreStepTests {
 		}
 	}
 
-	@Test("OTDR repeat path matches hardware vectors (subset)", repeatPathFlags)
+	@Test("OTDR repeat path matches hardware vectors (subset)")
 	func otdrRepeatPathMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed bb.json (repeat cases).
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, hl: UInt16, bc: UInt16, sourceValue: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16, portAddress: UInt16)] = [

@@ -19,7 +19,8 @@
 /// ```
 ///
 /// Undocumented behaviour is modelled: the undocumented flags (bits 3 and 5,
-/// including via MEMPTR), `SLL`, the `IXH`/`IXL`/`IYH`/`IYL` halves, the
+/// including via MEMPTR and Q, and the flags of a block instruction that
+/// repeats), `SLL`, the `IXH`/`IXL`/`IYH`/`IYL` halves, the
 /// register copies of `DD CB`/`FD CB` instructions, and unused `ED` opcodes,
 /// which act as 8 T-state `NOP`s. Nothing throws.
 ///
@@ -59,6 +60,16 @@ public struct Z80CPU: Sendable {
 /// can't be read directly, but leaks into the undocumented flags of
 /// `BIT n,(HL)`.
 	public var wz: UInt16
+
+/// Q, the hidden latch of the flags the last instruction set: F if it set
+/// any, 0 if not. It can't be read directly, but `SCF` and `CCF` take bits 3
+/// and 5 from `(Q ^ F) | A`, so after an instruction that set the flags they
+/// come from A alone.
+	public var q: UInt8
+
+/// What ``q`` becomes when the current instruction ends.
+	@usableFromInline
+	var nextQ: UInt8
 
 	// MARK: Interrupt state
 
@@ -118,6 +129,8 @@ public struct Z80CPU: Sendable {
 		i = 0
 		r = 0
 		wz = 0
+		q = 0
+		nextQ = 0
 		iff1 = false
 		iff2 = false
 		interruptMode = 0
@@ -159,6 +172,7 @@ public struct Z80CPU: Sendable {
 	@discardableResult
 	public mutating func step<Bus: Z80Bus>(_ bus: inout Bus) -> Int {
 		let start = cycles
+		nextQ = 0
 		if isNonMaskableInterruptPending {
 			acceptNonMaskableInterrupt(&bus)
 		}
@@ -169,6 +183,7 @@ public struct Z80CPU: Sendable {
 			isAfterEI = false
 			execute(fetchOpcode(&bus), &bus)
 		}
+		q = nextQ
 		return cycles - start
 	}
 
