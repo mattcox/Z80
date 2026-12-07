@@ -8,7 +8,6 @@
 
 import EmulatorKit
 import Foundation
-import Z80
 
 /// Errors that can occur while parsing/disassembling a program.
 public enum ProgramError: Error {

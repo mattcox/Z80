@@ -1,6 +1,6 @@
 # Z80 conformance test data
 
-Test-only resources. They are never linked into the apps or firmware.
+Test-only resources. They are never linked into the apps or embedded builds.
 
 | File | What it is | Source | Licence |
 |---|---|---|---|

@@ -9,18 +9,24 @@ import Foundation
 import Testing
 import Z80Core
 
-/// zexdoc and zexall on ``Z80CPU``. Opt-in like ``ZexTests``, with their
-/// own keys; run in release:
+/// zexdoc and zexall on ``Z80CPU``. They take minutes, so they only run when
+/// asked for, best in release:
 ///
-///     ZEX=core-doc,core-all swift test -c release -Xswiftc -enable-testing --filter CoreZexTests
+///     ZEX=doc,all swift test -c release -Xswiftc -enable-testing --filter CoreZexTests
 @Suite("Z80CPU zex conformance")
 struct CoreZexTests {
-	@Test("zexdoc: documented flags", .enabled(if: ZexTests.requested.contains("core-doc")))
+	static let requested: Set<String> = Set(
+		(ProcessInfo.processInfo.environment["ZEX"] ?? "")
+			.split(separator: ",")
+			.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+	)
+
+	@Test("zexdoc: documented flags", .enabled(if: requested.contains("doc")))
 	func zexdoc() throws {
 		try Self.expectAllPass(try CoreCPMRunner.run(program: conformanceResource("Zex/zexdoc.com")))
 	}
 
-	@Test("zexall: all flags", .enabled(if: ZexTests.requested.contains("core-all")))
+	@Test("zexall: all flags", .enabled(if: requested.contains("all")))
 	func zexall() throws {
 		try Self.expectAllPass(try CoreCPMRunner.run(program: conformanceResource("Zex/zexall.com")))
 	}
@@ -32,13 +38,15 @@ struct CoreZexTests {
 	}
 }
 
-/// ``CPMRunner`` for ``Z80CPU``: the program at 0100h, BDOS print calls
-/// handled in Swift, and a jump to 0000h ends the run.
+/// Just enough CP/M to run the exercisers: the program at 0100h, BDOS print
+/// calls handled in Swift, and a jump to 0000h ends the run.
 enum CoreCPMRunner {
+	/// Where BDOS calls go: a `RET`, after the call is handled in Swift.
+	static let bdosEntry: UInt16 = 0xFE00
+
 	static func run(program: Data) throws -> String {
 		var bus = TestBus()
 		bus.load(Array(program), at: 0x0100)
-		let bdosEntry = CPMRunner.bdosEntry
 		bus.load([0xC3, UInt8(bdosEntry & 0xFF), UInt8(bdosEntry >> 8)], at: 0x0005) // JP bdosEntry
 		bus.load([0xC9], at: bdosEntry) // RET, once the call is handled
 

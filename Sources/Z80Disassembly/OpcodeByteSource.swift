@@ -1,6 +1,6 @@
 //
 //  OpcodeByteSource.swift
-//  Z80
+//  Z80Disassembly
 //
 //  Copyright © 2026 Matt Cox. All rights reserved.
 //

@@ -23,10 +23,10 @@ struct Application: AsyncParsableCommand {
 	@Option(name: .shortAndLong, help: "An optional path to a directory to write the output files. If this is not defined, the current directory will be used.", transform: URL.init(fileURLWithPath:))
 	var output: URL?
 	
-	@Option(help: "An optional directory for the desktop-only disassembly source files (Sources/Z80Disassembly/Opcodes). If this is not defined, the output directory is used.", transform: URL.init(fileURLWithPath:))
+	@Option(help: "An optional separate directory for the disassembly extension files. If this is not defined, the output directory is used.", transform: URL.init(fileURLWithPath:))
 	var disassemblyOutput: URL?
 	
-	@Flag(name: .shortAndLong, help: "Output swift source files for the opcode definitions: the core decoder for the Z80 module, and the disassembly extensions for Z80Disassembly.")
+	@Flag(name: .shortAndLong, help: "Output swift source files for the opcode definitions: the decoder and the disassembly extensions, both for Z80Disassembly.")
 	var swift: Bool = false
 	
 	@Flag(name: .shortAndLong, help: "Output documentation files for each opcode definition.")

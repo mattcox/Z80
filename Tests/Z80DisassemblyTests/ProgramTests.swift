@@ -8,7 +8,6 @@
 import Foundation
 import Pack
 import Testing
-@testable import Z80
 @testable import Z80Disassembly
 
 @Suite("Program disassembly")

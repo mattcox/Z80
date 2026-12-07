@@ -8,7 +8,6 @@
 
 import EmulatorKit
 import Pack
-import Z80
 
 extension ExtendedOpcode {
 /// All bytes used to represent the opcode in memory.

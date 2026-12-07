@@ -22,12 +22,11 @@ extension Category {
 		"\(name)+Disassembly.swift"
 	}
 
-/// Swift source code for the `Z80` module: all opcodes in the category as
-/// cases in an enum, and the decoder the CPU uses to read them.
+/// Swift source code for the `Z80Disassembly` module: all opcodes in the
+/// category as cases in an enum, and the decoder that reads them.
 ///
-/// It uses nothing beyond the standard library, so it builds in Embedded
-/// Swift. The enum is `package`, so ``disassemblySwift`` can extend it from
-/// the `Z80Disassembly` module without making it public API.
+/// The enum is `package`, so the package's tests can decode opcodes too
+/// without it being public API.
 ///
 	var coreSwift: String {
 		// This is formatted as a string, and there is a valid question of why
@@ -40,7 +39,7 @@ extension Category {
 		String(separator: "\n\n") {
 			// Insert a header with file and copyright information.
 			//
-			header(fileName: coreFileName, module: "Z80")
+			header(fileName: coreFileName, module: "Z80Disassembly")
 
 			// Insert an enum with each of the opcode declarations.
 			//
@@ -85,7 +84,6 @@ extension Category {
 			String {
 				"import EmulatorKit"
 				"import Pack"
-				"import Z80"
 			}
 
 			// Add an extension for getting the opcode as a series of bytes.

@@ -23,7 +23,7 @@ struct CoreFuseTests {
 
 		var failures: [String] = []
 		for testCase in cases {
-			let mismatches = testCase.runOnCore()
+			let mismatches = testCase.run()
 			if !mismatches.isEmpty {
 				failures.append("\(testCase.name): \(mismatches.joined(separator: ", "))")
 			}
@@ -36,7 +36,7 @@ struct CoreFuseTests {
 
 extension FuseCase {
 	/// Runs the case on ``Z80CPU`` and lists every difference.
-	func runOnCore() -> [String] {
+	func run() -> [String] {
 		var bus = TestBus(memory: (0..<65_536).map { Self.fillPattern[$0 % 4] })
 		for block in initial.memory {
 			bus.load(block.bytes, at: block.address)
