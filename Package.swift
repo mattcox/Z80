@@ -20,6 +20,12 @@ let package = Package(
 			]
 		),
 		.library(
+			name: "Z80Core",
+			targets: [
+				"Z80Core"
+			]
+		),
+		.library(
 			name: "Z80Disassembly",
 			targets: [
 				"Z80Disassembly"
@@ -62,6 +68,11 @@ let package = Package(
 				"EmulatorKit"
 			]
 		),
+		// The Z80 for every machine: no dependencies, builds in Embedded
+		// Swift.
+		.target(
+			name: "Z80Core"
+		),
 		.target(
 			name: "Z80Disassembly",
 			dependencies: [
@@ -94,7 +105,8 @@ let package = Package(
 		.testTarget(
 			name: "Z80Tests",
 			dependencies: [
-				"Z80"
+				"Z80",
+				"Z80Core"
 			],
 			resources: [
 				.copy("Resources")

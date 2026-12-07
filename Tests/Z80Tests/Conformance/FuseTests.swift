@@ -14,12 +14,11 @@ import Testing
 /// Each case sets up registers and memory, runs instructions until a given
 /// number of T-states has passed, then checks registers, T-states and the
 /// memory the instruction wrote. Fuse also lists the bus events (memory
-/// reads, writes and contention points) for each case; those are parsed but
-/// not checked yet, because the current core has no per-access timing. The
-/// new core (Phase 4) will check them too.
+/// reads, writes and contention points) for each case; the old core has no
+/// per-access timing, so only `CoreFuseTests` checks them.
 ///
-/// MEMPTR (the hidden WZ register) isn't modelled by the current core and is
-/// not compared.
+/// MEMPTR (the hidden WZ register) isn't modelled by the old core and is not
+/// compared here.
 ///
 /// Cases the current core is known to get wrong are listed in
 /// `Resources/Fuse/known-failures.txt`. The test fails if any *other* case
@@ -91,6 +90,9 @@ struct FuseCase {
 		var halted: Bool
 		var tStates: Int
 		var memory: [(address: UInt16, bytes: [UInt8])]
+		/// Bus events, for expected states only: `"4 MR 0000 00"`, with
+		/// Fuse's spacing collapsed.
+		var events: [String] = []
 	}
 
 	let name: String
@@ -236,10 +238,13 @@ extension FuseCase {
 			guard let name = lines.popFirst() else {
 				continue
 			}
+			var events: [String] = []
 			while let line = lines.first, line.first == " " {
-				lines.removeFirst() // bus event: checked once the core has per-access timing
+				lines.removeFirst()
+				events.append(line.split(separator: " ").joined(separator: " "))
 			}
 			var state = try parseRegisters(lines.popFirst(), lines.popFirst(), name: name)
+			state.events = events
 			state.memory = []
 			while let line = lines.popFirst() {
 				state.memory.append(try parseMemoryBlock(line, name: name))

@@ -30,7 +30,7 @@ final class ConformanceMachine: Z80CompatibleVirtualMachine {
 
 /// 64 KiB of RAM with no ROM and no contention.
 struct FlatMemory: Z80CompatibleMemoryBus {
-	private var bytes: [UInt8]
+	private(set) var bytes: [UInt8]
 
 	init(bytes: [UInt8]) {
 		precondition(bytes.count == 65_536, "Flat memory must be exactly 64 KiB")
