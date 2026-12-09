@@ -2,6 +2,7 @@
 //  CoreFuseTests.swift
 //  Z80Tests
 //
+//  Created by Matt Cox on 07/12/2026.
 //  Copyright © 2026 Matt Cox. All rights reserved.
 //
 
@@ -14,12 +15,14 @@ import Z80Core
 /// count, memory, and every bus event with the T-state it happens on. The
 /// events pin down the order and timing of each memory, I/O and internal
 /// cycle, which is what exact Spectrum contention depends on.
+///
 @Suite("Z80CPU Fuse conformance")
 struct CoreFuseTests {
-	/// Cases that stop while a block instruction repeats. Fuse predates the
-	/// 2018 findings on the real chip, which Z80Core follows: a repeat takes
-	/// bits 3 and 5 from PC, and block I/O also changes H and P/V. The
-	/// SingleStepTests vectors in ``CoreStepTests`` check those flags.
+/// Cases that stop while a block instruction repeats. Fuse predates the
+/// 2018 findings on the real chip, which Z80Core follows: a repeat takes
+/// bits 3 and 5 from PC, and block I/O also changes H and P/V. The
+/// SingleStepTests vectors in ``CoreStepTests`` check those flags.
+///
 	static let repeatingBlockCases: Set<String> = ["edb2_1", "edb3_1", "edb9_2", "edbb_1"]
 
 	@Test("Every Fuse case matches, including bus events and MEMPTR")
@@ -52,7 +55,10 @@ struct CoreFuseTests {
 }
 
 extension FuseCase {
-	/// Runs the case on ``Z80CPU`` and lists every difference.
+/// Runs the case on ``Z80CPU`` and lists every difference.
+///
+/// - Returns: A description of each difference. Empty if the case matches.
+///
 	func run() -> [String] {
 		var bus = TestBus(memory: (0..<65_536).map { Self.fillPattern[$0 % 4] })
 		for block in initial.memory {

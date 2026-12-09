@@ -2,6 +2,7 @@
 //  CoreStepTests.swift
 //  Z80Tests
 //
+//  Created by Matt Cox on 07/12/2026.
 //  Copyright © 2026 Matt Cox. All rights reserved.
 //
 
@@ -12,11 +13,16 @@ import Z80Core
 
 private typealias Flag = Z80CPU.Flag
 
-
-/// 64 KiB of RAM and a latch for each of the 65,536 ports, with no wait
-/// states: a bare Z80 for checking single instructions.
+// 64 KiB of RAM and a latch for each of the 65,536 ports, with no wait
+// states: a bare Z80 for checking single instructions.
+//
 private struct StepBus: Z80Bus {
+/// All 64 KiB.
+///
 	var memory = [UInt8](repeating: 0, count: 65_536)
+
+/// The last value written to each port, which reads return.
+///
 	var ports = [UInt8](repeating: 0, count: 65_536)
 
 	mutating func read(_ address: UInt16, at cycle: Int) -> UInt8 {
@@ -36,21 +42,41 @@ private struct StepBus: Z80Bus {
 	}
 }
 
-/// A ``Z80CPU`` on a ``StepBus``, with `program` at 0000h.
+// A ``Z80CPU`` on a ``StepBus``, with `program` at 0000h.
+//
 private struct StepMachine {
+/// The CPU.
+///
 	var cpu = Z80CPU()
+
+/// Its memory and ports.
+///
 	var bus = StepBus()
 
+/// Initialize a new machine.
+///
+/// - Parameters:
+///   - program: The bytes to put at 0000h.
+///
 	init(program: [UInt8]) {
 		bus.memory.replaceSubrange(0..<program.count, with: program)
 	}
 
-	/// Runs one instruction, or accepts an interrupt, and returns its T-states.
+/// Runs one instruction, or accepts an interrupt, and returns its T-states.
+///
+/// - Returns: The T-states it took.
+///
 	mutating func step() -> Int {
 		cpu.step(&bus)
 	}
 
-	/// Puts `bytes` at the PC and runs them as one instruction.
+/// Puts `bytes` at the PC and runs them as one instruction.
+///
+/// - Parameters:
+///   - bytes: The instruction's bytes.
+///
+/// - Returns: The T-states it took.
+///
 	mutating func execute(_ bytes: [UInt8]) -> Int {
 		for (offset, byte) in bytes.enumerated() {
 			bus.memory[Int(cpu.pc &+ UInt16(offset))] = byte
@@ -58,34 +84,79 @@ private struct StepMachine {
 		return step()
 	}
 
+/// Reads a byte of memory.
+///
+/// - Parameters:
+///   - address: The address.
+///
+/// - Returns: The byte.
+///
 	func read(_ address: UInt16) -> UInt8 {
 		bus.memory[Int(address)]
 	}
 
+/// Writes a byte of memory.
+///
+/// - Parameters:
+///   - address: The address.
+///   - value: The byte.
+///
 	mutating func write(_ address: UInt16, _ value: UInt8) {
 		bus.memory[Int(address)] = value
 	}
 
+/// Reads a little-endian word of memory.
+///
+/// - Parameters:
+///   - address: The address of the low byte.
+///
+/// - Returns: The word.
+///
 	func readWord(_ address: UInt16) -> UInt16 {
 		UInt16(read(address)) | UInt16(read(address &+ 1)) << 8
 	}
 
+/// Writes a little-endian word of memory.
+///
+/// - Parameters:
+///   - value: The word.
+///   - address: The address of the low byte.
+///
 	mutating func writeWord(_ value: UInt16, at address: UInt16) {
 		write(address, UInt8(value & 0xFF))
 		write(address &+ 1, UInt8(value >> 8))
 	}
 
+/// Reads a port's latch.
+///
+/// - Parameters:
+///   - port: The port.
+///
+/// - Returns: The latch.
+///
 	func readPort(_ port: UInt16) -> UInt8 {
 		bus.ports[Int(port)]
 	}
 
+/// Sets the value a port reads.
+///
+/// - Parameters:
+///   - port: The port.
+///   - value: The value it reads.
+///
 	mutating func writePort(_ port: UInt16, _ value: UInt8) {
 		bus.ports[Int(port)] = value
 	}
 }
 
 private extension Z80CPU {
-	/// One flag in F, by its mask in ``Z80CPU/Flag``.
+/// One flag in F, by its mask in ``Z80CPU/Flag``.
+///
+/// - Parameters:
+///   - mask: The flag's mask.
+///
+/// - Returns: Whether the flag is set.
+///
 	subscript(flag mask: UInt8) -> Bool {
 		get {
 			f & mask != 0
@@ -236,6 +307,7 @@ struct CoreStepTests {
 	@Test("LD I,A matches hardware vectors (subset)")
 	func ldIAHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 47.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialA: UInt8, initialF: UInt8, initialI: UInt8, initialR: UInt8, finalI: UInt8, finalR: UInt8, finalF: UInt8)] = [
 			(0x2317, 0x2319, 0x11, 0xD3, 0x03, 0x18, 0x11, 0x1A, 0xD3),
 			(0x75F6, 0x75F8, 0x89, 0xBF, 0x3D, 0x4F, 0x89, 0x51, 0xBF),
@@ -266,6 +338,7 @@ struct CoreStepTests {
 	@Test("LD R,A matches hardware vectors (subset)")
 	func ldRAHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 4f.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialA: UInt8, initialF: UInt8, initialI: UInt8, initialR: UInt8, finalI: UInt8, finalR: UInt8, finalF: UInt8)] = [
 			(0x8256, 0x8258, 0x0B, 0xE3, 0xF7, 0x3E, 0xF7, 0x0B, 0xE3),
 			(0x4417, 0x4419, 0x81, 0x84, 0xA9, 0x69, 0xA9, 0x81, 0x84),
@@ -296,6 +369,7 @@ struct CoreStepTests {
 	@Test("IM 0 matches hardware vectors (subset)")
 	func im0MatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 46.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, initialIM: Int, finalF: UInt8, finalIM: Int)] = [
 			(0xF898, 0xF89A, 0x2E, 0, 0x2E, 0),
 			(0x6C64, 0x6C66, 0xBA, 2, 0xBA, 0),
@@ -327,6 +401,7 @@ struct CoreStepTests {
 	@Test("IM 1 matches hardware vectors (subset)")
 	func im1MatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 56.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, initialIM: Int, finalF: UInt8, finalIM: Int)] = [
 			(0x8163, 0x8165, 0x92, 0, 0x92, 1),
 			(0xD8AF, 0xD8B1, 0x2F, 2, 0x2F, 1),
@@ -358,6 +433,7 @@ struct CoreStepTests {
 	@Test("IM 2 matches hardware vectors (subset)")
 	func im2MatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 5e.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, initialIM: Int, finalF: UInt8, finalIM: Int)] = [
 			(0x046C, 0x046E, 0x2B, 2, 0x2B, 2),
 			(0xF292, 0xF294, 0x8F, 2, 0x8F, 2),
@@ -389,6 +465,7 @@ struct CoreStepTests {
 	@Test("IN B,(C) matches hardware vectors (subset)")
 	func inBPortCMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 40.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, portAddress: UInt16, finalF: UInt8, inputValue: UInt8, finalC: UInt8)] = [
 			(0x3F78, 0x3F7A, 0xBC, 0x4381, 0x84, 0xD2, 0x81),
 			(0xF54A, 0xF54C, 0x38, 0x7809, 0x0C, 0x5C, 0x09),
@@ -418,6 +495,7 @@ struct CoreStepTests {
 	@Test("OUT (C),B matches hardware vectors (subset)")
 	func outCPortBMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 41.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, portAddress: UInt16, finalF: UInt8, finalB: UInt8, finalC: UInt8)] = [
 			(0x3BE3, 0x3BE5, 0x4B, 0x981C, 0x4B, 0x98, 0x1C),
 			(0x4490, 0x4492, 0x52, 0x37DE, 0x52, 0x37, 0xDE),
@@ -447,6 +525,7 @@ struct CoreStepTests {
 	@Test("IN A,(C) matches hardware vectors (subset)")
 	func inAPortCMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 78.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, portAddress: UInt16, initialA: UInt8, finalF: UInt8, inputValue: UInt8, finalC: UInt8)] = [
 			(0x9A7D, 0x9A7F, 0xEC, 0x10DE, 0x8D, 0x00, 0x43, 0xDE),
 			(0x95B1, 0x95B3, 0x74, 0x10FE, 0xFA, 0x88, 0x8C, 0xFE),
@@ -477,6 +556,7 @@ struct CoreStepTests {
 	@Test("OUT (C),A matches hardware vectors (subset)")
 	func outCPortAMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 79.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, portAddress: UInt16, initialA: UInt8, finalF: UInt8, finalA: UInt8, finalC: UInt8)] = [
 			(0x600B, 0x600D, 0x21, 0xB209, 0x96, 0x21, 0x96, 0x09),
 			(0x5017, 0x5019, 0x74, 0x185B, 0xAB, 0x74, 0xAB, 0x5B),
@@ -616,6 +696,7 @@ struct CoreStepTests {
 			#expect(!vm.cpu[flag: Flag.subtract], "vector \(index) N should reset")
 
 			// S, Z, and P/V are preserved for these accumulator rotate instructions.
+			//
 			#expect(vm.cpu[flag: Flag.sign] == (vector.initialF & Flag.sign != 0), "vector \(index) S mismatch")
 			#expect(vm.cpu[flag: Flag.zero] == (vector.initialF & Flag.zero != 0), "vector \(index) Z mismatch")
 			#expect(
@@ -667,6 +748,7 @@ struct CoreStepTests {
 	func ccfMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/3f.json. Q is the flags
 		// the previous instruction set, or 0 if it set none.
+		//
 		let vectors: [(initialA: UInt8, initialF: UInt8, initialQ: UInt8, finalA: UInt8, finalF: UInt8)] = [
 			(151, 244, 244, 151, 197),
 			(158, 252, 0, 158, 237),
@@ -774,6 +856,7 @@ struct CoreStepTests {
 	@Test("DAA matches hardware vectors (subset)")
 	func daaMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/27.json.
+		//
 		let vectors: [(initialA: UInt8, initialF: UInt8, finalA: UInt8, finalF: UInt8)] = [
 			(243, 78, 147, 135),
 			(81, 216, 87, 0),
@@ -804,6 +887,7 @@ struct CoreStepTests {
 	@Test("NEG matches hardware vectors (subset)")
 	func negMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 44.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialA: UInt8, initialF: UInt8, finalA: UInt8, finalF: UInt8)] = [
 			(0xA811, 0xA813, 0x52, 0xFF, 0xAE, 0xBB),
 			(0x71BB, 0x71BD, 0xBB, 0x26, 0x45, 0x13),
@@ -831,6 +915,7 @@ struct CoreStepTests {
 	@Test("RRD matches hardware vectors (subset)")
 	func rrdMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 67.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialA: UInt8, initialF: UInt8, hl: UInt16, initialMemory: UInt8, finalA: UInt8, finalF: UInt8, finalMemory: UInt8)] = [
 			(0xF938, 0xF93A, 0x42, 0x44, 0x098F, 0x38, 0x48, 0x0C, 0x23),
 			(0xF998, 0xF99A, 0x9D, 0xD3, 0x7992, 0x91, 0x91, 0x81, 0xD9),
@@ -861,6 +946,7 @@ struct CoreStepTests {
 	@Test("RLD matches hardware vectors (subset)")
 	func rldMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 6f.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialA: UInt8, initialF: UInt8, hl: UInt16, initialMemory: UInt8, finalA: UInt8, finalF: UInt8, finalMemory: UInt8)] = [
 			(0xA11D, 0xA11F, 0x9F, 0x86, 0xA681, 0x83, 0x98, 0x88, 0x3F),
 			(0xC090, 0xC092, 0x7B, 0x73, 0x0D6B, 0x22, 0x72, 0x25, 0x2B),
@@ -891,6 +977,7 @@ struct CoreStepTests {
 	@Test("CPI matches hardware vectors (subset)")
 	func cpiMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed a1.json.
+		//
 		let vectors: [(a: UInt8, f: UInt8, hl: UInt16, bc: UInt16, mem: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16)] = [
 			(0x14, 0x84, 0x723D, 0x5877, 0x6B, 0x9E, 0x723E, 0x5876),
 			(0xB1, 0xA5, 0x9AA2, 0x2607, 0x2E, 0xB7, 0x9AA3, 0x2606),
@@ -921,6 +1008,7 @@ struct CoreStepTests {
 	@Test("CPIR matches hardware vectors for repeat and terminate paths (subset)")
 	func cpirMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed b1.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, a: UInt8, f: UInt8, hl: UInt16, bc: UInt16, mem: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16, repeats: Bool)] = [
 			(0xE842, 0xE842, 0xA3, 0xCB, 0xBFF6, 0x1495, 0x91, 0x2F, 0xBFF7, 0x1494, true),
 			(0x6B51, 0x6B51, 0x5C, 0xDC, 0xF140, 0x0E99, 0x8E, 0xBE, 0xF141, 0x0E98, true),
@@ -952,6 +1040,7 @@ struct CoreStepTests {
 	@Test("CPD matches hardware vectors (subset)")
 	func cpdMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed a9.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, a: UInt8, f: UInt8, hl: UInt16, bc: UInt16, mem: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16)] = [
 			(0x3717, 0x3719, 0xF5, 0xF0, 0xBA2A, 0x97AC, 0x25, 0x86, 0xBA29, 0x97AB),
 			(0x1430, 0x1432, 0x26, 0x0E, 0xD5A2, 0xA00D, 0xCA, 0x3E, 0xD5A1, 0xA00C),
@@ -983,6 +1072,7 @@ struct CoreStepTests {
 	@Test("CPDR matches hardware vectors (subset)")
 	func cpdrMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed b9.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, a: UInt8, f: UInt8, hl: UInt16, bc: UInt16, mem: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16)] = [
 			(0xB4F3, 0xB4F3, 0x2F, 0x4F, 0x20AB, 0x2BD9, 0x4A, 0xA7, 0x20AA, 0x2BD8),
 			(0xB5A0, 0xB5A0, 0x99, 0x35, 0x960C, 0x1D81, 0x90, 0x27, 0x960B, 0x1D80),
@@ -1014,6 +1104,7 @@ struct CoreStepTests {
 	@Test("LDI matches hardware vectors (subset)")
 	func ldiMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed a0.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, a: UInt8, f: UInt8, hl: UInt16, de: UInt16, bc: UInt16, src: UInt8, finalF: UInt8, finalHL: UInt16, finalDE: UInt16, finalBC: UInt16)] = [
 			(0xCE39, 0xCE3B, 0x4A, 0xF3, 0xE765, 0xDA43, 0xEDCF, 0xE8, 0xE5, 0xE766, 0xDA44, 0xEDCE),
 			(0x731C, 0x731E, 0x3D, 0x7A, 0x5C73, 0xDEE9, 0x4EF5, 0x36, 0x64, 0x5C74, 0xDEEA, 0x4EF4),
@@ -1048,6 +1139,7 @@ struct CoreStepTests {
 	@Test("LDD matches hardware vectors (subset)")
 	func lddMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed a8.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, a: UInt8, f: UInt8, hl: UInt16, de: UInt16, bc: UInt16, src: UInt8, finalF: UInt8, finalHL: UInt16, finalDE: UInt16, finalBC: UInt16)] = [
 			(0x048D, 0x048F, 0x87, 0xD9, 0x2A3D, 0xFF85, 0x4D61, 0xA7, 0xED, 0x2A3C, 0xFF84, 0x4D60),
 			(0xD09C, 0xD09E, 0x6A, 0x27, 0x9CF8, 0x1B76, 0x5264, 0xBA, 0x05, 0x9CF7, 0x1B75, 0x5263),
@@ -1082,6 +1174,7 @@ struct CoreStepTests {
 	@Test("LDIR matches hardware vectors (subset)")
 	func ldirMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed b0.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, a: UInt8, f: UInt8, hl: UInt16, de: UInt16, bc: UInt16, src: UInt8, finalF: UInt8, finalHL: UInt16, finalDE: UInt16, finalBC: UInt16)] = [
 			(0x2D25, 0x2D25, 0xB2, 0x22, 0xD07B, 0x5B54, 0x98EA, 0x89, 0x2C, 0xD07C, 0x5B55, 0x98E9),
 			(0x11D4, 0x11D4, 0xDE, 0xDC, 0x5D41, 0x5780, 0xD0E4, 0x2E, 0xC4, 0x5D42, 0x5781, 0xD0E3),
@@ -1116,6 +1209,7 @@ struct CoreStepTests {
 	@Test("LDDR matches hardware vectors (subset)")
 	func lddrMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed b8.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, a: UInt8, f: UInt8, hl: UInt16, de: UInt16, bc: UInt16, src: UInt8, finalF: UInt8, finalHL: UInt16, finalDE: UInt16, finalBC: UInt16)] = [
 			(0x562B, 0x562B, 0x7A, 0x75, 0x94F7, 0x5022, 0x0C14, 0xAF, 0x45, 0x94F6, 0x5021, 0x0C13),
 			(0x0862, 0x0862, 0x05, 0xD5, 0xCAFA, 0xF9D9, 0x5D05, 0x5E, 0xCD, 0xCAF9, 0xF9D8, 0x5D04),
@@ -1150,6 +1244,7 @@ struct CoreStepTests {
 	@Test("INI matches hardware vectors (subset)")
 	func iniMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed a2.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, hl: UInt16, bc: UInt16, inputValue: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16, portAddress: UInt16)] = [
 			(0xD3A9, 0xD3AB, 0x34, 0x550F, 0x6662, 0x5B, 0x24, 0x5510, 0x6562, 0x6662),
 			(0x5CB7, 0x5CB9, 0xDA, 0x72D5, 0x40ED, 0x75, 0x3D, 0x72D6, 0x3FED, 0x40ED),
@@ -1181,6 +1276,7 @@ struct CoreStepTests {
 	@Test("IND matches hardware vectors (subset)")
 	func indMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed aa.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, hl: UInt16, bc: UInt16, inputValue: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16, portAddress: UInt16)] = [
 			(0x90BE, 0x90C0, 0x1B, 0xAAB0, 0xFA88, 0x29, 0xAC, 0xAAAF, 0xF988, 0xFA88),
 			(0xAD64, 0xAD66, 0xB3, 0x757D, 0x7A12, 0xDB, 0x2E, 0x757C, 0x7912, 0x7A12),
@@ -1212,6 +1308,7 @@ struct CoreStepTests {
 	@Test("OUTI matches hardware vectors (subset)")
 	func outiMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed a3.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, hl: UInt16, bc: UInt16, sourceValue: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16, portAddress: UInt16)] = [
 			(0xCA85, 0xCA87, 0x6F, 0x0590, 0xD80A, 0xF2, 0x97, 0x0591, 0xD70A, 0xD70A),
 			(0x9301, 0x9303, 0x86, 0xD340, 0x388F, 0x9C, 0x22, 0xD341, 0x378F, 0x378F),
@@ -1243,6 +1340,7 @@ struct CoreStepTests {
 	@Test("OUTD matches hardware vectors (subset)")
 	func outdMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed ab.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, hl: UInt16, bc: UInt16, sourceValue: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16, portAddress: UInt16)] = [
 			(0xBA1C, 0xBA1E, 0x79, 0xDE11, 0xD993, 0xD0, 0x8E, 0xDE10, 0xD893, 0xD893),
 			(0xF722, 0xF724, 0xE3, 0xC9FB, 0xDD58, 0xC0, 0x9F, 0xC9FA, 0xDC58, 0xDC58),
@@ -1274,6 +1372,7 @@ struct CoreStepTests {
 	@Test("INIR repeat path matches hardware vectors (subset)")
 	func inirRepeatPathMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed b2.json (repeat cases).
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, hl: UInt16, bc: UInt16, inputValue: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16, portAddress: UInt16)] = [
 			(0x7BD7, 0x7BD7, 0x74, 0x13B2, 0x6D9D, 0x76, 0x29, 0x13B3, 0x6C9D, 0x6D9D),
 			(0x361D, 0x361D, 0x1B, 0x42E9, 0x3237, 0x9A, 0x22, 0x42EA, 0x3137, 0x3237),
@@ -1304,6 +1403,7 @@ struct CoreStepTests {
 	@Test("INDR repeat path matches hardware vectors (subset)")
 	func indrRepeatPathMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed ba.json (repeat cases).
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, hl: UInt16, bc: UInt16, inputValue: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16, portAddress: UInt16)] = [
 			(0x4776, 0x4776, 0xB6, 0xC4B7, 0x6206, 0x51, 0x04, 0xC4B6, 0x6106, 0x6206),
 			(0x9F58, 0x9F58, 0x06, 0xBBB2, 0xFCD4, 0xB7, 0x8B, 0xBBB1, 0xFBD4, 0xFCD4),
@@ -1334,6 +1434,7 @@ struct CoreStepTests {
 	@Test("OTIR repeat path matches hardware vectors (subset)")
 	func otirRepeatPathMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed b3.json (repeat cases).
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, hl: UInt16, bc: UInt16, sourceValue: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16, portAddress: UInt16)] = [
 			(0x5E36, 0x5E36, 0x7D, 0xF698, 0x49EA, 0x1D, 0x0C, 0xF699, 0x48EA, 0x48EA),
 			(0x10EE, 0x10EE, 0xBE, 0xB4A3, 0xBAFA, 0xC6, 0x87, 0xB4A4, 0xB9FA, 0xB9FA),
@@ -1364,6 +1465,7 @@ struct CoreStepTests {
 	@Test("OTDR repeat path matches hardware vectors (subset)")
 	func otdrRepeatPathMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed bb.json (repeat cases).
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, hl: UInt16, bc: UInt16, sourceValue: UInt8, finalF: UInt8, finalHL: UInt16, finalBC: UInt16, portAddress: UInt16)] = [
 			(0xDD5F, 0xDD5F, 0x44, 0x125C, 0xE1A0, 0xD5, 0x9F, 0x125B, 0xE0A0, 0xE0A0),
 			(0x52BF, 0x52BF, 0x51, 0xF013, 0xCFB8, 0xA2, 0x86, 0xF012, 0xCEB8, 0xCEB8),
@@ -1394,6 +1496,7 @@ struct CoreStepTests {
 	@Test("SBC HL,BC matches hardware vectors (subset)")
 	func sbcHLBCMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 42.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, initialHL: UInt16, initialBC: UInt16, finalF: UInt8, finalHL: UInt16)] = [
 			(0x5B5F, 0x5B61, 0x47, 0xFB45, 0x6DFF, 0x9A, 0x8D45),
 			(0x97F0, 0x97F2, 0xB2, 0x86F3, 0x7ECF, 0x1E, 0x0824),
@@ -1422,6 +1525,7 @@ struct CoreStepTests {
 	@Test("ADC HL,BC matches hardware vectors (subset)")
 	func adcHLBCMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 4a.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, initialHL: UInt16, initialBC: UInt16, finalF: UInt8, finalHL: UInt16)] = [
 			(0xA8DD, 0xA8DF, 0x1F, 0x37AD, 0xB0CF, 0xA8, 0xE87D),
 			(0x68AA, 0x68AC, 0x66, 0xD359, 0xEC9F, 0xA9, 0xBFF8),
@@ -1450,6 +1554,7 @@ struct CoreStepTests {
 	@Test("SBC HL,DE matches hardware vectors (subset)")
 	func sbcHLDEMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 52.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, initialHL: UInt16, initialDE: UInt16, finalF: UInt8, finalHL: UInt16)] = [
 			(0x61D4, 0x61D6, 0x2C, 0x6AF1, 0x0ADA, 0x22, 0x6017),
 			(0x224A, 0x224C, 0xFD, 0xAA13, 0x96AD, 0x02, 0x1365),
@@ -1478,6 +1583,7 @@ struct CoreStepTests {
 	@Test("ADC HL,DE matches hardware vectors (subset)")
 	func adcHLDEMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 5a.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, initialHL: UInt16, initialDE: UInt16, finalF: UInt8, finalHL: UInt16)] = [
 			(0x50D2, 0x50D4, 0xF2, 0x677B, 0x513D, 0xAC, 0xB8B8),
 			(0x75C2, 0x75C4, 0xA7, 0x977A, 0x6DDA, 0x11, 0x0555),
@@ -1506,6 +1612,7 @@ struct CoreStepTests {
 	@Test("SBC HL,HL matches hardware vectors (subset)")
 	func sbcHLHLMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 62.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, initialHL: UInt16, finalF: UInt8, finalHL: UInt16)] = [
 			(0xC1D4, 0xC1D6, 0x72, 0xB85B, 0x42, 0x0000),
 			(0x8DE1, 0x8DE3, 0x32, 0xBF5D, 0x42, 0x0000),
@@ -1533,6 +1640,7 @@ struct CoreStepTests {
 	@Test("ADC HL,HL matches hardware vectors (subset)")
 	func adcHLHLMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 6a.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, initialHL: UInt16, finalF: UInt8, finalHL: UInt16)] = [
 			(0x0690, 0x0692, 0xDB, 0x0792, 0x08, 0x0F25),
 			(0x69C1, 0x69C3, 0xAB, 0x4A23, 0x94, 0x9447),
@@ -1560,6 +1668,7 @@ struct CoreStepTests {
 	@Test("SBC HL,SP matches hardware vectors (subset)")
 	func sbcHLSPMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 72.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, initialHL: UInt16, initialSP: UInt16, finalF: UInt8, finalHL: UInt16)] = [
 			(0x050A, 0x050C, 0x46, 0x54A1, 0x4BE1, 0x1A, 0x08C0),
 			(0x8E1B, 0x8E1D, 0xCD, 0x7577, 0xD2D9, 0xA7, 0xA29D),
@@ -1588,6 +1697,7 @@ struct CoreStepTests {
 	@Test("ADC HL,SP matches hardware vectors (subset)")
 	func adcHLSPMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 7a.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, initialHL: UInt16, initialSP: UInt16, finalF: UInt8, finalHL: UInt16)] = [
 			(0x4DD2, 0x4DD4, 0x76, 0xA348, 0x2D58, 0x90, 0xD0A0),
 			(0x3F08, 0x3F0A, 0x91, 0xC051, 0x5FFE, 0x31, 0x2050),
@@ -1616,6 +1726,7 @@ struct CoreStepTests {
 	@Test("LD (nn),BC matches hardware vectors (subset)")
 	func ldNNBCMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 43.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, address: UInt16, initialBC: UInt16, finalF: UInt8, finalBC: UInt16, finalLow: UInt8, finalHigh: UInt8)] = [
 			(0x8594, 0x8598, 0xE0, 0x88EB, 0xC288, 0xE0, 0xC288, 0x88, 0xC2),
 			(0x853D, 0x8541, 0x83, 0x7D07, 0x8626, 0x83, 0x8626, 0x26, 0x86),
@@ -1647,6 +1758,7 @@ struct CoreStepTests {
 	@Test("LD BC,(nn) matches hardware vectors (subset)")
 	func ldBCNNMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 4b.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, address: UInt16, initialBC: UInt16, finalF: UInt8, finalBC: UInt16, sourceLow: UInt8, sourceHigh: UInt8)] = [
 			(0x646C, 0x6470, 0xDB, 0xBCA6, 0x2AF8, 0xDB, 0x462A, 0x2A, 0x46),
 			(0x62A1, 0x62A5, 0xCA, 0xCBEF, 0x0AAF, 0xCA, 0x2731, 0x31, 0x27),
@@ -1680,6 +1792,7 @@ struct CoreStepTests {
 	@Test("LD (nn),DE matches hardware vectors (subset)")
 	func ldNNDEMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 53.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, address: UInt16, initialDE: UInt16, finalF: UInt8, finalDE: UInt16, finalLow: UInt8, finalHigh: UInt8)] = [
 			(0x7E39, 0x7E3D, 0x84, 0xCBEF, 0x0DEC, 0x84, 0x0DEC, 0xEC, 0x0D),
 			(0x1AD0, 0x1AD4, 0xEA, 0x90E6, 0xC992, 0xEA, 0xC992, 0x92, 0xC9),
@@ -1711,6 +1824,7 @@ struct CoreStepTests {
 	@Test("LD DE,(nn) matches hardware vectors (subset)")
 	func ldDENNMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 5b.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, address: UInt16, initialDE: UInt16, finalF: UInt8, finalDE: UInt16, sourceLow: UInt8, sourceHigh: UInt8)] = [
 			(0xCEE1, 0xCEE5, 0xC5, 0x48CB, 0x9222, 0xC5, 0x2691, 0x91, 0x26),
 			(0x07C6, 0x07CA, 0x78, 0x312D, 0x3617, 0x78, 0x3BD8, 0xD8, 0x3B),
@@ -1744,6 +1858,7 @@ struct CoreStepTests {
 	@Test("LD (nn),HL matches hardware vectors (subset)")
 	func ldNNHLMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 63.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, address: UInt16, initialHL: UInt16, finalF: UInt8, finalHL: UInt16, finalLow: UInt8, finalHigh: UInt8)] = [
 			(0x2304, 0x2308, 0x24, 0x116B, 0x679A, 0x24, 0x679A, 0x9A, 0x67),
 			(0x2EAF, 0x2EB3, 0x5E, 0x74BB, 0x79EC, 0x5E, 0x79EC, 0xEC, 0x79),
@@ -1775,6 +1890,7 @@ struct CoreStepTests {
 	@Test("LD HL,(nn) matches hardware vectors (subset)")
 	func ldHLNNMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 6b.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, address: UInt16, initialHL: UInt16, finalF: UInt8, finalHL: UInt16, sourceLow: UInt8, sourceHigh: UInt8)] = [
 			(0x77AB, 0x77AF, 0xAA, 0x8EF8, 0xA704, 0xAA, 0xD821, 0x21, 0xD8),
 			(0xE51A, 0xE51E, 0xDC, 0xB5A0, 0x4089, 0xDC, 0xA8C0, 0xC0, 0xA8),
@@ -1808,6 +1924,7 @@ struct CoreStepTests {
 	@Test("LD (nn),SP matches hardware vectors (subset)")
 	func ldNNSPMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 73.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, address: UInt16, initialSP: UInt16, finalF: UInt8, finalSP: UInt16, finalLow: UInt8, finalHigh: UInt8)] = [
 			(0xB310, 0xB314, 0xB9, 0xA7DB, 0x7DB0, 0xB9, 0x7DB0, 0xB0, 0x7D),
 			(0xB356, 0xB35A, 0xF3, 0x86C9, 0x2427, 0xF3, 0x2427, 0x27, 0x24),
@@ -1839,6 +1956,7 @@ struct CoreStepTests {
 	@Test("LD SP,(nn) matches hardware vectors (subset)")
 	func ldSPNNMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/ed 7b.json.
+		//
 		let vectors: [(initialPC: UInt16, finalPC: UInt16, initialF: UInt8, address: UInt16, initialSP: UInt16, finalF: UInt8, finalSP: UInt16, sourceLow: UInt8, sourceHigh: UInt8)] = [
 			(0x00F9, 0x00FD, 0x55, 0x7394, 0x15A0, 0x55, 0x6BEE, 0xEE, 0x6B),
 			(0x8DFB, 0x8DFF, 0xA7, 0x5E89, 0xF4D9, 0xA7, 0xA0A8, 0xA8, 0xA0),
@@ -2336,6 +2454,7 @@ struct CoreStepTests {
 	@Test("DDCB BIT matches hardware vectors (subset)")
 	func ddcbBitMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/dd cb __ 46.json.
+		//
 		let vectors: [(ix: UInt16, displacement: UInt8, memoryValue: UInt8, initialF: UInt8, finalF: UInt8)] = [
 			(0xDB03, 0xA0, 0x5F, 0xB2, 0x18),
 			(0x27D9, 0x69, 0x46, 0x1A, 0x7C),
@@ -2359,6 +2478,7 @@ struct CoreStepTests {
 	@Test("FDCB BIT matches hardware vectors (subset)")
 	func fdcbBitMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/fd cb __ 46.json.
+		//
 		let vectors: [(iy: UInt16, displacement: UInt8, initialF: UInt8, finalF: UInt8, memoryValue: UInt8)] = [
 			(0x96E0, 0x0C, 0xD8, 0x54, 0x40),
 			(0xA630, 0xD6, 0x97, 0x31, 0x41),
@@ -2384,6 +2504,7 @@ struct CoreStepTests {
 	@Test("DDCB RLC indexed memory matches hardware vectors (subset)")
 	func ddcbRlcIndexedMemoryMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/dd cb __ 06.json.
+		//
 		let vectors: [(ix: UInt16, displacement: UInt8, initialF: UInt8, finalF: UInt8, source: UInt8, result: UInt8)] = [
 			(0x62D3, 0xFD, 0x36, 0xA0, 0x51, 0xA2),
 			(0x217D, 0x7B, 0x8B, 0x09, 0x85, 0x0B),
@@ -2409,6 +2530,7 @@ struct CoreStepTests {
 	@Test("FDCB RLC indexed memory matches hardware vectors (subset)")
 	func fdcbRlcIndexedMemoryMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/fd cb __ 06.json.
+		//
 		let vectors: [(iy: UInt16, displacement: UInt8, initialF: UInt8, finalF: UInt8, source: UInt8, result: UInt8)] = [
 			(0x5680, 0xC8, 0x4E, 0x09, 0x85, 0x0B),
 			(0x21B1, 0x47, 0xC0, 0x09, 0x85, 0x0B),
@@ -2434,6 +2556,7 @@ struct CoreStepTests {
 	@Test("DDCB RES indexed memory matches hardware vectors (subset)")
 	func ddcbResIndexedMemoryMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/dd cb __ 86.json.
+		//
 		let vectors: [(ix: UInt16, displacement: UInt8, initialF: UInt8, finalF: UInt8, source: UInt8, result: UInt8)] = [
 			(0x5905, 0xC1, 0x75, 0x75, 0xF7, 0xF6),
 			(0xF8FC, 0x87, 0x93, 0x93, 0x4C, 0x4C),
@@ -2459,6 +2582,7 @@ struct CoreStepTests {
 	@Test("FDCB RES indexed memory matches hardware vectors (subset)")
 	func fdcbResIndexedMemoryMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/fd cb __ 86.json.
+		//
 		let vectors: [(iy: UInt16, displacement: UInt8, initialF: UInt8, finalF: UInt8, source: UInt8, result: UInt8)] = [
 			(0xADDF, 0xA8, 0xB8, 0xB8, 0xFD, 0xFC),
 			(0x00E2, 0x7E, 0xF0, 0xF0, 0x25, 0x24),
@@ -2484,6 +2608,7 @@ struct CoreStepTests {
 	@Test("DDCB SET indexed memory matches hardware vectors (subset)")
 	func ddcbSetIndexedMemoryMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/dd cb __ c6.json.
+		//
 		let vectors: [(ix: UInt16, displacement: UInt8, initialF: UInt8, finalF: UInt8, source: UInt8, result: UInt8)] = [
 			(0x593E, 0x38, 0x79, 0x79, 0x4C, 0x4D),
 			(0xE68F, 0x67, 0xD9, 0xD9, 0xA6, 0xA7),
@@ -2509,6 +2634,7 @@ struct CoreStepTests {
 	@Test("FDCB SET indexed memory matches hardware vectors (subset)")
 	func fdcbSetIndexedMemoryMatchesHardwareVectorSubset() throws {
 		// Subset sourced from SingleStepTests/z80 v1/fd cb __ c6.json.
+		//
 		let vectors: [(iy: UInt16, displacement: UInt8, initialF: UInt8, finalF: UInt8, source: UInt8, result: UInt8)] = [
 			(0xEF84, 0x5F, 0xD8, 0xD8, 0xE2, 0xE3),
 			(0x878D, 0x31, 0x68, 0x68, 0xC2, 0xC3),
@@ -3134,6 +3260,13 @@ struct CoreStepTests {
 		}
 	}
 
+// Expects one step of `program` to take at least 4 T-states.
+//
+// - Parameters:
+//   - program: The bytes at 0000h.
+//   - configure: Sets up the machine before the step.
+//   - context: What the step is, for the failure message.
+//
 	private func stepCompletes(
 		program: [UInt8],
 		configure: ((inout StepMachine) -> Void)? = nil,
@@ -3148,6 +3281,14 @@ struct CoreStepTests {
 		#expect(cycles >= 4, "\(context) took \(cycles) T-states")
 	}
 
+// The 8-bit registers in opcode field order: B, C, D, E, H, L, 0 for
+// `(HL)`, A.
+//
+// - Parameters:
+//   - vm: The machine.
+//
+// - Returns: The eight values.
+//
 	private func snapshotPrimaryRegisters(in vm: StepMachine) -> [UInt8] {
 		[
 			vm.cpu.b,
@@ -3161,6 +3302,14 @@ struct CoreStepTests {
 		]
 	}
 
+// The 8-bit register an opcode field names, or 0 for `(HL)`.
+//
+// - Parameters:
+//   - code: The register field.
+//   - vm: The machine.
+//
+// - Returns: The register's value.
+//
 	private func primaryRegister(code: UInt8, in vm: StepMachine) -> UInt8 {
 		switch code {
 			case 0x00: return vm.cpu.b
@@ -3174,6 +3323,13 @@ struct CoreStepTests {
 		}
 	}
 
+// Sets the 8-bit register an opcode field names. `(HL)` is ignored.
+//
+// - Parameters:
+//   - code: The register field.
+//   - value: The new value.
+//   - vm: The machine.
+//
 	private func setPrimaryRegister(code: UInt8, value: UInt8, in vm: inout StepMachine) {
 		switch code {
 			case 0x00: vm.cpu.b = value
@@ -3187,6 +3343,15 @@ struct CoreStepTests {
 		}
 	}
 
+// The T-states a `CB` opcode takes: shifts, `BIT`, then `RES` and `SET`,
+// each longer on `(HL)`.
+//
+// - Parameters:
+//   - group: The opcode's top two bits.
+//   - z: The operand field: 6 is `(HL)`.
+//
+// - Returns: The T-states.
+//
 	private func expectedCyclesForCBOpcode(group: UInt8, z: UInt8) -> Int {
 		switch group {
 			case 0x00:
@@ -3200,6 +3365,17 @@ struct CoreStepTests {
 		}
 	}
 
+// The result and flags a `DD CB` or `FD CB` shift, `RES` or `SET` should
+// give, worked out independently of the CPU.
+//
+// - Parameters:
+//   - opcodeByte: The opcode after the displacement.
+//   - source: The byte at `(IX+d)`.
+//   - carryIn: The carry before.
+//   - initialFlags: F before, which `RES` and `SET` leave alone.
+//
+// - Returns: The result and F after.
+//
 	private func expectedIndexedBitResult(opcodeByte: UInt8, source: UInt8, carryIn: Bool, initialFlags: UInt8) -> (result: UInt8, flags: UInt8) {
 		let group = opcodeByte >> 6
 		let y = (opcodeByte >> 3) & 0x07
@@ -3257,6 +3433,17 @@ struct CoreStepTests {
 		}
 	}
 
+// The flags `BIT` should give. Bits 3 and 5 come from
+// `undocumentedSource`, which differs by addressing mode.
+//
+// - Parameters:
+//   - bit: The bit tested.
+//   - source: The byte tested.
+//   - undocumentedSource: Where bits 3 and 5 come from.
+//   - initialFlags: F before, whose carry is kept.
+//
+// - Returns: F after.
+//
 	private func expectedBitFlags(bit: UInt8, source: UInt8, undocumentedSource: UInt8, initialFlags: UInt8) -> UInt8 {
 		let bitMask = UInt8(1 << bit)
 		let bitIsSet = (source & bitMask) != 0
@@ -3272,6 +3459,12 @@ struct CoreStepTests {
 		return flags
 	}
 
+// Sets every register, and the memory they point at, to distinct values,
+// so a comparison shows what an opcode changed.
+//
+// - Parameters:
+//   - vm: The machine.
+//
 	private func configureBaselineStateForOpcodeComparison(_ vm: inout StepMachine) {
 		vm.cpu.a = 0x81
 		vm.cpu.f = 0xA5
@@ -3296,6 +3489,13 @@ struct CoreStepTests {
 		vm.write(0x6485, 0x9C)
 	}
 
+// Puts bytes at an address and points the PC at them.
+//
+// - Parameters:
+//   - bytes: The bytes.
+//   - startAddress: Where they go.
+//   - vm: The machine.
+//
 	private func loadProgram(_ bytes: [UInt8], at startAddress: UInt16, into vm: inout StepMachine) {
 		for (index, byte) in bytes.enumerated() {
 			vm.write(startAddress &+ UInt16(index), byte)
@@ -3303,6 +3503,14 @@ struct CoreStepTests {
 		vm.cpu.pc = startAddress
 	}
 
+// A hash of memory outside a range, to check nothing else was written.
+//
+// - Parameters:
+//   - vm: The machine.
+//   - excludedRange: The addresses to leave out.
+//
+// - Returns: The hash.
+//
 	private func memoryDigest(in vm: StepMachine, excluding excludedRange: Range<Int>) -> UInt64 {
 		var hash: UInt64 = 0xcbf29ce484222325
 		for rawAddress in 0...Int(UInt16.max) {
@@ -3315,6 +3523,14 @@ struct CoreStepTests {
 		return hash
 	}
 
+// R after `count` M1 cycles: the low 7 bits count, bit 7 stays.
+//
+// - Parameters:
+//   - value: R before.
+//   - count: The M1 cycles.
+//
+// - Returns: R after.
+//
 	private func refreshRegisterValue(_ value: UInt8, incrementedBy count: Int) -> UInt8 {
 		var current = value
 		for _ in 0..<max(count, 0) {
@@ -3324,6 +3540,13 @@ struct CoreStepTests {
 		return current
 	}
 
+// Whether `ED` then `byte` decodes as unknown.
+//
+// - Parameters:
+//   - byte: The opcode after the prefix.
+//
+// - Returns: Whether it is unknown.
+//
 	private func isUnknownEDOpcode(_ byte: UInt8) -> Bool {
 		var offset = 0
 		let opcode = ExtendedOpcode(from: OpcodeWindow(byte, 0x00, 0x00, 0x00), offset: &offset)
@@ -3333,6 +3556,13 @@ struct CoreStepTests {
 		return false
 	}
 
+// Whether `DD` then `byte` decodes as unknown.
+//
+// - Parameters:
+//   - byte: The opcode after the prefix.
+//
+// - Returns: Whether it is unknown.
+//
 	private func isUnknownIXOpcode(_ byte: UInt8) -> Bool {
 		var offset = 0
 		let opcode = IXOpcode(from: OpcodeWindow(byte, 0x00, 0x00, 0x00), offset: &offset)
@@ -3342,6 +3572,13 @@ struct CoreStepTests {
 		return false
 	}
 
+// Whether `FD` then `byte` decodes as unknown.
+//
+// - Parameters:
+//   - byte: The opcode after the prefix.
+//
+// - Returns: Whether it is unknown.
+//
 	private func isUnknownIYOpcode(_ byte: UInt8) -> Bool {
 		var offset = 0
 		let opcode = IYOpcode(from: OpcodeWindow(byte, 0x00, 0x00, 0x00), offset: &offset)

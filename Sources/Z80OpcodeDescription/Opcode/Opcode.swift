@@ -3,7 +3,7 @@
 //  Z80OpcodeDescription
 //
 //  Created by Matt Cox on 25/07/2024.
-//  Copyright © 2024 Matt Cox. All rights reserved.
+//  Copyright © 2026 Matt Cox. All rights reserved.
 //
 
 import Foundation
@@ -195,19 +195,19 @@ extension Opcode {
 /// The type of the opcode.
 ///
 	public enum Class: Codable, Equatable, Sendable {
-	/// An extension providing additional instructions.
-	///
-	/// - Parameters:
-	///   - value: The name of the extension.
-	///
+/// An extension providing additional instructions.
+///
+/// - Parameters:
+///   - value: The name of the extension.
+///
 		case `extension`(_ value: String)
 		
-	/// An instruction that performs an operation.
-	///
+/// An instruction that performs an operation.
+///
 		case instruction
 		
-	/// An unknown or unsupported instruction.
-	///
+/// An unknown or unsupported instruction.
+///
 		case unknown
 		
 		private enum CodingKeys: CodingKey {
@@ -258,6 +258,9 @@ extension Opcode: Codable {
 		case unofficial
 	}
 	
+// One entry of the JSON `bytes` list: the opcode itself, or one of the
+// instruction's arguments.
+//
 	private enum ByteContainer: Codable {
 		case opcode
 		case argument(_ index: Int)
@@ -291,6 +294,9 @@ extension Opcode: Codable {
 		}
 	}
 	
+// One entry of the JSON `mnemonic` list: the instruction's name, literal
+// text, or one of its arguments.
+//
 	private enum ComponentContainer: Codable {
 		case instruction(_ name: String)
 		case string(_ value: String)

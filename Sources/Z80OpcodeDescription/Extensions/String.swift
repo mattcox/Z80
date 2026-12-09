@@ -3,7 +3,7 @@
 //  Z80OpcodeDescription
 //
 //  Created by Matt Cox on 29/07/2024.
-//  Copyright © 2024 Matt Cox. All rights reserved.
+//  Copyright © 2026 Matt Cox. All rights reserved.
 //
 
 import Foundation
@@ -38,8 +38,8 @@ enum Indentation {
 ///
 	static var space: Indentation = .spaces(count: 1)
 	
-/// Get the indentation as a String.
-///
+// Get the indentation as a String.
+//
 	fileprivate var string: String {
 		switch self {
 			case .none:

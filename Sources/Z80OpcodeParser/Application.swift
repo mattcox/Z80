@@ -3,13 +3,16 @@
 //  Z80OpcodeParser
 //
 //  Created by Matt Cox on 29/07/2024.
-//  Copyright © 2024 Matt Cox. All rights reserved.
+//  Copyright © 2026 Matt Cox. All rights reserved.
 //
 
 import ArgumentParser
 import Foundation
 import Z80OpcodeDescription
 
+/// Generates the opcode decoders, disassembly extensions and documentation
+/// from a JSON description of the Z80's instructions.
+///
 @main
 struct Application: AsyncParsableCommand {
 	static let configuration = CommandConfiguration(
@@ -17,21 +20,35 @@ struct Application: AsyncParsableCommand {
 		discussion: "Given a JSON file containing categories of opcode defintions, generates swift files and documentation for each opcode."
 	)
 
+/// The JSON file that describes the opcodes.
+///
 	@Option(name: .shortAndLong, help: "The path to a JSON file that defines Z80 opcodes.", transform: URL.init(fileURLWithPath:))
 	var input: URL
 	
+/// Where the files go. Defaults to the current directory.
+///
 	@Option(name: .shortAndLong, help: "An optional path to a directory to write the output files. If this is not defined, the current directory will be used.", transform: URL.init(fileURLWithPath:))
 	var output: URL?
 	
+/// Where the disassembly extensions go. Defaults to ``output``.
+///
 	@Option(help: "An optional separate directory for the disassembly extension files. If this is not defined, the output directory is used.", transform: URL.init(fileURLWithPath:))
 	var disassemblyOutput: URL?
 	
+/// Whether to write Swift sources.
+///
 	@Flag(name: .shortAndLong, help: "Output swift source files for the opcode definitions: the decoder and the disassembly extensions, both for Z80Disassembly.")
 	var swift: Bool = false
 	
+/// Whether to write documentation.
+///
 	@Flag(name: .shortAndLong, help: "Output documentation files for each opcode definition.")
 	var docs: Bool = false
 
+/// Checks the input file and output directories exist.
+///
+/// - Throws: ``ApplicationError`` if one doesn't.
+///
 	func validate() throws {
 		guard FileManager.default.fileExists(atPath: input.path()) else {
 			throw ApplicationError.fileNotFound(at: input)
@@ -45,6 +62,11 @@ struct Application: AsyncParsableCommand {
 		}
 	}
 
+/// Writes the files asked for.
+///
+/// - Throws: An error if the input can't be decoded or a file can't be
+/// written.
+///
 	mutating func run() async throws {
 		guard swift || docs else {
 			// Nothing to do...

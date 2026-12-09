@@ -3,7 +3,7 @@
 //  Z80OpcodeDescription
 //
 //  Created by Matt Cox on 29/07/2024.
-//  Copyright © 2024 Matt Cox. All rights reserved.
+//  Copyright © 2026 Matt Cox. All rights reserved.
 //
 
 import Foundation
@@ -110,8 +110,14 @@ extension Category {
 }
 
 extension Category {
-/// A header containing basic file and copyright information.
-///
+// A header containing basic file and copyright information.
+//
+// - Parameters:
+//   - fileName: The file's name.
+//   - module: The module it belongs to.
+//
+// - Returns: The header.
+//
 	fileprivate func header(fileName: String, module: String) -> String {
 		"""
 
@@ -125,9 +131,9 @@ extension Category {
 			.prefixedLines(with: "//  ")
 	}
 	
-/// The swift code for an enum where each opcode in the category is a enum
-/// case.
-///
+// The swift code for an enum where each opcode in the category is a enum
+// case.
+//
 	fileprivate var enumDeclaration: String {
 		String {
 			// Add the category documentation.

@@ -2,6 +2,7 @@
 //  Z80CPU+Instructions.swift
 //  Z80Core
 //
+//  Created by Matt Cox on 07/12/2026.
 //  Copyright © 2026 Matt Cox. All rights reserved.
 //
 
@@ -11,9 +12,15 @@
 //
 // Timings in the comments list each machine cycle as address:T-states,
 // e.g. `pc:4 hl:3 hl:1 hl:3` for `INC (HL)`. The opcode fetch has already happened when these run.
+//
 
 extension Z80CPU {
 /// Executes an unprefixed opcode that has just been fetched.
+///
+/// - Parameters:
+///   - opcode: The opcode.
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	mutating func execute<Bus: Z80Bus>(_ opcode: UInt8, _ bus: inout Bus) {
 		let y = (opcode >> 3) & 7
@@ -21,6 +28,7 @@ extension Z80CPU {
 
 		// The middle half of the table is two regular blocks: 8-bit loads,
 		// then the accumulator operations.
+		//
 		if opcode & 0xC0 == 0x40 {
 			load(y, z, &bus)
 			return
@@ -189,10 +197,14 @@ extension Z80CPU {
 		}
 	}
 
-	// MARK: Shared by several instructions
-
 /// The 8-bit load block, `LD r,r'` (`0x40`-`0x7F`). `LD (HL),(HL)` is
 /// `HALT`, which keeps PC on itself until an interrupt.
+///
+/// - Parameters:
+///   - y: The destination register field.
+///   - z: The source register field.
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	mutating func load<Bus: Z80Bus>(_ y: UInt8, _ z: UInt8, _ bus: inout Bus) {
 		if z == 6 {
@@ -215,6 +227,11 @@ extension Z80CPU {
 /// Takes a relative jump if `taken`. When it isn't, the displacement's
 /// read cycle still takes its 3 T-states, but its value isn't needed, so
 /// the bus isn't asked for it.
+///
+/// - Parameters:
+///   - taken: Whether the condition holds.
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	mutating func relativeJump<Bus: Z80Bus>(if taken: Bool, _ bus: inout Bus) {
 		guard taken else {
@@ -230,6 +247,11 @@ extension Z80CPU {
 
 /// Reads a call's address and calls it if `taken`. MEMPTR is the address
 /// either way.
+///
+/// - Parameters:
+///   - taken: Whether the condition holds.
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	mutating func call<Bus: Z80Bus>(if taken: Bool, _ bus: inout Bus) {
 		wz = readOperandWord(&bus)
@@ -242,6 +264,13 @@ extension Z80CPU {
 
 /// `EX (SP),rr`: swaps a register pair with the word at the top of the
 /// stack and returns the old stack word.
+///
+/// - Parameters:
+///   - value: The register pair's value.
+///   - bus: What the CPU is wired to.
+///
+/// - Returns: The word that was on the stack.
+///
 	@inlinable
 	mutating func exchangeWithStack<Bus: Z80Bus>(_ value: UInt16, _ bus: inout Bus) -> UInt16 {
 		let low = readByte(sp, &bus)

@@ -2,6 +2,7 @@
 //  CoreSignalTests.swift
 //  Z80Tests
 //
+//  Created by Matt Cox on 07/12/2026.
 //  Copyright © 2026 Matt Cox. All rights reserved.
 //
 
@@ -11,9 +12,13 @@ import Z80Core
 
 /// The signals a machine uses to drive a ``Z80CPU``, each on a bare
 /// ``TestBus``: what any machine (not just the Spectrum) needs from it.
+///
 @Suite("Z80CPU machine signals")
 struct CoreSignalTests {
-	/// A CPU at `0x8000` with the stack at `0xF000`, running NOPs.
+// A CPU at `0x8000` with the stack at `0xF000`, running NOPs.
+//
+// - Returns: The CPU, and a bus of NOPs.
+//
 	private func makeCPU() -> (Z80CPU, TestBus) {
 		var cpu = Z80CPU()
 		cpu.pc = 0x8000
@@ -71,6 +76,7 @@ struct CoreSignalTests {
 		#expect(!cpu.iff1 && !cpu.iff2)
 
 		// Still held, but interrupts are now disabled: not taken again.
+		//
 		cpu.step(&bus)
 		#expect(cpu.pc == 0x0039)
 	}

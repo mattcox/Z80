@@ -3,20 +3,20 @@
 //  Z80OpcodeDescription
 //
 //  Created by Matt Cox on 25/07/2024.
-//  Copyright © 2024 Matt Cox. All rights reserved.
+//  Copyright © 2026 Matt Cox. All rights reserved.
 //
 
 import Foundation
 import StringBuilder
 
 extension Opcode {
-/// Calculates a flag username from the flag name.
-///
-/// - Parameters:
-///   - name: The flag name.
-///
-/// - Returns: The username for the flag.
-///
+// Calculates a flag username from the flag name.
+//
+// - Parameters:
+//   - name: The flag name.
+//
+// - Returns: The username for the flag.
+//
 	private func flagUsername(_ name: String) -> String {
 		switch name {
 			case "C":
@@ -43,6 +43,11 @@ extension Opcode {
 
 /// A string containing markdown in docc format providing documentation for
 /// the opcode.
+///
+/// - Parameters:
+///   - category: The category the opcode belongs to.
+///
+/// - Returns: The markdown.
 ///
 	func docc(in category: Category) -> String {
 		String {

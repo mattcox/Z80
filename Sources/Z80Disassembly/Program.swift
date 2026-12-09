@@ -3,16 +3,25 @@
 //  Z80Disassembly
 //
 //  Created by Matt Cox on 02/10/2024.
-//  Copyright © 2024 Matt Cox. All rights reserved.
+//  Copyright © 2026 Matt Cox. All rights reserved.
 //
 
 import EmulatorKit
 import Foundation
 
 /// Errors that can occur while parsing/disassembling a program.
+///
 public enum ProgramError: Error {
+/// No instruction starts with `byte`.
+///
 	case invalidOpcode(byte: UInt8, offset: Int)
+
+/// The program ends part way through an instruction.
+///
 	case unexpectedEndOfProgram(offset: Int, expectedByteCount: Int, remainingByteCount: Int)
+
+/// An instruction decoded to a length no Z80 instruction has.
+///
 	case invalidInstructionLength(offset: Int, length: Int)
 }
 
@@ -33,6 +42,9 @@ public struct Program {
 	
 /// Initialize the program from a data object.
 ///
+/// - Parameters:
+///   - data: The machine code.
+///
 	public init(data: Data) {
 		self.data = data
 	}
@@ -42,6 +54,8 @@ public struct Program {
 /// - Parameters:
 ///   - url: The URL to read the program from.
 ///   - options: The reading options for reading the program from the URL.
+///
+/// - Throws: An error if the file can't be read.
 ///
 	public init(contentsOf url: URL, options: Data.ReadingOptions = []) throws {
 		self.data = try Data(contentsOf: url, options: options)
@@ -62,6 +76,7 @@ extension Program: Disassembled {
 				// Decode from the same 4-byte window the CPU uses, padding past
 				// the end with zeros; the size check below catches an
 				// instruction that runs off the end.
+				//
 				func byte(_ index: Int) -> UInt8 {
 					index < byteCount ? data[data.startIndex + instructionOffset + index] : 0
 				}
@@ -96,6 +111,14 @@ extension Program: Disassembled {
 	}
 }
 
+// The byte an unknown opcode was decoded from, looking through prefixes, or
+// `nil` if the opcode is known.
+//
+// - Parameters:
+//   - opcode: The decoded opcode.
+//
+// - Returns: The byte, or `nil`.
+//
 private func unknownByte(in opcode: Opcode) -> UInt8? {
 	switch opcode {
 		case .unknown(let byte):
@@ -113,6 +136,13 @@ private func unknownByte(in opcode: Opcode) -> UInt8? {
 	}
 }
 
+// The same, for a `CB` opcode.
+//
+// - Parameters:
+//   - opcode: The decoded opcode.
+//
+// - Returns: The byte, or `nil`.
+//
 private func unknownByte(in opcode: BitOpcode) -> UInt8? {
 	if case .unknown(let byte) = opcode {
 		return byte
@@ -120,6 +150,13 @@ private func unknownByte(in opcode: BitOpcode) -> UInt8? {
 	return nil
 }
 
+// The same, for an `ED` opcode.
+//
+// - Parameters:
+//   - opcode: The decoded opcode.
+//
+// - Returns: The byte, or `nil`.
+//
 private func unknownByte(in opcode: ExtendedOpcode) -> UInt8? {
 	if case .unknown(let byte) = opcode {
 		return byte
@@ -127,6 +164,14 @@ private func unknownByte(in opcode: ExtendedOpcode) -> UInt8? {
 	return nil
 }
 
+// The same, for a `DD` opcode. An unknown `DD` opcode runs unprefixed, so
+// only a `DD CB` one counts.
+//
+// - Parameters:
+//   - opcode: The decoded opcode.
+//
+// - Returns: The byte, or `nil`.
+//
 private func unknownByte(in opcode: IXOpcode) -> UInt8? {
 	switch opcode {
 		case .unknown:
@@ -138,6 +183,14 @@ private func unknownByte(in opcode: IXOpcode) -> UInt8? {
 	}
 }
 
+// The same, for an `FD` opcode. An unknown `FD` opcode runs unprefixed, so
+// only an `FD CB` one counts.
+//
+// - Parameters:
+//   - opcode: The decoded opcode.
+//
+// - Returns: The byte, or `nil`.
+//
 private func unknownByte(in opcode: IYOpcode) -> UInt8? {
 	switch opcode {
 		case .unknown:
@@ -149,6 +202,13 @@ private func unknownByte(in opcode: IYOpcode) -> UInt8? {
 	}
 }
 
+// The same, for a `DD CB` opcode.
+//
+// - Parameters:
+//   - opcode: The decoded opcode.
+//
+// - Returns: The byte, or `nil`.
+//
 private func unknownByte(in opcode: IXBitOpcode) -> UInt8? {
 	if case .unknown(displacement: _, byte: let byte) = opcode {
 		return byte
@@ -156,6 +216,13 @@ private func unknownByte(in opcode: IXBitOpcode) -> UInt8? {
 	return nil
 }
 
+// The same, for an `FD CB` opcode.
+//
+// - Parameters:
+//   - opcode: The decoded opcode.
+//
+// - Returns: The byte, or `nil`.
+//
 private func unknownByte(in opcode: IYBitOpcode) -> UInt8? {
 	if case .unknown(displacement: _, byte: let byte) = opcode {
 		return byte

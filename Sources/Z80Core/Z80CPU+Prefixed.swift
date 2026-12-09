@@ -2,18 +2,23 @@
 //  Z80CPU+Prefixed.swift
 //  Z80Core
 //
+//  Created by Matt Cox on 07/12/2026.
 //  Copyright © 2026 Matt Cox. All rights reserved.
 //
 
 // The `CB` (bit) and `ED` (extended) instructions. Both prefixes are M1
 // cycles of their own, so the opcode after them has also been fetched with
 // an M1 cycle by the time these run: `pc:4 pc+1:4`.
+//
 
 extension Z80CPU {
-	// MARK: CB
-
 /// Rotates, shifts, `BIT`, `RES` and `SET`. The opcode's top two bits pick
 /// the operation, `y` the bit or rotate, `z` the operand.
+///
+/// - Parameters:
+///   - opcode: The opcode after `CB`.
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	mutating func executeBitInstruction<Bus: Z80Bus>(_ opcode: UInt8, _ bus: inout Bus) {
 		let y = (opcode >> 3) & 7
@@ -39,10 +44,13 @@ extension Z80CPU {
 		}
 	}
 
-	// MARK: ED
-
 /// The extended instructions. Opcodes `ED` doesn't define act as an 8
 /// T-state `NOP`.
+///
+/// - Parameters:
+///   - opcode: The opcode after `ED`.
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	mutating func executeExtended<Bus: Z80Bus>(_ opcode: UInt8, _ bus: inout Bus) {
 		let y = (opcode >> 3) & 7
@@ -51,6 +59,7 @@ extension Z80CPU {
 		switch opcode {
 			case 0x40, 0x48, 0x50, 0x58, 0x60, 0x68, 0x70, 0x78: // IN r,(C)   io
 				// ED 70 is IN (C): it sets the flags and stores nothing.
+				//
 				let value = input(bc, &bus)
 				wz = bc &+ 1
 				f = (f & Flag.carry) | Self.signZeroBitsParity(value)
@@ -60,6 +69,7 @@ extension Z80CPU {
 				}
 			case 0x41, 0x49, 0x51, 0x59, 0x61, 0x69, 0x71, 0x79: // OUT (C),r  io
 				// ED 71 is OUT (C),0 on an NMOS Z80.
+				//
 				output(bc, y == 6 ? 0 : register(y), &bus)
 				wz = bc &+ 1
 			case 0x42, 0x52, 0x62, 0x72: // SBC HL,rr        ir:1 x7
@@ -127,6 +137,11 @@ extension Z80CPU {
 	}
 
 /// `RLD` and `RRD`: rotate the three nibbles of A's low half and `(HL)`.
+///
+/// - Parameters:
+///   - left: `RLD` if true, `RRD` if false.
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	mutating func rotateDigits<Bus: Z80Bus>(left: Bool, _ bus: inout Bus) {
 		let value = readByte(hl, &bus)
@@ -144,9 +159,13 @@ extension Z80CPU {
 		wz = hl &+ 1
 	}
 
-	// MARK: Block instructions
-
 /// `LDI`/`LDD`, and their repeating forms.      hl:3 de:3 de:1 x2 [de:1 x5]
+///
+/// - Parameters:
+///   - increment: Whether HL (and DE) count up rather than down.
+///   - repeats: Whether this is the repeating form.
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	mutating func blockLoad<Bus: Z80Bus>(increment: Bool, repeats: Bool, _ bus: inout Bus) {
 		let step: UInt16 = increment ? 1 : 0xFFFF
@@ -173,6 +192,12 @@ extension Z80CPU {
 	}
 
 /// `CPI`/`CPD`, and their repeating forms.      hl:3 hl:1 x5 [hl:1 x5]
+///
+/// - Parameters:
+///   - increment: Whether HL counts up rather than down.
+///   - repeats: Whether this is the repeating form.
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	mutating func blockCompare<Bus: Z80Bus>(increment: Bool, repeats: Bool, _ bus: inout Bus) {
 		let step: UInt16 = increment ? 1 : 0xFFFF
@@ -204,6 +229,12 @@ extension Z80CPU {
 	}
 
 /// `INI`/`IND`, and their repeating forms.      ir:1 io hl:3 [hl:1 x5]
+///
+/// - Parameters:
+///   - increment: Whether HL counts up rather than down.
+///   - repeats: Whether this is the repeating form.
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	mutating func blockInput<Bus: Z80Bus>(increment: Bool, repeats: Bool, _ bus: inout Bus) {
 		let step: UInt16 = increment ? 1 : 0xFFFF
@@ -225,6 +256,12 @@ extension Z80CPU {
 	}
 
 /// `OUTI`/`OUTD`, and their repeating forms.    ir:1 hl:3 io [bc:1 x5]
+///
+/// - Parameters:
+///   - increment: Whether HL counts up rather than down.
+///   - repeats: Whether this is the repeating form.
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	mutating func blockOutput<Bus: Z80Bus>(increment: Bool, repeats: Bool, _ bus: inout Bus) {
 		let step: UInt16 = increment ? 1 : 0xFFFF
@@ -246,6 +283,12 @@ extension Z80CPU {
 
 /// The flags of the block I/O instructions, which depend on the byte moved
 /// and on a sum the CPU forms from it.
+///
+/// - Parameters:
+///   - value: The byte moved.
+///   - sum: For input, the byte plus C stepped by one in the block's
+///   direction. For output, the byte plus L once HL has moved.
+///
 	@inlinable
 	mutating func setBlockInputOutputFlags(_ value: UInt8, _ sum: Int) {
 		f = Self.signZeroBits(b)
@@ -259,6 +302,7 @@ extension Z80CPU {
 ///
 /// While it repeats, the CPU computes PC - 2 + 1 for the next fetch, and
 /// that leaks into bits 3 and 5, which come from bits 11 and 13 of PC.
+///
 	@inlinable
 	mutating func repeatBlockInstruction() {
 		pc &-= 2
@@ -269,6 +313,10 @@ extension Z80CPU {
 /// The extra flag changes of `INIR`, `INDR`, `OTIR` and `OTDR` when they
 /// repeat: the same address arithmetic also changes H and P/V, depending on
 /// B, the carry and the byte moved.
+///
+/// - Parameters:
+///   - value: The byte moved.
+///
 	@inlinable
 	mutating func adjustRepeatingInputOutputFlags(_ value: UInt8) {
 		var adjusted = f

@@ -2,6 +2,7 @@
 //  Z80CPU+Indexed.swift
 //  Z80Core
 //
+//  Created by Matt Cox on 07/12/2026.
 //  Copyright © 2026 Matt Cox. All rights reserved.
 //
 
@@ -12,20 +13,40 @@
 // uses none of them runs as if unprefixed: the prefix just cost 4 T-states
 // and a refresh. Both the prefix and the opcode are M1 cycles, so when
 // these run `pc:4 pc+1:4` has already happened.
+//
 
 extension Z80CPU {
 /// Which index register a `DD` or `FD` prefix selected.
+///
 	@usableFromInline
 	enum IndexRegister {
+/// The `DD` prefix.
+///
 		case ix
+
+/// The `FD` prefix.
+///
 		case iy
 	}
 
+/// The value of IX or IY.
+///
+/// - Parameters:
+///   - register: IX or IY.
+///
+/// - Returns: Its value.
+///
 	@inlinable
 	func index(_ register: IndexRegister) -> UInt16 {
 		register == .ix ? ix : iy
 	}
 
+/// Sets IX or IY.
+///
+/// - Parameters:
+///   - register: IX or IY.
+///   - value: The new value.
+///
 	@inlinable
 	mutating func setIndex(_ register: IndexRegister, _ value: UInt16) {
 		if register == .ix {
@@ -37,6 +58,13 @@ extension Z80CPU {
 	}
 
 /// A register field with H and L meaning the index register's halves.
+///
+/// - Parameters:
+///   - code: The register field, 0 to 7 but not 6.
+///   - register: IX or IY.
+///
+/// - Returns: The register's value.
+///
 	@inlinable
 	func indexedRegister(_ code: UInt8, _ register: IndexRegister) -> UInt8 {
 		switch code {
@@ -46,6 +74,13 @@ extension Z80CPU {
 		}
 	}
 
+/// Sets a register field, with H and L meaning the index register's halves.
+///
+/// - Parameters:
+///   - code: The register field, 0 to 7 but not 6.
+///   - register: IX or IY.
+///   - value: The new value.
+///
 	@inlinable
 	mutating func setIndexedRegister(_ code: UInt8, _ register: IndexRegister, _ value: UInt8) {
 		switch code {
@@ -57,6 +92,13 @@ extension Z80CPU {
 
 /// Reads the displacement of `(IX+d)` and returns the address, which also
 /// becomes MEMPTR.                                   pc+2:3 pc+2:1 x5
+///
+/// - Parameters:
+///   - register: IX or IY.
+///   - bus: What the CPU is wired to.
+///
+/// - Returns: The address.
+///
 	@inlinable
 	mutating func indexedAddress<Bus: Z80Bus>(_ register: IndexRegister, _ bus: inout Bus) -> UInt16 {
 		let displacement = Int8(bitPattern: readOperand(&bus))
@@ -66,6 +108,12 @@ extension Z80CPU {
 	}
 
 /// Executes the opcode after a `DD` or `FD` prefix.
+///
+/// - Parameters:
+///   - opcode: The opcode after the prefix.
+///   - register: IX or IY.
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	mutating func executeIndexed<Bus: Z80Bus>(_ opcode: UInt8, _ register: IndexRegister, _ bus: inout Bus) {
 		let y = (opcode >> 3) & 7
@@ -73,6 +121,7 @@ extension Z80CPU {
 
 		// LD r,r': (HL) becomes (IX+d) with H and L kept as they are;
 		// otherwise H and L become the index halves.
+		//
 		if opcode & 0xC0 == 0x40 && opcode != 0x76 {
 			if z == 6 { //                                   … ii+d:3
 				setRegister(y, readByte(indexedAddress(register, &bus), &bus))
@@ -154,6 +203,7 @@ extension Z80CPU {
 			default:
 				// Doesn't use HL, H or L (including another prefix, which
 				// takes over from this one): runs unprefixed.
+				//
 				execute(opcode, &bus)
 		}
 	}
@@ -162,6 +212,11 @@ extension Z80CPU {
 /// displacement comes before the opcode, and neither is an M1 cycle.
 /// Rotates, `RES` and `SET` also copy their result into the register `z`
 /// names, unless it is 6.             pc+2:3 pc+3:3 pc+3:1 x2 ii+d:3 ii+d:1 [ii+d:3]
+///
+/// - Parameters:
+///   - register: IX or IY.
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	mutating func executeIndexedBitInstruction<Bus: Z80Bus>(_ register: IndexRegister, _ bus: inout Bus) {
 		let displacement = Int8(bitPattern: readOperand(&bus))

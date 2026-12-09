@@ -3,7 +3,7 @@
 //  Z80OpcodeDescription
 //
 //  Created by Matt Cox on 29/07/2024.
-//  Copyright © 2024 Matt Cox. All rights reserved.
+//  Copyright © 2026 Matt Cox. All rights reserved.
 //
 
 /// A set of opcode related errors.
@@ -151,18 +151,18 @@ extension OpcodeError: CustomDebugStringConvertible {
 		}
 	}
 	
-/// Returns a string describing the file, function and line an error
-/// occurred, parsed from the input arguments.
-///
-/// In release builds, the function returns an empty string.
-///
-/// - Parameters:
-///   - file: The file that the error occurred in.
-///   - function: The function that the failure occurred in.
-///   - line: The line of the file that the failure occurred on.
-///
-/// - Returns: A string describing the location of an error.
-///
+// Returns a string describing the file, function and line an error
+// occurred, parsed from the input arguments.
+//
+// In release builds, the function returns an empty string.
+//
+// - Parameters:
+//   - file: The file that the error occurred in.
+//   - function: The function that the failure occurred in.
+//   - line: The line of the file that the failure occurred on.
+//
+// - Returns: A string describing the location of an error.
+//
 	private nonmutating func fileFunctionLineString(_ file: String, _ function: String, _ line: Int) -> String {
 #if DEBUG
 		" - [At line: \(line), in function: \(function), in file \"\(file)\"]"

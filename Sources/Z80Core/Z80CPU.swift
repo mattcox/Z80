@@ -2,6 +2,7 @@
 //  Z80CPU.swift
 //  Z80Core
 //
+//  Created by Matt Cox on 07/12/2026.
 //  Copyright © 2026 Matt Cox. All rights reserved.
 //
 
@@ -26,89 +27,142 @@
 ///
 /// All of the CPU is `@inlinable`, so it specialises for each machine's bus
 /// even though it lives in its own module.
+///
 public struct Z80CPU: Sendable {
-	// MARK: Registers
-
+/// The accumulator.
+///
 	public var a: UInt8
+
+/// The flags. See ``Flag``.
+///
 	public var f: UInt8
+
+/// The B register, also the counter for `DJNZ` and the block instructions.
+///
 	public var b: UInt8
+
+/// The C register, also the port for `IN r,(C)` and `OUT (C),r`.
+///
 	public var c: UInt8
+
+/// The D register.
+///
 	public var d: UInt8
+
+/// The E register.
+///
 	public var e: UInt8
+
+/// The H register.
+///
 	public var h: UInt8
+
+/// The L register.
+///
 	public var l: UInt8
 
 /// The alternate register set, swapped in by `EX AF,AF'` and `EXX`.
+///
 	public var afAlternate: UInt16
+
+/// The alternate `BC`, swapped in by `EXX`.
+///
 	public var bcAlternate: UInt16
+
+/// The alternate `DE`, swapped in by `EXX`.
+///
 	public var deAlternate: UInt16
+
+/// The alternate `HL`, swapped in by `EXX`.
+///
 	public var hlAlternate: UInt16
 
+/// Index register IX, used in place of HL after a `DD` prefix.
+///
 	public var ix: UInt16
+
+/// Index register IY, used in place of HL after an `FD` prefix.
+///
 	public var iy: UInt16
+
+/// The stack pointer.
+///
 	public var sp: UInt16
+
+/// The program counter: the address of the next byte to fetch.
+///
 	public var pc: UInt16
 
 /// The interrupt vector base, used in IM 2.
+///
 	public var i: UInt8
 
 /// The memory refresh counter: the low 7 bits count M1 cycles; bit 7 is
 /// only changed by `LD R,A`.
+///
 	public var r: UInt8
 
 /// MEMPTR, the hidden register the CPU uses for address arithmetic. It
 /// can't be read directly, but leaks into the undocumented flags of
 /// `BIT n,(HL)`.
+///
 	public var wz: UInt16
 
 /// Q, the hidden latch of the flags the last instruction set: F if it set
 /// any, 0 if not. It can't be read directly, but `SCF` and `CCF` take bits 3
 /// and 5 from `(Q ^ F) | A`, so after an instruction that set the flags they
 /// come from A alone.
+///
 	public var q: UInt8
 
 /// What ``q`` becomes when the current instruction ends.
+///
 	@usableFromInline
 	var nextQ: UInt8
 
-	// MARK: Interrupt state
-
 /// Whether maskable interrupts are accepted.
+///
 	public var iff1: Bool
 
 /// A copy of `iff1` that NMI preserves and `RETN` restores.
+///
 	public var iff2: Bool
 
 /// 0, 1 or 2.
+///
 	public var interruptMode: UInt8
 
 /// Whether the CPU is in `HALT`, repeating the instruction until an
 /// interrupt.
+///
 	public var isHalted: Bool
 
 /// The level of the INT pin, set and cleared by the machine: `true` while
 /// a device is asking for an interrupt. It is accepted when `iff1` is set,
 /// at the end of an instruction, and stays asserted until the device drops
 /// it.
+///
 	public var interruptLine: Bool
 
 /// Whether an NMI has been requested and not yet taken. NMI is
 /// edge-triggered, so ``requestNonMaskableInterrupt()`` latches it here.
+///
 	public var isNonMaskableInterruptPending: Bool
 
 /// Set by `EI` for one instruction: interrupts aren't accepted until the
 /// instruction after it has run, so `EI; RET` always returns.
+///
 	public var isAfterEI: Bool
-
-	// MARK: Time
 
 /// T-states counted since the machine last reset it. The machine owns
 /// this: a machine with video frames can subtract a frame's length every
 /// frame, so it stays the T-state within the frame.
+///
 	public var cycles: Int
 
 /// A CPU as at power-on: `AF` and `SP` are `FFFF`, everything else is
 /// clear, and execution starts at `0000`.
+///
 	public init() {
 		a = 0xFF
 		f = 0xFF
@@ -144,6 +198,7 @@ public struct Z80CPU: Sendable {
 /// What the RESET pin does: execution restarts at `0000` in IM 0 with
 /// interrupts disabled. Other registers keep their values, as on the real
 /// chip.
+///
 	@inlinable
 	public mutating func reset() {
 		pc = 0
@@ -159,15 +214,20 @@ public struct Z80CPU: Sendable {
 
 /// Latches a non-maskable interrupt, taken at the end of the current
 /// instruction whatever `iff1` says.
+///
 	@inlinable
 	public mutating func requestNonMaskableInterrupt() {
 		isNonMaskableInterruptPending = true
 	}
 
-	// MARK: Running
-
 /// Runs one instruction, or accepts one interrupt, and returns the T-states
 /// it took (also added to ``cycles``).
+///
+/// - Parameters:
+///   - bus: What the CPU is wired to.
+///
+/// - Returns: The T-states it took.
+///
 	@inlinable
 	@discardableResult
 	public mutating func step<Bus: Z80Bus>(_ bus: inout Bus) -> Int {
@@ -189,6 +249,11 @@ public struct Z80CPU: Sendable {
 
 /// Runs whole instructions until ``cycles`` reaches `cycle`. The last one
 /// may overrun it; the overrun stays in ``cycles``.
+///
+/// - Parameters:
+///   - cycle: The T-state to run to.
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	public mutating func run<Bus: Z80Bus>(until cycle: Int, _ bus: inout Bus) {
 		while cycles < cycle {
@@ -196,10 +261,12 @@ public struct Z80CPU: Sendable {
 		}
 	}
 
-	// MARK: Interrupts
-
 /// NMI: an M1 cycle whose opcode is ignored, then `RST 66h`, keeping
 /// `iff2` so `RETN` can restore interrupts. 11 T-states.
+///
+/// - Parameters:
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	mutating func acceptNonMaskableInterrupt<Bus: Z80Bus>(_ bus: inout Bus) {
 		isNonMaskableInterruptPending = false
@@ -214,6 +281,10 @@ public struct Z80CPU: Sendable {
 
 /// INT: an acknowledge cycle (an M1 cycle with two wait states) that reads
 /// a byte from the bus, then the interrupt mode's response.
+///
+/// - Parameters:
+///   - bus: What the CPU is wired to.
+///
 	@inlinable
 	mutating func acceptInterrupt<Bus: Z80Bus>(_ bus: inout Bus) {
 		leaveHalt()
@@ -226,6 +297,7 @@ public struct Z80CPU: Sendable {
 				// The byte is executed as an instruction, usually an RST.
 				// Operands of longer instructions are read from memory at PC,
 				// which real hardware would take from the data bus instead.
+				//
 				cycles &+= 6
 				execute(dataBus, &bus)
 			case 1:
@@ -243,6 +315,7 @@ public struct Z80CPU: Sendable {
 	}
 
 /// `HALT` keeps PC on itself while it repeats; an interrupt moves past it.
+///
 	@inlinable
 	mutating func leaveHalt() {
 		if isHalted {
