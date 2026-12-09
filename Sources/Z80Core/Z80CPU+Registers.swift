@@ -92,6 +92,7 @@ extension Z80CPU {
 /// - Returns: The register's value.
 ///
 	@inlinable
+	@inline(__always)
 	func register(_ code: UInt8) -> UInt8 {
 		switch code {
 			case 0: return b
@@ -113,6 +114,7 @@ extension Z80CPU {
 ///   - value: The new value.
 ///
 	@inlinable
+	@inline(__always)
 	mutating func setRegister(_ code: UInt8, _ value: UInt8) {
 		switch code {
 			case 0: b = value
@@ -196,6 +198,7 @@ extension Z80CPU {
 /// - Returns: Whether the condition holds.
 ///
 	@inlinable
+	@inline(__always)
 	func condition(_ code: UInt8) -> Bool {
 		switch code {
 			case 0: return f & Flag.zero == 0
