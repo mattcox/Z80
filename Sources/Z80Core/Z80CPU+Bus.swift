@@ -115,7 +115,8 @@ extension Z80CPU {
 	}
 
 /// `count` internal T-states with `address` on the bus. Each can be
-/// delayed by the bus, as a memory cycle at that address can be.
+/// delayed by the bus, as a memory cycle at that address can be: see
+/// ``Z80Bus/internalWaitStates(_:at:from:)``.
 ///
 /// - Parameters:
 ///   - count: The number of T-states.
@@ -124,9 +125,7 @@ extension Z80CPU {
 ///
 	@inlinable
 	mutating func internalCycles<Bus: Z80Bus>(_ count: Int, at address: UInt16, _ bus: inout Bus) {
-		for _ in 0..<count {
-			cycles &+= bus.memoryWaitStates(address, at: cycles) &+ 1
-		}
+		cycles &+= bus.internalWaitStates(count, at: address, from: cycles) &+ count
 	}
 
 /// Pushes a word: high byte first, at SP - 1, then the low byte.

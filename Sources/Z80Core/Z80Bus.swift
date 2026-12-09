@@ -27,9 +27,10 @@
 ///
 /// Some instructions spend T-states with an address on the bus but no memory
 /// access (`INC (HL)` spends one with `HL` there, `ADD HL,BC` seven with
-/// `IR` there). The CPU asks ``memoryWaitStates(_:at:)`` before each of
-/// these too, because machines whose video hardware shares memory with
-/// the CPU may delay them as well.
+/// `IR` there). These can be delayed too, on machines whose video hardware
+/// shares memory with the CPU: the CPU asks ``internalWaitStates(_:at:from:)``
+/// for a run of them, which by default asks ``memoryWaitStates(_:at:)``
+/// before each.
 ///
 public protocol Z80Bus {
 /// Reads an opcode byte during an M1 cycle (4 T-states).
@@ -109,6 +110,23 @@ public protocol Z80Bus {
 ///
 	mutating func opcodeFetchWaitStates(_ address: UInt16, at cycle: Int) -> Int
 
+/// Extra T-states across `count` internal T-states with `address` on the
+/// bus, the first starting at `cycle`. Each is delayed as a memory cycle
+/// at `address` starting then would be.
+///
+/// Defaults to asking ``memoryWaitStates(_:at:)`` before each. A machine
+/// that can tell at once that `address` is never delayed can answer 0
+/// without asking for each.
+///
+/// - Parameters:
+///   - count: The number of internal T-states.
+///   - address: The address on the bus.
+///   - cycle: The T-state the first starts on.
+///
+/// - Returns: The extra T-states, all told.
+///
+	mutating func internalWaitStates(_ count: Int, at address: UInt16, from cycle: Int) -> Int
+
 /// Extra T-states in an I/O cycle that starts at `cycle`, in total.
 ///
 /// Some machines delay I/O cycles in a pattern that depends on the port
@@ -156,6 +174,18 @@ extension Z80Bus {
 	@inlinable
 	public mutating func memoryWaitStates(_ address: UInt16, at cycle: Int) -> Int {
 		0
+	}
+
+	@inlinable
+	public mutating func internalWaitStates(_ count: Int, at address: UInt16, from cycle: Int) -> Int {
+		var waitStates = 0
+		var cycle = cycle
+		for _ in 0..<count {
+			let delay = memoryWaitStates(address, at: cycle)
+			waitStates &+= delay
+			cycle &+= delay &+ 1
+		}
+		return waitStates
 	}
 
 	@inlinable
