@@ -73,4 +73,39 @@ extension Category {
 		
 		return output
 	}
+
+/// The name of an opcode's documentation article: its mnemonic, followed by
+/// the category's name when an opcode in another category has the same
+/// mnemonic, such as the `CB` prefix in the main, IX and IY opcodes. DocC
+/// makes a page for each article from its name, so every article needs its
+/// own.
+///
+/// - Parameters:
+///   - opcode: The opcode.
+///   - sharedMnemonics: The mnemonics found in more than one category, from
+///   ``sharedMnemonics(in:)``.
+///
+/// - Returns: The article's name.
+///
+	public func articleName(for opcode: Opcode, sharedMnemonics: Set<String>) -> String {
+		sharedMnemonics.contains(opcode.mnemonic) ? "\(opcode.mnemonic) (\(username))" : opcode.mnemonic
+	}
+
+/// The mnemonics found in more than one category, whose documentation
+/// articles need the category in their names.
+///
+/// - Parameters:
+///   - categories: Every category.
+///
+/// - Returns: The mnemonics.
+///
+	public static func sharedMnemonics(in categories: [Category]) -> Set<String> {
+		var counts: [String: Int] = [:]
+		for category in categories {
+			for mnemonic in Set(category.opcodes.map(\.mnemonic)) {
+				counts[mnemonic, default: 0] += 1
+			}
+		}
+		return Set(counts.filter { $0.value > 1 }.keys)
+	}
 }

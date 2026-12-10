@@ -84,9 +84,11 @@ extension String {
 ///
 /// - Parameters:
 ///   - category: The category to convert into swift source code.
+///   - sharedMnemonics: The mnemonics found in more than one category, whose
+///   articles have the category in their names.
 ///
-	public init(documentationFor category: Category) {
-		self = category.docc
+	public init(documentationFor category: Category, sharedMnemonics: Set<String> = []) {
+		self = category.docc(sharedMnemonics: sharedMnemonics)
 	}
 
 /// Convert an ``Opcode`` into a string containing documentation in docc

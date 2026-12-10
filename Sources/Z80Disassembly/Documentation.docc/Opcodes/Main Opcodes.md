@@ -42,7 +42,7 @@ This is a set of basic instructions that occupy the memory space `0x00...0xFF`. 
 - <doc:RRA>
 - <doc:JR-NZ,d>
 - <doc:LD-HL,nn>
-- <doc:LD-(nn),HL>
+- <doc:LD-(nn),HL-(Main-Opcodes)>
 - <doc:INC-HL>
 - <doc:INC-H>
 - <doc:DEC-H>
@@ -50,7 +50,7 @@ This is a set of basic instructions that occupy the memory space `0x00...0xFF`. 
 - <doc:DAA>
 - <doc:JR-Z,d>
 - <doc:ADD-HL,HL>
-- <doc:LD-HL,(nn)>
+- <doc:LD-HL,(nn)-(Main-Opcodes)>
 - <doc:DEC-HL>
 - <doc:INC-L>
 - <doc:DEC-L>
@@ -211,7 +211,7 @@ This is a set of basic instructions that occupy the memory space `0x00...0xFF`. 
 - <doc:RET-Z>
 - <doc:RET>
 - <doc:JP-Z,nn>
-- <doc:CB>
+- <doc:CB-(Main-Opcodes)>
 - <doc:CALL-Z,nn>
 - <doc:CALL-nn>
 - <doc:ADC-A,n>

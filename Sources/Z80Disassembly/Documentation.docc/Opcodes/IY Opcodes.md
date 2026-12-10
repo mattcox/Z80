@@ -90,7 +90,7 @@ These operations include arithmetic, logical, and data transfer functions, simil
 - <doc:CP-IYH>
 - <doc:CP-IYL>
 - <doc:CP-(IY+d)>
-- <doc:CB>
+- <doc:CB-(IY-Opcodes)>
 - <doc:POP-IY>
 - <doc:EX-(SP),IY>
 - <doc:PUSH-IY>

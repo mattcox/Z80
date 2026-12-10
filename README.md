@@ -77,6 +77,10 @@ The CPU takes it between instructions when interrupts are enabled, in the mode `
 
 The CPU adds the standard length of each machine cycle itself. The bus only adds extra T-states, through the `…WaitStates` requirements, which the CPU asks just before the cycle they delay. A Spectrum uses these for the ULA's contended memory; a machine without wait states leaves them out.
 
+## Documentation
+
+The documentation is at [mattcox.github.io/Z80](https://mattcox.github.io/Z80/).
+
 ## Installation
 
 Z80 is distributed using the [Swift Package Manager](https://swift.org/package-manager). To install it within another Swift package, add it as a dependency within your `Package.swift` manifest:

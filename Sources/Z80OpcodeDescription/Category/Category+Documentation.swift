@@ -10,10 +10,16 @@ import Foundation
 import StringBuilder
 
 extension Category {
-/// A string containing markdown in docc format providing documentation for
-/// the category, including links to each of the opcodes in the category.
+/// Markdown in docc format providing documentation for the category,
+/// including links to each of the opcodes in the category.
 ///
-	var docc: String {
+/// - Parameters:
+///   - sharedMnemonics: The mnemonics found in more than one category, whose
+///   articles have the category in their names.
+///
+/// - Returns: The markdown.
+///
+	func docc(sharedMnemonics: Set<String>) -> String {
 		String {
 			"# \(username)"
 			
@@ -44,7 +50,7 @@ extension Category {
 			""
 			
 			for opcode in self.uniqueOpcodes {
-				"- <doc:\(opcode.mnemonic.replacingOccurrences(of: " ", with: "-"))>"
+				"- <doc:\(articleName(for: opcode, sharedMnemonics: sharedMnemonics).replacingOccurrences(of: " ", with: "-"))>"
 			}
 		}
 	}

@@ -57582,7 +57582,7 @@
           "C" : "No Change.",
           "H" : "No Change.",
           "N" : "No Change.",
-          "PV" : "Set if an interrupt request has occurred since the last ``EI`` instruction. Unset otherwise.",
+          "PV" : "Set if an interrupt request has occurred since the last `EI` instruction. Unset otherwise.",
           "S" : "Set if the value copied into `A` is negative. Unset otherwise.",
           "Z" : "Set if the value loaded into `A` is 0. Unset otherwise."
         },
@@ -57885,7 +57885,7 @@
           "C" : "No Change.",
           "H" : "No Change.",
           "N" : "No Change.",
-          "PV" : "Set if an interrupt request has occurred since the last ``LD A,I`` or ``LD A,R`` instruction. Unset otherwise.",
+          "PV" : "Set if an interrupt request has occurred since the last `LD A,I` or `LD A,R` instruction. Unset otherwise.",
           "S" : "Set if the value copied into `A` is negative. Unset otherwise.",
           "Z" : "Set if the value loaded into `A` is 0. Unset otherwise."
         },

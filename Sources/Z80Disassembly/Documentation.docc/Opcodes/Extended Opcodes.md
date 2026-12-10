@@ -39,12 +39,12 @@ These instructions include block transfer, search operations, input/output opera
 - <doc:IN-H,(C)>
 - <doc:OUT-(C),H>
 - <doc:SBC-HL,HL>
-- <doc:LD-(nn),HL>
+- <doc:LD-(nn),HL-(Extended-Opcodes)>
 - <doc:RRD>
 - <doc:IN-L,(C)>
 - <doc:OUT-(C),L>
 - <doc:ADC-HL,HL>
-- <doc:LD-HL,(nn)>
+- <doc:LD-HL,(nn)-(Extended-Opcodes)>
 - <doc:RLD>
 - <doc:IN-(C)>
 - <doc:OUT-(C),0>

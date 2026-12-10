@@ -101,9 +101,10 @@ struct Application: AsyncParsableCommand {
 		// for each category.
 		//
 		if docs {
+			let sharedMnemonics = Z80OpcodeDescription.Category.sharedMnemonics(in: categories)
 			for category in categories {
 				let url = output.appending(component: category.username).appendingPathExtension("md")
-				try String(documentationFor: category).write(to: url, atomically: true, encoding: .utf8)
+				try String(documentationFor: category, sharedMnemonics: sharedMnemonics).write(to: url, atomically: true, encoding: .utf8)
 				
 				let categoryURL = output.appending(component: category.username)
 				if FileManager.default.fileExists(atPath: categoryURL.path()) == false {
@@ -113,7 +114,7 @@ struct Application: AsyncParsableCommand {
 				// For each opcode, write out an md file to the subdirectory.
 				//
 				for opcode in category.uniqueOpcodes {
-					let url = categoryURL.appending(component: opcode.mnemonic).appendingPathExtension("md")
+					let url = categoryURL.appending(component: category.articleName(for: opcode, sharedMnemonics: sharedMnemonics)).appendingPathExtension("md")
 					try String(documentationFor: opcode, in: category).write(to: url, atomically: true, encoding: .utf8)
 				}
 			}
