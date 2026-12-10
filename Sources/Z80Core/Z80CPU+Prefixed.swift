@@ -116,11 +116,13 @@ extension Z80CPU {
 				a = i
 				f = (f & Flag.carry) | Self.signZeroBits(a) | (iff2 ? Flag.parityOverflow : 0)
 				nextQ = f
+				afterInstruction |= Self.afterIFF2Read
 			case 0x5F: // LD A,R
 				internalCycles(1, at: ir, &bus)
 				a = r
 				f = (f & Flag.carry) | Self.signZeroBits(a) | (iff2 ? Flag.parityOverflow : 0)
 				nextQ = f
+				afterInstruction |= Self.afterIFF2Read
 			case 0x67, 0x6F: // RRD, RLD                     hl:3 hl:1 x4 hl:3
 				rotateDigits(left: opcode == 0x6F, &bus)
 			case 0xA0, 0xA8, 0xB0, 0xB8: // LDI, LDD, LDIR, LDDR

@@ -125,6 +125,45 @@ struct CoreSignalTests {
 		#expect(cpu.pc == 0x0038)
 	}
 
+	@Test("An interrupt straight after LD A,I or LD A,R clears the P/V flag it copied from IFF2", arguments: [UInt8(0x57), 0x5F])
+	func interruptAfterIFF2Read(opcode: UInt8) {
+		var (cpu, bus) = makeCPU()
+		bus.load([0xED, opcode, 0xED, opcode], at: 0x8000)
+		cpu.interruptMode = 1
+		cpu.iff1 = true
+		cpu.iff2 = true
+
+		// Without an interrupt, P/V shows IFF2.
+		//
+		cpu.step(&bus)
+		#expect(cpu.f & 0x04 != 0)
+
+		// One instruction later the flag is safe: the next LD A,R sets it
+		// again, and only an interrupt straight after clears it.
+		//
+		cpu.step(&bus)
+		#expect(cpu.f & 0x04 != 0)
+		cpu.interruptLine = true
+		cpu.step(&bus)
+		#expect(cpu.pc == 0x0038)
+		#expect(cpu.f & 0x04 == 0)
+	}
+
+	@Test("An interrupt one instruction after LD A,R leaves its P/V flag alone")
+	func interruptLaterThanIFF2Read() {
+		var (cpu, bus) = makeCPU()
+		bus.load([0xED, 0x5F, 0x00], at: 0x8000) // LD A,R; NOP
+		cpu.interruptMode = 1
+		cpu.iff1 = true
+		cpu.iff2 = true
+		cpu.step(&bus)
+		cpu.step(&bus)
+		cpu.interruptLine = true
+		cpu.step(&bus)
+		#expect(cpu.pc == 0x0038)
+		#expect(cpu.f & 0x04 != 0)
+	}
+
 	@Test("An interrupt ends HALT and returns past it")
 	func haltEndsOnInterrupt() {
 		var (cpu, bus) = makeCPU()

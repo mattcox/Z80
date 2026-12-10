@@ -152,7 +152,42 @@ public struct Z80CPU: Sendable {
 /// Set by `EI` for one instruction: interrupts aren't accepted until the
 /// instruction after it has run, so `EI; RET` always returns.
 ///
-	public var isAfterEI: Bool
+	public var isAfterEI: Bool {
+		get {
+			afterInstruction & Self.afterEI != 0
+		}
+		set {
+			afterInstruction = newValue ? afterInstruction | Self.afterEI : afterInstruction & ~Self.afterEI
+		}
+	}
+
+/// Set by `LD A,I` and `LD A,R` for one instruction. Their P/V flag is a
+/// copy of `iff2`, but on an NMOS Z80 an interrupt accepted straight after
+/// clears it, so code that tests it to put interrupts back as they were
+/// leaves them off, as Fuse has it.
+///
+	public var isAfterIFF2Read: Bool {
+		get {
+			afterInstruction & Self.afterIFF2Read != 0
+		}
+		set {
+			afterInstruction = newValue ? afterInstruction | Self.afterIFF2Read : afterInstruction & ~Self.afterIFF2Read
+		}
+	}
+
+// What the last instruction leaves for the next to see, cleared before
+// each: ``isAfterEI`` and ``isAfterIFF2Read``, in one byte so a single
+// store clears both.
+//
+	@usableFromInline
+	var afterInstruction: UInt8
+
+// The bits of afterInstruction.
+//
+	@usableFromInline
+	static let afterEI: UInt8 = 0x01
+	@usableFromInline
+	static let afterIFF2Read: UInt8 = 0x02
 
 /// T-states counted since the machine last reset it. The machine owns
 /// this: a machine with video frames can subtract a frame's length every
@@ -191,7 +226,7 @@ public struct Z80CPU: Sendable {
 		isHalted = false
 		interruptLine = false
 		isNonMaskableInterruptPending = false
-		isAfterEI = false
+		afterInstruction = 0
 		cycles = 0
 	}
 
@@ -209,7 +244,7 @@ public struct Z80CPU: Sendable {
 		interruptMode = 0
 		isHalted = false
 		isNonMaskableInterruptPending = false
-		isAfterEI = false
+		afterInstruction = 0
 	}
 
 /// Latches a non-maskable interrupt, taken at the end of the current
@@ -236,11 +271,14 @@ public struct Z80CPU: Sendable {
 		if isNonMaskableInterruptPending {
 			acceptNonMaskableInterrupt(&bus)
 		}
-		else if interruptLine && iff1 && !isAfterEI {
+		else if interruptLine && iff1 && afterInstruction & Self.afterEI == 0 {
+			if afterInstruction & Self.afterIFF2Read != 0 {
+				f &= ~Flag.parityOverflow
+			}
 			acceptInterrupt(&bus)
 		}
 		else {
-			isAfterEI = false
+			afterInstruction = 0
 			execute(fetchOpcode(&bus), &bus)
 		}
 		q = nextQ

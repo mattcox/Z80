@@ -181,7 +181,7 @@ extension Z80CPU {
 			case 0xFB: // EI
 				iff1 = true
 				iff2 = true
-				isAfterEI = true
+				afterInstruction |= Self.afterEI
 			case 0xF9: // LD SP,HL                            pc:4 ir:1 x2
 				internalCycles(2, at: ir, &bus)
 				sp = hl
