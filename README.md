@@ -89,7 +89,7 @@ Z80 is distributed using the [Swift Package Manager](https://swift.org/package-m
 let package = Package(
     // . . .
     dependencies: [
-        .package(url: "https://github.com/mattcox/Z80.git", branch: "main")
+        .package(url: "https://github.com/mattcox/Z80.git", from: "0.1.0")
     ],
     // . . .
 )
